@@ -585,3 +585,11 @@ header.top .logo { color: #fff; font-family: var(--font-body); font-weight: 700;
 }
 .reset-link { font-size: .9rem; color: #121212; text-decoration: underline; }
 @media (max-width: 560px) { .hero .ladder { display: none; } }
+/* תמונות מוצר והבאנר */
+.pcard img.art { object-fit: cover; background: #f4f4f4; }
+.hero-media { display: grid; place-items: center; }
+.hero-media img { width: 100%; max-width: 560px; height: auto; }
+.cat-thumb img.art-sm { object-fit: cover; }
+@media (max-width: 860px) { .hero-media img { max-width: 420px; } }
+@media (max-width: 560px) { .hero-in { gap: 8px; } .hero-media { order: -1; } .hero-media img { max-width: 300px; } }
+.pdp-media .art { aspect-ratio: 1 / 1; object-fit: cover; }

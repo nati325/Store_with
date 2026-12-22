@@ -7,9 +7,6 @@ import { FAQ } from "@/lib/faq";
 
 export const dynamic = "force-dynamic";
 
-const DEMO = [
-  { q: "20+", p: 24 }, { q: "50+", p: 20 }, { q: "100+", p: 17 }, { q: "300+", p: 14.5 },
-];
 
 export default async function Home({ searchParams }: { searchParams: { category?: string; q?: string; sort?: string; budget?: string; focus?: string } }) {
   const all = await db.product.findMany({ where: { active: true }, include: { tiers: true }, orderBy: { id: "asc" } });
@@ -36,15 +33,10 @@ export default async function Home({ searchParams }: { searchParams: { category?
               <Link className="btn secondary" href="/quote">בקשת הצעת מחיר</Link>
             </div>
           </div>
-          <aside className="ladder" aria-label="דוגמה למחירי כמות">
-            <div className="ladder-head"><b>דוגמה: ספל ממותג</b><span>מחיר ליחידה</span></div>
-            <table className="ladder-table">
-              <tbody>
-                {DEMO.map((d) => (<tr key={d.q}><td>{d.q} יח׳</td><td>₪{d.p.toFixed(2)}</td></tr>))}
-              </tbody>
-            </table>
-            <p className="ladder-foot">עד 40% פחות ליחידה בהזמנה גדולה</p>
-          </aside>
+          <div className="hero-media">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/hero.webp" alt="מוצרים ממותגים עם לוגו: תיק בד, ספל וקופסת מתנה" width={829} height={673} fetchPriority="high" />
+          </div>
         </div>
       </section>
 
