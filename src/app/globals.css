@@ -189,7 +189,7 @@ table.plain th { color: var(--muted); font-weight: 500; font-size: .85rem; }
   .hero { padding-top: 32px; }
 }
 @media (max-width: 560px) {
-  nav a:not(.cart-pill) { display: none; }
+  header.top nav > a:not(.cart-pill) { display: none; }
   .art-sm { width: 64px; height: 64px; }
   .line { grid-template-columns: 1fr; }
   .line .art-sm { display: none; }
@@ -204,7 +204,7 @@ table.plain th { color: var(--muted); font-weight: 500; font-size: .85rem; }
 .legal h2 { font-size: 1.4rem; margin-top: 1.6em; }
 .legal .notice { background: var(--accent-soft); color: var(--accent-ink); border-radius: 12px; padding: 12px 16px; font-size: .92rem; }
 .foot nav { flex-wrap: wrap; }
-@media (max-width: 560px) { nav a.cart-pill ~ a { display: none; } }
+/* (הוסר: כלל שהסתיר קישורים בכותרת התחתונה בטלפון) */
 
 /* admin extras */
 .row-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -228,7 +228,7 @@ a.ocard:hover { border-color: var(--accent); }
 .skip:focus { top: 8px; }
 .contact { display: flex; gap: 16px; flex-wrap: wrap; margin: 8px 0 0; font-weight: 500; }
 .contact a { text-decoration: underline; }
-.wa-fab { position: fixed; inset-inline-start: 20px; bottom: 20px; width: 56px; height: 56px; border-radius: 50%; background: #25d366; color: #fff; display: grid; place-items: center; box-shadow: var(--shadow-lg); z-index: 60; transition: transform .15s; }
+.wa-fab { position: fixed; inset-inline-end: 20px; bottom: 20px; width: 56px; height: 56px; border-radius: 50%; background: #25d366; color: #fff; display: grid; place-items: center; box-shadow: var(--shadow-lg); z-index: 60; transition: transform .15s; }
 .wa-fab:hover { transform: scale(1.06); }
 .proof { text-align: start; }
 .proof-img { display: block; max-width: 100%; border-radius: 12px; margin: 12px 0; border: 1px solid var(--line); }
@@ -257,3 +257,119 @@ a.ocard:hover { border-color: var(--accent); }
 .gift-opt:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
 .gift-opt:has(input:focus-visible) { outline: 3px solid var(--accent); }
 .gift-name { display: block; padding: 10px 14px 14px; font-weight: 700; }
+
+/* ===== mobile pass ===== */
+/* שדה פיתיון נגד בוטים: מוסתר בלי להזיז אותו מחוץ למסך (במסמך RTL הזזה שמאלה יוצרת גלילה אופקית) */
+.hp { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; opacity: 0; }
+/* ילדי grid לא יתרחבו מעבר לעמודה בגלל תוכן ארוך (טבלה, מספר הזמנה וכו׳) */
+.hero-in > *, .pdp > *, .cart-grid > *, .two-col > *, .row > *, .stats > *, .grid > * { min-width: 0; }
+input[type="file"] { padding: 8px; }
+input[type="file"]::file-selector-button { font: 700 .9rem var(--font-body); background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin-inline-end: 10px; cursor: pointer; }
+input[type="file"]::file-selector-button:hover { border-color: var(--accent); }
+.menu-btn { display: none; }
+.buybar { display: none; }
+
+@media (max-width: 860px) {
+  .wrap { padding: 0 16px; }
+  .section { padding: 40px 0; }
+  .hero { padding: 28px 0 24px; }
+  .hero-in { gap: 28px; }
+  .hero p.lead { font-size: 1.05rem; }
+  .ladder { padding: 20px; border-radius: 18px; }
+  .pdp { gap: 24px; padding-bottom: 32px; }
+  .buybar.show {
+    display: flex; align-items: center; gap: 12px; position: fixed; inset-inline: 0; bottom: 0; z-index: 70;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 94%, transparent);
+    backdrop-filter: blur(12px); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px -12px rgba(0,0,0,.25);
+  }
+  .buybar .btn { flex: none; padding: 12px 20px; }
+  .buybar-info { flex: 1; display: grid; text-align: start; background: none; border: 0; color: var(--ink); font: inherit; padding: 4px 0; cursor: pointer; min-width: 0; }
+  .buybar-info b { font: 900 1.25rem var(--font-head); }
+  .buybar-info span { color: var(--muted); font-size: .82rem; text-decoration: underline; }
+  body:has(.buybar.show) .wa-fab { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  body:has(.buybar.show) .foot { padding-bottom: 80px; }
+}
+
+@media (max-width: 560px) {
+  body { font-size: 15.5px; }
+  .bar { height: 60px; }
+  .logo { font-size: 1.15rem; gap: 8px; }
+  .logo-icon { width: 30px; height: 30px; }
+  nav { gap: 4px; }
+  nav a.cart-pill { padding: 8px 14px; }
+  .menu-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+  .mobile-menu { position: absolute; top: 60px; inset-inline: 0; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: var(--shadow-lg); display: grid; padding: 8px 16px 14px; z-index: 49; }
+  .mobile-menu a { display: block; padding: 14px 6px; font-weight: 700; font-size: 1.05rem; border-bottom: 1px solid var(--line); border-radius: 0; }
+  .mobile-menu a:last-child { border-bottom: 0; }
+  header.top .wrap.bar { position: relative; }
+
+  h1 { font-size: clamp(1.9rem, 8.4vw, 2.4rem); }
+  h2 { font-size: 1.55rem; }
+  .eyebrow { margin-bottom: 12px; }
+  .hero-cta .btn { flex: 1 1 0; padding: 13px 12px; }
+  .value { padding: 18px; display: grid; grid-template-columns: 44px 1fr; column-gap: 14px; align-items: start; }
+  .value .ico { margin: 0; grid-row: span 2; }
+  .value h3 { margin: 0 0 4px; font-size: 1.08rem; }
+  .value p { margin: 0; }
+  .step { padding: 20px; }
+
+  /* קטלוג: חיפוש קומפקטי, קטגוריות בגלילה, שתי עמודות */
+  .toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .toolbar input[type="search"] { grid-column: 1 / -1; }
+  .toolbar select, .toolbar input[type="number"] { width: 100% !important; min-width: 0; }
+  .toolbar .btn { grid-column: 1 / -1; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding: 2px 16px 6px; scrollbar-width: none; margin-bottom: 14px; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; white-space: nowrap; padding: 9px 16px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .pcard { border-radius: 14px; }
+  .pcard:hover { transform: none; }
+  .pbody { padding: 10px 12px 14px; gap: 2px; }
+  .pbody h3 { font-size: .98rem; line-height: 1.3; margin: 2px 0 4px; }
+  .pbody .muted { font-size: .78rem; }
+  .cat { font-size: .72rem; }
+  .mini-tiers { display: none; }
+  .from { flex-wrap: wrap; gap: 2px 4px; padding-top: 6px; }
+  .from b { font-size: 1.15rem; }
+  .save-badge { top: 8px; inset-inline-start: 8px; font-size: .7rem; padding: 3px 8px; }
+  .campaigns { grid-template-columns: 1fr; }
+  .faq { padding: 2px 14px; }
+  .faq summary { padding: 14px 0; }
+
+  /* עמוד מוצר */
+  .crumbs { font-size: .82rem; padding-top: 14px; }
+  .pdp .art { border-radius: 16px; }
+  .facts { grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
+  .fact { padding: 10px 12px; font-size: .9rem; }
+  .panel { padding: 16px; border-radius: 16px; }
+  .qty { grid-template-columns: 48px 1fr 48px; }
+  .qty button, .qty input { min-height: 48px; }
+  .quick button { min-height: 38px; padding: 6px 16px; }
+  .preview-bar { gap: 8px; }
+
+  /* עגלה והזמנה */
+  .stepper { flex-wrap: wrap; row-gap: 8px; font-size: .82rem; }
+  .stepper em { flex-basis: 12px; }
+  .line { padding: 12px; }
+  .line-ctl input { min-height: 40px; }
+  .linkbtn { min-height: 40px; }
+  .done { padding: 32px 0 56px; }
+  .check { width: 68px; height: 68px; font-size: 2.1rem; }
+  .doc { padding: 18px; margin: 16px auto; }
+
+  /* כפתור וואטסאפ קטן יותר שלא יכסה תוכן */
+  .wa-fab { width: 48px; height: 48px; inset-inline-end: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .wa-fab svg { width: 24px; height: 24px; }
+  .foot-in { padding-bottom: 72px; }
+
+  /* ניהול: טבלאות נגללות אופקית בתוך עצמן */
+  .admin table.plain { display: block; overflow-x: auto; white-space: nowrap; }
+  .admin .ocard { padding: 14px; gap: 12px; }
+  .admin .row-between h1 { font-size: 1.5rem !important; }
+  .admin-nav { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; }
+  .admin-nav a { flex: none; white-space: nowrap; }
+}
+@media (max-width: 560px) {
+  .foot nav { gap: 2px 4px; }
+  .foot nav a { padding: 8px 10px; font-size: .92rem; }
+}

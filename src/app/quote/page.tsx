@@ -36,7 +36,7 @@ function QuoteForm() {
       <p className="muted">{sample ? "רוצים לראות ולהרגיש לפני שמזמינים? ספרו לנו איזה מוצר ולאן לשלוח." : "כמות גדולה במיוחד, מוצר מיוחד או התאמה אישית? ספרו לנו מה אתם צריכים."}</p>
       <form onSubmit={submit} className="panel">
         <input type="hidden" name="kind" value={sample ? "SAMPLE" : "QUOTE"} />
-        <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
+        <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
         <div className="row">
           <div><label htmlFor="name">שם איש קשר *</label><input id="name" name="name" autoComplete="name" required /></div>
           <div><label htmlFor="company">שם החברה *</label><input id="company" name="company" autoComplete="organization" required /></div>

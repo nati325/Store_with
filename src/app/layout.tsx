@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import Script from "next/script";
 import { Heebo, Frank_Ruhl_Libre } from "next/font/google";
@@ -7,6 +7,7 @@ import { CartProvider } from "@/components/CartProvider";
 import CartLink from "@/components/CartLink";
 import { site, whatsappLink } from "@/lib/site";
 import Logo from "@/components/Logo";
+import MobileMenu from "@/components/MobileMenu";
 
 const sans = Heebo({ subsets: ["hebrew", "latin"], variable: "--font-sans", display: "swap" });
 const serif = Frank_Ruhl_Libre({ subsets: ["hebrew", "latin"], variable: "--font-serif", weight: ["500", "700", "900"], display: "swap" });
@@ -15,6 +16,16 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
   title: { default: `${site.name} | מתנות ומוצרי מותג לחברות`, template: `%s | ${site.name}` },
   description: "הזמנות בכמויות לחברות ולאירועים, עם מחירים יורדים לפי כמות",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f2ea" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e1513" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -35,6 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <Link href="/#faq">שאלות נפוצות</Link>
                 <Link href="/quote">הצעת מחיר</Link>
                 <CartLink />
+                <MobileMenu />
               </nav>
             </div>
           </header>

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "./CartProvider";
 import { formatILS, unitPriceFor, Tier } from "@/lib/pricing";
@@ -15,6 +15,18 @@ export default function AddToCart(props: { productId: number; slug: string; name
   const activeMin = valid ? rows.reduce((m, r) => (qty >= r.minQty && r.minQty >= m ? r.minQty : m), 0) : -1;
   const quick = Array.from(new Set([props.minQty, ...sorted.map((t) => t.minQty)]));
   const savePct = valid && unit < props.basePrice ? Math.round((1 - unit / props.basePrice) * 100) : 0;
+
+  // פס קנייה קבוע בתחתית המסך בטלפון, כל עוד כפתור ההוספה הראשי עוד לא נראה
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const [showBar, setShowBar] = useState(false);
+  useEffect(() => {
+    const el = btnRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setShowBar(!e.isIntersecting && e.boundingClientRect.top > 0));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const addAndGo = () => { add({ productId: props.productId, slug: props.slug, name: props.name, qty }); router.push("/cart"); };
 
   return (
     <div className="buy">
@@ -52,20 +64,20 @@ export default function AddToCart(props: { productId: number; slug: string; name
         ) : (
           <p className="error" style={{ margin: "16px 0" }}>הכמות המינימלית היא {props.minQty}</p>
         )}
-        <button
-          className="btn block"
-          disabled={!valid}
-          onClick={() => {
-            add({ productId: props.productId, slug: props.slug, name: props.name, qty });
-            router.push("/cart");
-          }}
-        >
+        <button ref={btnRef} className="btn block" disabled={!valid} onClick={addAndGo}>
           הוספה לעגלה
         </button>
         <ul className="perks" style={{ marginTop: 16 }}>
           <li>ללא חיוב באתר, תשלום אחרי אישור</li>
           <li>אפשר לציין התאמה ללוגו בהערות</li>
         </ul>
+      </div>
+      <div className={`buybar${showBar ? " show" : ""}`} aria-hidden={!showBar}>
+        <button type="button" className="buybar-info" onClick={() => document.getElementById("qty")?.scrollIntoView({ behavior: "smooth", block: "center" })} tabIndex={showBar ? 0 : -1}>
+          <b>{valid ? formatILS(unit * qty) : "—"}</b>
+          <span>{qty || 0} יח׳ · שינוי כמות</span>
+        </button>
+        <button type="button" className="btn" disabled={!valid} onClick={addAndGo} tabIndex={showBar ? 0 : -1}>הוספה לעגלה</button>
       </div>
     </div>
   );
