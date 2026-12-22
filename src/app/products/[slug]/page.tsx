@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { formatILS } from "@/lib/pricing";
 import ProductGallery from "@/components/ProductGallery";
 import AddToCart from "@/components/AddToCart";
 
@@ -15,31 +16,43 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default async function ProductPage({ params }: { params: { slug: string } }) {
   const p = await db.product.findUnique({ where: { slug: params.slug }, include: { tiers: { orderBy: { minQty: "asc" } } } });
   if (!p || !p.active) notFound();
+  const lowest = Math.min(p.basePrice, ...p.tiers.map((t) => t.unitPrice));
 
   return (
     <div className="wrap">
-      <div className="crumbs"><Link href="/">קטלוג</Link> / <Link href={`/?category=${encodeURIComponent(p.category)}#catalog`}>{p.category}</Link> / {p.name}</div>
       <div className="pdp">
-        <div>
-          <ProductGallery slug={p.slug} category={p.category} imageUrl={p.imageUrl} />
-          <span className="eyebrow" style={{ marginTop: 28 }}>{p.category}</span>
-          <h1 style={{ fontSize: "clamp(1.9rem,4vw,2.8rem)" }}>{p.name}</h1>
-          <p className="muted" style={{ fontSize: "1.1rem" }}>{p.description}</p>
-          <div className="facts">
-            <div className="fact"><b>כמות מינימום</b>{p.minQty} יחידות</div>
-            {p.branding && <div className="fact"><b>שיטות מיתוג</b>{p.branding}</div>}
-            {p.leadTime && <div className="fact"><b>זמן אספקה</b>{p.leadTime} <span className="muted">(מאישור הדמיה)</span></div>}
-          </div>
-          <p className="muted">צריכים כמות גדולה יותר או התאמה מיוחדת? <Link href={`/quote?product=${encodeURIComponent(p.name)}`} style={{ textDecoration: "underline", fontWeight: 700 }}>בקשו הצעת מחיר</Link>, או <Link href={`/quote?kind=sample&product=${encodeURIComponent(p.name)}`} style={{ textDecoration: "underline", fontWeight: 700 }}>הזמינו דוגמית</Link>.</p>
+        <div className="pdp-info">
+          <div className="crumbs"><Link href="/">ראשי</Link><span>/</span><Link href={`/?category=${encodeURIComponent(p.category)}#catalog`}>{p.category}</Link><span>/</span><b>{p.name}</b></div>
+          <h1 className="pdp-title">{p.name}</h1>
+          <dl className="spec">
+            <div><dt>מחיר ליחידה:</dt><dd><span className="price-pill">{lowest < p.basePrice ? `${formatILS(lowest)} - ${formatILS(p.basePrice)}` : formatILS(p.basePrice)}</span></dd></div>
+            <div><dt>כמות מינימום להזמנה:</dt><dd>{p.minQty} יחידות</dd></div>
+            {p.branding && <div><dt>שיטות מיתוג:</dt><dd>{p.branding}</dd></div>}
+            {p.leadTime && <div><dt>זמן אספקה:</dt><dd>{p.leadTime} מאישור ההדמיה</dd></div>}
+          </dl>
+          <p className="fine">המחירים אינם כוללים מע״מ ומשלוח.</p>
+          {p.tiers.length > 0 && <p className="notice"><b>שימו לב:</b> המחיר ליחידה יורד ככל שכמות ההזמנה עולה.</p>}
+          <AddToCart
+            productId={p.id}
+            slug={p.slug}
+            name={p.name}
+            basePrice={p.basePrice}
+            minQty={p.minQty}
+            tiers={p.tiers.map((t) => ({ minQty: t.minQty, unitPrice: t.unitPrice }))}
+          />
+          <p className="pdp-links">
+            צריכים כמות גדולה יותר או התאמה מיוחדת? <Link href={`/quote?product=${encodeURIComponent(p.name)}`}>בקשת הצעת מחיר</Link> · <Link href={`/quote?kind=sample&product=${encodeURIComponent(p.name)}`}>הזמנת דוגמית</Link>
+          </p>
+          {p.description && (
+            <div className="pdp-desc">
+              <h2>תיאור המוצר</h2>
+              <p>{p.description}</p>
+            </div>
+          )}
         </div>
-        <AddToCart
-          productId={p.id}
-          slug={p.slug}
-          name={p.name}
-          basePrice={p.basePrice}
-          minQty={p.minQty}
-          tiers={p.tiers.map((t) => ({ minQty: t.minQty, unitPrice: t.unitPrice }))}
-        />
+        <div className="pdp-media">
+          <ProductGallery slug={p.slug} category={p.category} imageUrl={p.imageUrl} />
+        </div>
       </div>
     </div>
   );

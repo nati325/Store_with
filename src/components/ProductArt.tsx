@@ -1,11 +1,5 @@
 type Kind = "mug" | "tote" | "gift" | "lanyard";
 
-const PALETTES: Record<Kind, [string, string]> = {
-  mug: ["#1d5a4d", "#0f3a31"],
-  tote: ["#b8893a", "#8c6322"],
-  gift: ["#7a2e3a", "#4f1b25"],
-  lanyard: ["#2f4a73", "#1c2f4d"],
-};
 
 export function kindFor(slug: string, category = ""): Kind {
   const s = slug.toLowerCase();
@@ -16,8 +10,8 @@ export function kindFor(slug: string, category = ""): Kind {
 }
 
 function Icon({ kind }: { kind: Kind }) {
-  const stroke = { stroke: "rgba(255,255,255,.92)", strokeWidth: 3, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-  const fill = "rgba(255,255,255,.14)";
+  const stroke = { stroke: "#b9b9b9", strokeWidth: 2.2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  const fill = "#ffffff";
   switch (kind) {
     case "mug":
       return (<g {...stroke} fill="none">
@@ -64,23 +58,9 @@ export default function ProductArt({ slug, category, compact = false, imageUrl, 
     );
   }
   const kind = kindFor(slug, category);
-  const [a, b] = PALETTES[kind];
-  const id = `g-${kind}`;
   return (
     <svg className={compact ? "art art-sm" : "art"} viewBox="0 0 400 300" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={a} />
-          <stop offset="1" stopColor={b} />
-        </linearGradient>
-        <pattern id={`${id}-dots`} width="22" height="22" patternUnits="userSpaceOnUse">
-          <circle cx="2" cy="2" r="1.3" fill="rgba(255,255,255,.12)" />
-        </pattern>
-      </defs>
-      <rect width="400" height="300" fill={`url(#${id})`} />
-      <rect width="400" height="300" fill={`url(#${id}-dots)`} />
-      <circle cx="340" cy="40" r="90" fill="rgba(255,255,255,.07)" />
-      <circle cx="40" cy="270" r="70" fill="rgba(255,255,255,.06)" />
+      <rect width="400" height="300" fill="#f4f4f4" />
       <Icon kind={kind} />
       {logoSrc && (() => { const [x, y, w, h] = LOGO_BOX[kind]; return <image href={logoSrc} x={x} y={y} width={w} height={h} preserveAspectRatio="xMidYMid meet" />; })()}
     </svg>

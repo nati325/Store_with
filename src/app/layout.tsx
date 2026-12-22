@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import Script from "next/script";
-import { Heebo, Frank_Ruhl_Libre } from "next/font/google";
+import { Heebo } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
 import CartLink from "@/components/CartLink";
@@ -9,8 +9,7 @@ import { site, whatsappLink } from "@/lib/site";
 import Logo from "@/components/Logo";
 import MobileMenu from "@/components/MobileMenu";
 
-const sans = Heebo({ subsets: ["hebrew", "latin"], variable: "--font-sans", display: "swap" });
-const serif = Frank_Ruhl_Libre({ subsets: ["hebrew", "latin"], variable: "--font-serif", weight: ["500", "700", "900"], display: "swap" });
+const sans = Heebo({ subsets: ["hebrew", "latin"], variable: "--font-sans", weight: ["300", "400", "500", "700"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
@@ -22,56 +21,69 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f2ea" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e1513" },
-  ],
+  themeColor: "#121212",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const wa = whatsappLink("שלום, אשמח לשמוע עוד על הזמנה בכמויות");
   return (
-    <html lang="he" dir="rtl" className={`${sans.variable} ${serif.variable}`}>
+    <html lang="he" dir="rtl" className={sans.variable}>
       <body>
         <CartProvider>
           <a href="#main" className="skip">דילוג לתוכן</a>
           <header className="top">
             <div className="wrap bar">
+              <MobileMenu />
               <Link href="/" className="logo" aria-label="דף הבית">
                 <Logo />
               </Link>
-              <nav aria-label="ראשי">
+              <nav className="main-nav" aria-label="ראשי">
                 <Link href="/#catalog">קטלוג</Link>
                 <Link href="/#how">איך זה עובד</Link>
                 <Link href="/#faq">שאלות נפוצות</Link>
                 <Link href="/quote">הצעת מחיר</Link>
-                <CartLink />
-                <MobileMenu />
               </nav>
+              <div className="bar-tools">
+                {site.phone && <a className="bar-phone" href={`tel:${site.phone}`} dir="ltr">{site.phone}</a>}
+                <Link href="/?focus=search#catalog" className="icon-btn" aria-label="חיפוש">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M20 20l-4.6-4.6" strokeLinecap="round" /></svg>
+                </Link>
+                <CartLink />
+              </div>
             </div>
           </header>
           <main id="main">{children}</main>
           <footer className="foot">
-            <div className="wrap foot-in">
+            <div className="wrap foot-grid">
               <div>
                 <div className="logo"><Logo /></div>
-                <p className="muted">מתנות, מוצרי מותג וציוד לאירועים, בכמויות ובמחירי כמות.</p>
-                {(site.phone || site.email || wa) && (
-                  <p className="contact">
-                    {site.phone && <a href={`tel:${site.phone}`}>{site.phone}</a>}
-                    {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
-                    {wa && <a href={wa} rel="noopener noreferrer" target="_blank">וואטסאפ</a>}
-                  </p>
-                )}
+                <p className="foot-about">מתנות לעובדים, מוצרי מותג וציוד לאירועים, בכמויות ובמחירי כמות. הזמנה פשוטה, הדמיה לאישור לפני ייצור, וחשבונית לחברה.</p>
               </div>
-              <nav aria-label="תחתית">
-                <Link href="/#catalog">קטלוג</Link>
-                <Link href="/cart">עגלה</Link>
-                <Link href="/quote">הצעת מחיר</Link>
-                <Link href="/terms">תקנון</Link>
-                <Link href="/privacy">פרטיות</Link>
-                <Link href="/accessibility">נגישות</Link>
-              </nav>
+              <div>
+                <h4>קישורים</h4>
+                <nav aria-label="תחתית">
+                  <Link href="/#catalog">קטלוג המוצרים</Link>
+                  <Link href="/quote">הצעת מחיר</Link>
+                  <Link href="/quote?kind=sample">הזמנת דוגמית</Link>
+                  <Link href="/#faq">שאלות נפוצות</Link>
+                  <Link href="/cart">עגלה</Link>
+                </nav>
+              </div>
+              <div>
+                <h4>יצירת קשר</h4>
+                <div className="foot-contact">
+                  {site.phone && <a href={`tel:${site.phone}`}>טלפון: <span dir="ltr">{site.phone}</span></a>}
+                  {site.email && <a href={`mailto:${site.email}`}>אימייל: {site.email}</a>}
+                  {wa && <a href={wa} rel="noopener noreferrer" target="_blank">שיחה בוואטסאפ</a>}
+                  <Link href="/quote">טופס פנייה</Link>
+                </div>
+              </div>
+            </div>
+            <div className="foot-bottom">
+              <div className="wrap">
+                <span>© {new Date().getFullYear()} {site.name}</span>
+                <nav aria-label="משפטי"><Link href="/terms">תקנון</Link><Link href="/privacy">פרטיות</Link><Link href="/accessibility">הצהרת נגישות</Link></nav>
+              </div>
             </div>
           </footer>
           {wa && (
