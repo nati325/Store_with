@@ -39,8 +39,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </Link>
               <nav className="main-nav" aria-label="ראשי">
                 <Link href="/#catalog">קטלוג</Link>
+                <Link href="/#bundles">חבילות</Link>
+                <Link href="/finder">מצאו מתנה</Link>
                 <Link href="/#how">איך זה עובד</Link>
-                <Link href="/#faq">שאלות נפוצות</Link>
                 <Link href="/quote">הצעת מחיר</Link>
               </nav>
               <div className="bar-tools">
@@ -51,6 +52,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <CartLink />
               </div>
             </div>
+            <div className="trust-bar" role="note" aria-label="ההתחייבויות שלנו">
+              <div className="wrap trust-row">
+              <span>אין חיוב עד אישור ההזמנה</span>
+              <span>הדמיה עם הלוגו לפני ייצור</span>
+              <span>מחיר שקוף לפי כמות</span>
+              <span>חשבונית מס לחברה</span>
+            </div>
+          </div>
           </header>
           <main id="main">{children}</main>
           <footer className="foot">
@@ -60,7 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <p className="foot-about">מתנות לעובדים, מוצרי מותג וציוד לאירועים, בכמויות ובמחירי כמות. הזמנה פשוטה, הדמיה לאישור לפני ייצור, וחשבונית לחברה.</p>
               </div>
               <div>
-                <h4>קישורים</h4>
+                <h2 className="foot-h">קישורים</h2>
                 <nav aria-label="תחתית">
                   <Link href="/#catalog">קטלוג המוצרים</Link>
                   <Link href="/quote">הצעת מחיר</Link>
@@ -70,7 +79,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </nav>
               </div>
               <div>
-                <h4>יצירת קשר</h4>
+                <h2 className="foot-h">יצירת קשר</h2>
                 <div className="foot-contact">
                   {site.phone && <a href={`tel:${site.phone}`}>טלפון: <span dir="ltr">{site.phone}</span></a>}
                   {site.email && <a href={`mailto:${site.email}`}>אימייל: {site.email}</a>}
@@ -87,9 +96,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           </footer>
           {wa && (
+            <aside aria-label="שיחה בוואטסאפ">
             <a className="wa-fab no-print" href={wa} target="_blank" rel="noopener noreferrer" aria-label="שיחה בוואטסאפ">
               <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.200zm4.500-6.100c-.2-.1-1.500-.7-1.700-.8s-.4-.1-.6.100-.7.8-.8 1-.3.2-.5.1a6.700 6.700 0 0 1-3.300-2.900c-.3-.4.300-.4.800-1.400.1-.2 0-.3 0-.5l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.200 5.200 5.200 0 0 0 1.100 2.800 11.900 11.900 0 0 0 4.600 4c1.700.7 2.400.8 3.200.7a2.700 2.700 0 0 0 1.800-1.300 2.200 2.200 0 0 0 .2-1.300c-.1-.1-.2-.2-.5-.3z"/></svg>
             </a>
+            </aside>
           )}
           {site.plausibleDomain && <Script defer data-domain={site.plausibleDomain} src="https://plausible.io/js/script.js" strategy="afterInteractive" />}
         </CartProvider>

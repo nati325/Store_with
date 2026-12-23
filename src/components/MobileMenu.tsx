@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 
 const LINKS = [
   { href: "/#catalog", label: "קטלוג" },
+  { href: "/#bundles", label: "חבילות מוכנות" },
+  { href: "/finder", label: "מצאו מתנה ב-3 שאלות" },
   { href: "/#how", label: "איך זה עובד" },
   { href: "/#faq", label: "שאלות נפוצות" },
   { href: "/quote", label: "הצעת מחיר" },

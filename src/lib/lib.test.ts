@@ -91,3 +91,33 @@ test("זיהוי כתובת מסד בכל שם משתנה", () => {
   assert.equal(runtimeDbUrl({ FOO: "not a url", PGHOST: "x" }), "");
   assert.deepEqual(dbLikeNames({ STORAGE_POSTGRES_URL: A, PGHOST: "h", HOME: "/" }), ["PGHOST", "STORAGE_POSTGRES_URL"]);
 });
+
+import { parseLeadDays, addBusinessDays, estimateArrival } from "./delivery";
+import { recommend, bundlePrice, inclVat } from "./finder";
+test("ימי עסקים בישראל מדלגים על שישי ושבת", () => {
+  assert.equal(parseLeadDays("5-10 ימי עסקים"), 10);
+  assert.equal(parseLeadDays("ללא"), null);
+  const thu = new Date(2026, 11, 24); // חמישי
+  assert.equal(addBusinessDays(thu, 1).getDay(), 0); // ראשון
+  assert.equal(addBusinessDays(thu, 5).getDate(), 31); // ראשון 27 עד חמישי 31
+  assert.equal(estimateArrival("3", thu)!.getDate(), 31); // 2 להדמיה + 3
+});
+test("המלצות לפי תקציב כולל מע״מ ומינימום", () => {
+  const ps = [
+    { id: 1, category: "מתנות לעובדים", basePrice: 2400, minQty: 20, tiers: [{ minQty: 100, unitPrice: 1700 }] },
+    { id: 2, category: "ציוד לאירועים", basePrice: 650, minQty: 50, tiers: [] },
+    { id: 3, category: "מתנות לחגים", basePrice: 8900, minQty: 10, tiers: [] },
+  ];
+  const r = recommend(ps, 100, 2100, "holiday");
+  assert.equal(r[0].p.id, 1); // 17 ש״ח + מע״מ = 20.06, בתקציב ומתאים לחג
+  assert.equal(r[0].unitInclVat, inclVat(1700));
+  assert.ok(!r.find((m) => m.p.id === 3)!.fits);
+});
+test("מחיר חבילה ובעיות מינימום", () => {
+  const items = [{ perRecipient: 1, product: { id: 1, name: "ספל", category: "", basePrice: 2400, minQty: 20, tiers: [{ minQty: 50, unitPrice: 2000 }] } }, { perRecipient: 2, product: { id: 2, name: "עט", category: "", basePrice: 500, minQty: 100, tiers: [] } }];
+  const b = bundlePrice(items, 30);
+  assert.equal(b.perRecipient, 2400 + 1000);
+  assert.equal(b.total, 3400 * 30);
+  assert.deepEqual(b.problems, ["עט: מינימום 100 יח׳"]);
+  assert.equal(bundlePrice(items, 60).perRecipient, 2000 + 1000);
+});

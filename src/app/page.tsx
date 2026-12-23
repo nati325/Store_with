@@ -4,6 +4,8 @@ import { formatILS } from "@/lib/pricing";
 import ProductCard from "@/components/ProductCard";
 import ProductArt from "@/components/ProductArt";
 import { FAQ } from "@/lib/faq";
+import { bundlePrice } from "@/lib/finder";
+import { TIERS, TIER_ORDER } from "@/lib/bundles";
 
 export const dynamic = "force-dynamic";
 
@@ -20,17 +22,23 @@ export default async function Home({ searchParams }: { searchParams: { category?
   else if (searchParams.sort === "price-desc") products = [...products].sort((a, b) => lowestOf(b) - lowestOf(a));
   else if (searchParams.sort === "new") products = [...products].sort((a, b) => b.id - a.id);
 
+  const bundlesRaw = await db.bundle.findMany({ where: { active: true }, include: { items: { include: { product: { include: { tiers: true } } } } } });
+  const bundles = bundlesRaw.filter((b) => b.items.length).sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier)).slice(0, 3);
+  const [testimonials, clientLogos] = await Promise.all([
+    db.testimonial.findMany({ where: { approved: true }, orderBy: { id: "desc" }, take: 6 }),
+    db.clientLogo.findMany({ orderBy: { id: "asc" }, take: 16 }),
+  ]);
   const catThumbs = categories.map((c) => ({ c, p: all.find((x) => x.category === c)! }));
   return (
     <>
       <section className="hero">
         <div className="wrap hero-in">
           <div className="hero-text">
-            <h1>מתנות לעובדים ומוצרי מותג, במחירי כמות</h1>
-            <p className="lead">מוצרים ממותגים ומארזים לחברות, לוועדים ולאירועים. המחיר ליחידה יורד ככל שמזמינים יותר, והדמיה עם הלוגו שלכם נשלחת לאישור לפני ייצור.</p>
+            <h1>מתנה שהעובדים ישמחו לקבל, ואתם לא תצטרכו לרדוף אחריה</h1>
+            <p className="lead">מארזים ומוצרים ממותגים לחברות, לוועדים ולאירועים. רואים מראש את המחיר לעובד, מאשרים הדמיה עם הלוגו שלכם, וההזמנה מגיעה בזמן.</p>
             <div className="hero-cta">
-              <Link className="btn" href="#catalog">לקטלוג המוצרים »</Link>
-              <Link className="btn secondary" href="/quote">בקשת הצעת מחיר</Link>
+              <Link className="btn" href="/finder">מצאו מתנה ב-3 שאלות »</Link>
+              <Link className="btn secondary" href="#catalog">לכל המוצרים</Link>
             </div>
           </div>
           <div className="hero-media">
@@ -67,6 +75,31 @@ export default async function Home({ searchParams }: { searchParams: { category?
           <div><b>חשבונית לחברה</b><span>תשלום מאובטח אחרי אישור ההזמנה</span></div>
         </div>
       </section>
+
+      {bundles.length > 0 && (
+        <section className="section bundles" id="bundles">
+          <div className="wrap">
+            <div className="section-head center"><h2>חבילות מוכנות לפי תקציב</h2><p className="muted">בוחרים חבילה, מזינים כמה מקבלים, ורואים מחיר למקבל כולל מע״מ.</p></div>
+            <div className="bundle-cards">
+              {bundles.map((b) => {
+                const price = bundlePrice(b.items, 50);
+                return (
+                  <Link key={b.id} href={`/bundles/${b.slug}`} className={`bcard${b.tier === "recommended" ? " rec" : ""}`}>
+                    {b.tier === "recommended" && <span className="rec-badge">המומלץ שלנו</span>}
+                    <span className="tier-label">{TIERS[b.tier]}</span>
+                    <h3>{b.name}</h3>
+                    <div className="bthumbs" aria-hidden="true">{b.items.slice(0, 3).map((it) => (<ProductArt key={it.id} slug={it.product.slug} category={it.product.category} imageUrl={it.product.imageUrl} compact />))}</div>
+                    <ul>{b.items.map((it) => (<li key={it.id}>{it.product.name}{it.perRecipient > 1 ? ` × ${it.perRecipient}` : ""}</li>))}</ul>
+                    <span className="bprice"><b>{formatILS(price.perRecipientInclVat)}</b> למקבל כולל מע״מ</span>
+                    <span className="pmin">במחיר ל-50 מקבלים</span>
+                    <span className="btn block">לבחירת כמות »</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="section" id="catalog">
         <div className="wrap">
@@ -107,6 +140,32 @@ export default async function Home({ searchParams }: { searchParams: { category?
                 <span>{c.deadline ? `להזמנה עד ${c.deadline.toLocaleDateString("he-IL")}` : "לצפייה במתנות"}</span>
               </Link>
             ))}
+          </div>
+        </section>
+      )}
+
+      {clientLogos.length > 0 && (
+        <section className="clients" aria-labelledby="clients-h">
+          <div className="wrap">
+            <h2 id="clients-h">בין הלקוחות שלנו</h2>
+            <div className="client-row">
+              {clientLogos.map((c) => (/* eslint-disable-next-line @next/next/no-img-element */ <img key={c.id} src={c.imageUrl} alt={c.name} loading="lazy" />))}
+            </div>
+          </div>
+        </section>
+      )}
+      {testimonials.length > 0 && (
+        <section className="section testimonials" aria-labelledby="t-h">
+          <div className="wrap">
+            <div className="section-head center"><h2 id="t-h">מה הלקוחות שלנו אומרים</h2></div>
+            <div className="t-grid">
+              {testimonials.map((t) => (
+                <figure key={t.id} className="t-card">
+                  <blockquote>{t.text}</blockquote>
+                  <figcaption><b>{t.name}</b>{(t.role || t.company) && <span>{[t.role, t.company].filter(Boolean).join(", ")}</span>}</figcaption>
+                </figure>
+              ))}
+            </div>
           </div>
         </section>
       )}

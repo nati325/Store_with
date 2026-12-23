@@ -71,6 +71,13 @@ export default async function OrderDone({ params, searchParams }: { params: { nu
         </div>
       )}
 
+      {o.shipPhotoUrl && (
+        <figure className="panel ship-photo">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={o.shipPhotoUrl} alt="ההזמנה שלכם, ארוזה לפני המשלוח" />
+          <figcaption>כך נראית ההזמנה שלכם לפני שיצאה אליכם.</figcaption>
+        </figure>
+      )}
       <div className="panel">
         <table className="plain">
           <thead><tr><th>מוצר</th><th>כמות</th><th>ליחידה</th></tr></thead>

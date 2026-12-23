@@ -20,6 +20,17 @@ async function main() {
       },
     });
   }
-  console.log("seeded", products.length, "products");
+  const bySlug = async (slug: string) => (await db.product.findUniqueOrThrow({ where: { slug } })).id;
+  const bundles = [
+    { slug: "basic-mug", name: "ערכת בסיס", tier: "basic", description: "ספל קרמיקה ממותג. מתנה פשוטה ושימושית לכל עובד.", items: [["branded-mug", 1]] },
+    { slug: "office-set", name: "מארז שימושי למשרד", tier: "recommended", description: "ספל ממותג ותיק בד ממותג. שני פריטים שמשתמשים בהם כל יום.", items: [["branded-mug", 1], ["tote-bag", 1]] },
+    { slug: "premium-holiday", name: "מארז פרימיום לחג", tier: "premium", description: "קופסת מתנה פרימיום, ספל ממותג ותיק בד. מרשים לעובדים וללקוחות.", items: [["gift-box-premium", 1], ["branded-mug", 1], ["tote-bag", 1]] },
+  ] as const;
+  for (const b of bundles) {
+    const items = await Promise.all(b.items.map(async ([slug, n]) => ({ productId: await bySlug(slug), perRecipient: n })));
+    const ex = await db.bundle.findUnique({ where: { slug: b.slug } });
+    if (!ex) await db.bundle.create({ data: { slug: b.slug, name: b.name, tier: b.tier, description: b.description, items: { create: items } } });
+  }
+  console.log("seeded", products.length, "products and", bundles.length, "bundles");
 }
 main().finally(() => db.$disconnect());

@@ -23,6 +23,7 @@ model Product {
   tiers       PriceTier[]
   orderItems  OrderItem[]
   choices     ProgramChoice[]
+  bundleItems BundleItem[]
   createdAt   DateTime    @default(now())
 }
 
@@ -60,6 +61,7 @@ model Order {
   paidAmount   Int         @default(0) // באגורות, כפי שאומת מול Cardcom
   invoiceUrl   String      @default("") // קישור לחשבונית שהופקה
   invoiceNo    String      @default("")
+  shipPhotoUrl String      @default("") // תמונה של ההזמנה לפני משלוח
   adminNotes   String      @default("")
   paidAt       DateTime?
   subtotal     Int // באגורות, ללא מע"מ
@@ -129,4 +131,58 @@ model ProgramChoice {
   createdAt DateTime    @default(now())
 
   @@unique([programId, email])
+}
+
+/// הצעת מחיר משותפת (למשל לאישור מנהל). המחירים ננעלים ביצירה.
+model SharedQuote {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  lines     Json // [{productId, slug, name, qty, unitPrice, lineTotal}]
+  subtotal  Int
+  vat       Int
+  total     Int
+  company   String   @default("")
+  note      String   @default("")
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+}
+
+/// חבילה מוכנה: כמה מוצרים לכל מקבל, עם רמה (בסיסי / מומלץ / פרימיום)
+model Bundle {
+  id          Int          @id @default(autoincrement())
+  slug        String       @unique
+  name        String
+  description String       @default("")
+  tier        String       @default("recommended") // basic | recommended | premium
+  active      Boolean      @default(true)
+  items       BundleItem[]
+  createdAt   DateTime     @default(now())
+}
+
+model BundleItem {
+  id        Int     @id @default(autoincrement())
+  bundleId  Int
+  bundle    Bundle  @relation(fields: [bundleId], references: [id], onDelete: Cascade)
+  productId Int
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  perRecipient Int  @default(1)
+}
+
+/// המלצת לקוח אמיתית. מוצגת באתר רק אם אושרה.
+model Testimonial {
+  id        Int      @id @default(autoincrement())
+  name      String
+  role      String   @default("")
+  company   String   @default("")
+  text      String
+  approved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+/// לוגו של לקוח אמיתי (באישורו). מוצג רק כשיש לפחות אחד.
+model ClientLogo {
+  id        Int      @id @default(autoincrement())
+  name      String
+  imageUrl  String
+  createdAt DateTime @default(now())
 }

@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useCart } from "@/components/CartProvider";
 import ProductArt from "@/components/ProductArt";
-import { formatILS } from "@/lib/pricing";
+import { formatILS, VAT_RATE } from "@/lib/pricing";
+import ShareQuote from "@/components/ShareQuote";
 
 type Quote = { lines: { productId: number; name: string; qty: number; unitPrice: number; lineTotal: number; minQty: number; leadTime?: string; error?: string }[]; subtotal: number; vat: number; total: number; ok: boolean };
 
@@ -101,7 +102,7 @@ export default function CartPage() {
                       כמות
                       <input type="number" min={1} value={l.qty || ""} onChange={(e) => setQty(l.productId, parseInt(e.target.value, 10) || 0)} />
                     </label>
-                    <span className="muted">{q ? `${formatILS(q.unitPrice)} ליחידה` : ""}</span>
+                    <span className="muted">{q ? `${formatILS(Math.round(q.unitPrice * (1 + VAT_RATE)))} ליחידה כולל מע״מ` : ""}</span>
                     <button className="linkbtn" onClick={() => remove(l.productId)}>הסרה</button>
                   </div>
                 </div>
@@ -150,6 +151,7 @@ export default function CartPage() {
           <button className="btn block" form="order-form" disabled={busy || !quote?.ok} style={{ marginTop: 14 }}>{busy ? "שולח…" : "שליחת הזמנה"}</button>
           <p className="muted" style={{ fontSize: ".85rem", margin: "12px 0 0" }}>נחזור אליכם עם אישור, הדמיה לאישור (אם הועלה לוגו), חשבונית וקישור לתשלום.</p>
           <Link className="btn secondary block" style={{ marginTop: 10 }} href="/cart/quote">הצעת מחיר להדפסה</Link>
+          {quote?.ok && <ShareQuote lines={lines.map((l) => ({ productId: l.productId, qty: l.qty }))} />}
         </aside>
       </div>
     </div>

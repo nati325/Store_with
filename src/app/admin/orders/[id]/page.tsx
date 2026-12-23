@@ -63,6 +63,18 @@ async function checkPayment(formData: FormData) {
   redirect(`/admin/orders/${id}?pay=${r}`);
 }
 
+async function shipPhoto(formData: FormData) {
+  "use server";
+  requireAdmin();
+  const id = Number(formData.get("id"));
+  const f = formData.get("photo");
+  if (!(f instanceof File) || f.size === 0) redirect(`/admin/orders/${id}?error=` + encodeURIComponent("נא לבחור תמונה"));
+  let url = "";
+  try { url = await saveImage(f); } catch (e) { redirect(`/admin/orders/${id}?error=` + encodeURIComponent((e as Error).message)); }
+  await db.order.update({ where: { id }, data: { shipPhotoUrl: url } });
+  revalidatePath(`/admin/orders/${id}`);
+}
+
 async function emailCustomer(formData: FormData) {
   "use server";
   requireAdmin();
@@ -152,6 +164,15 @@ export default async function AdminOrder({ params, searchParams }: { params: { i
           )}
         </div>
       )}
+
+      <form action={shipPhoto} className="panel" style={{ marginTop: 16 }}>
+        <input type="hidden" name="id" value={o.id} />
+        <h3>תמונה של ההזמנה לפני משלוח</h3>
+        <p className="muted" style={{ margin: "0 0 10px" }}>הלקוח יראה אותה בדף ההזמנה. רגע קטן שעושה הרבה אמון.</p>
+        {o.shipPhotoUrl && (/* eslint-disable-next-line @next/next/no-img-element */ <img src={o.shipPhotoUrl} alt="תמונת ההזמנה לפני משלוח" style={{ maxWidth: 240, display: "block", marginBottom: 10 }} />)}
+        <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-label="תמונת ההזמנה לפני משלוח" required />
+        <p style={{ marginTop: 10 }}><button className="btn secondary">העלאת תמונה</button></p>
+      </form>
 
       <form action={save} className="panel" style={{ marginTop: 16 }}>
         <input type="hidden" name="id" value={o.id} />

@@ -46,14 +46,14 @@ function Icon({ kind }: { kind: Kind }) {
 
 const LOGO_BOX: Record<Kind, [number, number, number, number]> = { mug: [164, 145, 56, 56], tote: [165, 168, 70, 52], lanyard: [176, 188, 48, 44], gift: [144, 166, 46, 46] };
 
-export default function ProductArt({ slug, category, compact = false, imageUrl, logoSrc }: { slug: string; category?: string; compact?: boolean; imageUrl?: string; logoSrc?: string }) {
+export default function ProductArt({ slug, category, compact = false, imageUrl, logoSrc, alt = "" }: { slug: string; category?: string; compact?: boolean; imageUrl?: string; logoSrc?: string; alt?: string }) {
   if (imageUrl) {
     return (
       <div className="art-wrap">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={compact ? "art art-sm" : "art"} src={imageUrl} alt="" />
+        <img className={compact ? "art art-sm" : "art"} src={imageUrl} alt={alt} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {logoSrc && <img className="art-logo" src={logoSrc} alt="" />}
+        {logoSrc && <img className="art-logo" src={logoSrc} alt="הלוגו שלכם, מונח על המוצר להמחשה" />}
       </div>
     );
   }

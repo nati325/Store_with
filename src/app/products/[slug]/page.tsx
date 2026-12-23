@@ -4,6 +4,8 @@ import { db } from "@/lib/db";
 import { formatILS } from "@/lib/pricing";
 import ProductGallery from "@/components/ProductGallery";
 import AddToCart from "@/components/AddToCart";
+import { estimateArrival, fmtDate, PROOF_DAYS } from "@/lib/delivery";
+import { site } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -13,10 +15,11 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   return { title: p.name, description: p.description.slice(0, 160) || `${p.name} בכמויות, עם מחיר יורד לפי כמות` };
 }
 
-export default async function ProductPage({ params }: { params: { slug: string } }) {
+export default async function ProductPage({ params, searchParams }: { params: { slug: string }; searchParams: { qty?: string } }) {
   const p = await db.product.findUnique({ where: { slug: params.slug }, include: { tiers: { orderBy: { minQty: "asc" } } } });
   if (!p || !p.active) notFound();
   const lowest = Math.min(p.basePrice, ...p.tiers.map((t) => t.unitPrice));
+  const arrival = p.leadTime ? estimateArrival(p.leadTime) : null;
 
   return (
     <div className="wrap">
@@ -29,6 +32,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
             <div><dt>כמות מינימום להזמנה:</dt><dd>{p.minQty} יחידות</dd></div>
             {p.branding && <div><dt>שיטות מיתוג:</dt><dd>{p.branding}</dd></div>}
             {p.leadTime && <div><dt>זמן אספקה:</dt><dd>{p.leadTime} מאישור ההדמיה</dd></div>}
+            {arrival && <div className="arrival"><dt>הזמנה היום מגיעה עד:</dt><dd><b>{fmtDate(arrival)}</b> <span className="fine-inline">(הערכה, כולל {PROOF_DAYS} ימי עסקים לאישור הדמיה)</span></dd></div>}
           </dl>
           <p className="fine">המחירים אינם כוללים מע״מ ומשלוח.</p>
           {p.tiers.length > 0 && <p className="notice"><b>שימו לב:</b> המחיר ליחידה יורד ככל שכמות ההזמנה עולה.</p>}
@@ -39,6 +43,8 @@ export default async function ProductPage({ params }: { params: { slug: string }
             basePrice={p.basePrice}
             minQty={p.minQty}
             tiers={p.tiers.map((t) => ({ minQty: t.minQty, unitPrice: t.unitPrice }))}
+            whatsapp={site.whatsapp}
+            initialQty={parseInt(searchParams.qty ?? "", 10) || undefined}
           />
           <p className="pdp-links">
             צריכים כמות גדולה יותר או התאמה מיוחדת? <Link href={`/quote?product=${encodeURIComponent(p.name)}`}>בקשת הצעת מחיר</Link> · <Link href={`/quote?kind=sample&product=${encodeURIComponent(p.name)}`}>הזמנת דוגמית</Link>
@@ -51,7 +57,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
           )}
         </div>
         <div className="pdp-media">
-          <ProductGallery slug={p.slug} category={p.category} imageUrl={p.imageUrl} />
+          <ProductGallery slug={p.slug} category={p.category} imageUrl={p.imageUrl} name={p.name} />
         </div>
       </div>
     </div>
