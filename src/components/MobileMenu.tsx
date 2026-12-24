@@ -1,41 +1,61 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { CATEGORIES } from "@/lib/catalog";
 
-const LINKS = [
-  { href: "/shop", label: "כל התכשיטים" },
-  { href: "/shop?c=necklaces", label: "שרשראות" },
-  { href: "/shop?c=bead-bracelets", label: "צמידי חרוזים" },
-  { href: "/shop?c=leather-rope", label: "צמידי עור וחבל" },
-  { href: "/shop?c=pendants-rings", label: "תליונים וטבעות" },
-  { href: "/size-guide", label: "מדריך מידות" },
-  { href: "/contact", label: "צור קשר" },
-];
+type Col = { slug: string; title: string };
 
-/** תפריט למסכים צרים. בדסקטופ מוסתר, והקישורים מוצגים בשורה. */
-export default function MobileMenu() {
+/** תפריט צד (מגירה), בכל גדלי המסך. */
+export default function MobileMenu({ collections = [] }: { collections?: Col[] }) {
   const [open, setOpen] = useState(false);
+  const [shopOpen, setShopOpen] = useState(true);
   const path = usePathname();
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
   useEffect(() => setOpen(false), [path]);
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    closeRef.current?.focus();
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); btnRef.current?.focus(); } };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
   }, [open]);
+  const close = () => setOpen(false);
   return (
     <>
-      <button type="button" className="menu-btn" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "סגירת התפריט" : "פתיחת התפריט"} onClick={() => setOpen(!open)}>
-        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-          {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-        </svg>
+      <button ref={btnRef} type="button" className="menu-btn" aria-expanded={open} aria-controls="drawer" aria-label="פתיחת התפריט" onClick={() => setOpen(true)}>
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 6.5h18M3 12h18M3 17.5h18" /></svg>
       </button>
-      {open && (
-        <div id="mobile-menu" className="mobile-menu">
-          {LINKS.map((l) => (<Link key={l.href} href={l.href} onClick={() => setOpen(false)}>{l.label}</Link>))}
+      {open && <div className="drawer-backdrop" onClick={close} aria-hidden="true" />}
+      <div id="drawer" className={`drawer${open ? " open" : ""}`} role="dialog" aria-modal="true" aria-label="תפריט" hidden={!open}>
+        <div className="drawer-top">
+          <Link href="/contact" onClick={close} className="drawer-account">צור קשר</Link>
+          <button ref={closeRef} type="button" className="icon-btn" aria-label="סגירת התפריט" onClick={close}>
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
         </div>
-      )}
+        <nav aria-label="תפריט ראשי" className="drawer-nav">
+          <Link href="/" onClick={close}>דף הבית</Link>
+          <button type="button" className="drawer-group" aria-expanded={shopOpen} onClick={() => setShopOpen(!shopOpen)}>
+            <span>תכשיטים לגבר</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><path d={shopOpen ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} /></svg>
+          </button>
+          {shopOpen && (
+            <div className="drawer-sub">
+              <span className="drawer-label">לפי סוג</span>
+              {CATEGORIES.map((c) => (<Link key={c.slug} href={`/shop?c=${c.slug}`} onClick={close}>{c.name}</Link>))}
+              {collections.length > 0 && <span className="drawer-label">לפי סגנון</span>}
+              {collections.map((c) => (<Link key={c.slug} href={`/collections/${c.slug}`} onClick={close}>{c.title}</Link>))}
+            </div>
+          )}
+          <Link href="/shop?sort=new" onClick={close}>חדש באתר</Link>
+          <Link href="/shop?sort=best" onClick={close}>הנמכרים ביותר</Link>
+          <Link href="/size-guide" onClick={close}>מדריך מידות</Link>
+          <Link href="/about" onClick={close}>אודות</Link>
+        </nav>
+      </div>
     </>
   );
 }

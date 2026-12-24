@@ -1,53 +1,53 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import Script from "next/script";
-import { Heebo } from "next/font/google";
+import { Frank_Ruhl_Libre } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
 import CartLink from "@/components/CartLink";
 import { site, whatsappLink } from "@/lib/site";
 import Logo from "@/components/Logo";
 import MobileMenu from "@/components/MobileMenu";
+import BottomNav from "@/components/BottomNav";
 import { CATEGORIES } from "@/lib/catalog";
 import { shippingPolicy, formatILS } from "@/lib/pricing";
+import { db } from "@/lib/db";
 
-const sans = Heebo({ subsets: ["hebrew", "latin"], variable: "--font-sans", weight: ["300", "400", "500", "700"], display: "swap" });
+const serif = Frank_Ruhl_Libre({ subsets: ["hebrew", "latin"], variable: "--font-serif", weight: ["300", "400", "500", "700"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
   title: { default: `${site.name} | תכשיטי גברים מחומרים טבעיים`, template: `%s | ${site.name}` },
   description: "שרשראות חרוזים, צמידים מאבן, עץ, עור וחבל, תליונים וטבעות. תכשיטים פשוטים לגבר, מחומרים טבעיים.",
 };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#1f2e24" };
+export const dynamic = "force-dynamic";
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#2b2a26" };
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const wa = whatsappLink("שלום, יש לי שאלה על תכשיט");
   const ship = shippingPolicy();
+  const collections = await db.collection.findMany({ where: { active: true }, select: { slug: true, title: true }, orderBy: { id: "asc" } }).catch(() => []);
   return (
-    <html lang="he" dir="rtl" className={sans.variable}>
+    <html lang="he" dir="rtl" className={serif.variable}>
       <body>
         <CartProvider>
           <a href="#main" className="skip">דילוג לתוכן</a>
+          <div className="announce" role="note">{ship.freeOver > 0 ? `משלוח חינם בהזמנה מעל ${formatILS(ship.freeOver)}` : "משלוח עד הבית לכל הארץ"}</div>
           <header className="top">
             <div className="wrap bar">
-              <MobileMenu />
-              <Link href="/" className="logo" aria-label={`${site.name}, דף הבית`}><Logo /></Link>
+              <div className="bar-start">
+                <MobileMenu collections={collections} />
+                <Link href="/" className="logo" aria-label={`${site.name}, דף הבית`}><Logo /></Link>
+              </div>
               <nav className="main-nav" aria-label="ראשי">
                 {CATEGORIES.map((c) => (<Link key={c.slug} href={`/shop?c=${c.slug}`}>{c.name}</Link>))}
+                <Link href="/about">אודות</Link>
               </nav>
               <div className="bar-tools">
                 <Link href="/shop?focus=search" className="icon-btn" aria-label="חיפוש">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M20 20l-4.6-4.6" strokeLinecap="round" /></svg>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M20 20l-4.6-4.6" strokeLinecap="round" /></svg>
                 </Link>
                 <CartLink />
-              </div>
-            </div>
-            <div className="trust-bar" role="note" aria-label="מה חשוב לדעת">
-              <div className="wrap trust-row">
-                {ship.freeOver > 0 && <span>משלוח חינם מעל {formatILS(ship.freeOver)}</span>}
-                <span>תשלום מאובטח</span>
-                <span>החלפת מידה בקלות</span>
               </div>
             </div>
           </header>
@@ -56,7 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="wrap foot-grid">
               <div>
                 <div className="logo"><Logo /></div>
-                <p className="foot-about">תכשיטים פשוטים לגבר, מחומרים טבעיים: אבן, עץ, עור וחבל. בלי נצנצים, בלי גורמטים. משהו שעונדים כל יום.</p>
+                <p className="foot-about">תכשיטים פשוטים לגבר, מאבן, עץ, עור וחבל. בלי נצנצים, בלי גורמטים. משהו שעונדים כל יום.</p>
               </div>
               <div>
                 <h2 className="foot-h">חנות</h2>
@@ -68,6 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div>
                 <h2 className="foot-h">שירות</h2>
                 <div className="foot-contact">
+                  <Link href="/about">אודות</Link>
                   <Link href="/contact">צור קשר</Link>
                   {site.phone && <a href={`tel:${site.phone}`}>טלפון: <span dir="ltr">{site.phone}</span></a>}
                   {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
@@ -83,6 +84,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </div>
             </div>
           </footer>
+          <BottomNav />
           {wa && (
             <aside aria-label="שיחה בוואטסאפ">
               <a className="wa-fab no-print" href={wa} target="_blank" rel="noopener noreferrer" aria-label="שיחה בוואטסאפ">
