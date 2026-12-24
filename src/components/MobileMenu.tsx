@@ -4,12 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const LINKS = [
-  { href: "/#catalog", label: "קטלוג" },
-  { href: "/#bundles", label: "חבילות מוכנות" },
-  { href: "/finder", label: "מצאו מתנה ב-3 שאלות" },
-  { href: "/#how", label: "איך זה עובד" },
-  { href: "/#faq", label: "שאלות נפוצות" },
-  { href: "/quote", label: "הצעת מחיר" },
+  { href: "/shop", label: "כל התכשיטים" },
+  { href: "/shop?c=necklaces", label: "שרשראות" },
+  { href: "/shop?c=bead-bracelets", label: "צמידי חרוזים" },
+  { href: "/shop?c=leather-rope", label: "צמידי עור וחבל" },
+  { href: "/shop?c=pendants-rings", label: "תליונים וטבעות" },
+  { href: "/size-guide", label: "מדריך מידות" },
+  { href: "/contact", label: "צור קשר" },
 ];
 
 /** תפריט למסכים צרים. בדסקטופ מוסתר, והקישורים מוצגים בשורה. */

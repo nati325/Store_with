@@ -1,3 +1,2 @@
-export const STATUSES: Record<string, string> = { NEW: "חדשה", CONFIRMED: "אושרה", PAID: "שולמה", IN_PRODUCTION: "בייצור", SHIPPED: "נשלחה", CANCELLED: "בוטלה" };
-export const CUSTOMER_STATUS: Record<string, string> = { NEW: "התקבלה, ממתינה לאישור", CONFIRMED: "אושרה", PAID: "שולמה", IN_PRODUCTION: "בייצור", SHIPPED: "נשלחה", CANCELLED: "בוטלה" };
-export const PROOF: Record<string, string> = { NONE: "אין הדמיה", SENT: "ממתינה לאישור הלקוח", APPROVED: "אושרה על ידי הלקוח", CHANGES: "הלקוח ביקש שינויים" };
+export const STATUSES: Record<string, string> = { PENDING_PAYMENT: "ממתינה לתשלום", PAID: "שולמה", SHIPPED: "נשלחה", DELIVERED: "נמסרה", CANCELLED: "בוטלה" };
+export const CUSTOMER_STATUS: Record<string, string> = { PENDING_PAYMENT: "ממתינה לתשלום", PAID: "התקבלה ושולמה, בהכנה", SHIPPED: "נשלחה אליך", DELIVERED: "נמסרה", CANCELLED: "בוטלה" };

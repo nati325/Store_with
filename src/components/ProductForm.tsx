@@ -1,35 +1,37 @@
-import { tiersToText } from "@/lib/tiers";
+import { CATEGORIES } from "@/lib/catalog";
+import { SIZE_KINDS } from "@/lib/sizes";
 
-type P = { branding?: string; leadTime?: string; tags?: string; id?: number; name?: string; slug?: string; category?: string; description?: string; basePrice?: number; minQty?: number; imageUrl?: string; active?: boolean; tiers?: { minQty: number; unitPrice: number }[] };
+type P = Partial<{ name: string; slug: string; category: string; description: string; price: number; compareAtPrice: number; material: string; care: string; sizeKind: string; sizes: string; tags: string; imageUrl: string; inStock: boolean; featured: boolean; active: boolean }>;
 
-/** שדות משותפים ליצירה ולעריכה של מוצר (שרת בלבד, בלי state). */
 export default function ProductFields({ p = {} }: { p?: P }) {
   return (
     <>
       <label htmlFor="name">שם *</label><input id="name" name="name" defaultValue={p.name} required />
-      <label htmlFor="slug">מזהה באנגלית (slug) *</label><input id="slug" name="slug" defaultValue={p.slug} required pattern="[a-zA-Z0-9\-]+" dir="ltr" />
-      <label htmlFor="category">קטגוריה</label><input id="category" name="category" defaultValue={p.category} />
+      <div className="row">
+        <div><label htmlFor="slug">מזהה בכתובת (אנגלית) *</label><input id="slug" name="slug" defaultValue={p.slug} required pattern="[a-zA-Z0-9\-]+" dir="ltr" /></div>
+        <div><label htmlFor="category">קטגוריה</label><select id="category" name="category" defaultValue={p.category ?? CATEGORIES[0].name}>{CATEGORIES.map((c) => (<option key={c.slug} value={c.name}>{c.name}</option>))}</select></div>
+      </div>
+      <div className="row">
+        <div><label htmlFor="price">מחיר (₪, כולל מע״מ) *</label><input id="price" name="price" type="number" step="0.01" min="0.01" defaultValue={p.price != null ? p.price / 100 : undefined} required /></div>
+        <div><label htmlFor="compareAtPrice">מחיר לפני הנחה (אופציונלי)</label><input id="compareAtPrice" name="compareAtPrice" type="number" step="0.01" min="0" defaultValue={p.compareAtPrice ? p.compareAtPrice / 100 : undefined} /></div>
+      </div>
       <label htmlFor="description">תיאור</label><textarea id="description" name="description" rows={3} defaultValue={p.description} />
       <div className="row">
-        <div><label htmlFor="basePrice">מחיר בסיס ליחידה (₪, ללא מע״מ) *</label><input id="basePrice" name="basePrice" type="number" step="0.01" min="0.01" defaultValue={p.basePrice != null ? p.basePrice / 100 : undefined} required /></div>
-        <div><label htmlFor="minQty">כמות מינימום</label><input id="minQty" name="minQty" type="number" min="1" defaultValue={p.minQty ?? 1} /></div>
+        <div><label htmlFor="material">חומרים</label><input id="material" name="material" defaultValue={p.material} placeholder="אבן לבה, חוט אלסטי" /></div>
+        <div><label htmlFor="care">הוראות טיפול</label><input id="care" name="care" defaultValue={p.care} placeholder="להוריד לפני מקלחת" /></div>
       </div>
-      <label htmlFor="tiers">מדרגות מחיר (כמות:מחיר, מופרדות בפסיק)</label>
-      <input id="tiers" name="tiers" placeholder="50:20, 100:17" defaultValue={p.tiers ? tiersToText(p.tiers) : ""} dir="ltr" />
       <div className="row">
-        <div><label htmlFor="branding">שיטות מיתוג</label><input id="branding" name="branding" placeholder="הדפסה, חריטה, רקמה" defaultValue={p.branding} /></div>
-        <div><label htmlFor="leadTime">זמן אספקה (מאישור הדמיה)</label><input id="leadTime" name="leadTime" placeholder="5-10 ימי עסקים" defaultValue={p.leadTime} /></div>
+        <div><label htmlFor="sizeKind">סוג מידה</label><select id="sizeKind" name="sizeKind" defaultValue={p.sizeKind ?? ""}><option value="">ללא מידה</option>{Object.entries(SIZE_KINDS).map(([k, v]) => (<option key={k} value={k}>{v.label}</option>))}</select></div>
+        <div><label htmlFor="sizes">מידות זמינות (מופרדות בפסיק)</label><input id="sizes" name="sizes" defaultValue={p.sizes} placeholder="S,M,L" dir="ltr" /></div>
       </div>
-      <label htmlFor="tags">תגיות לדפי חג (מופרדות בפסיק, באנגלית, למשל rosh-hashana)</label><input id="tags" name="tags" defaultValue={p.tags} dir="ltr" />
-      <label htmlFor="image">תמונה (JPG, PNG, WEBP או GIF, עד 5MB)</label>
-      <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
-      {p.imageUrl && (
-        <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={p.imageUrl} alt="" width={64} height={48} style={{ objectFit: "cover", borderRadius: 8 }} />
-          <input type="checkbox" name="removeImage" style={{ width: "auto" }} /> הסרת התמונה הנוכחית
-        </label>
-      )}
+      <label htmlFor="tags">תגיות לקולקציות (באנגלית, מופרדות בפסיק)</label><input id="tags" name="tags" defaultValue={p.tags} dir="ltr" />
+      <label htmlFor="image">תמונה (JPG, PNG או WEBP, עד 5MB)</label><input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" />
+      {p.imageUrl && (<label className="check-row">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={p.imageUrl} alt="" width={56} height={56} style={{ objectFit: "cover" }} /><input type="checkbox" name="removeImage" /> הסרת התמונה הנוכחית</label>)}
+      <div className="checks">
+        <label className="check-row"><input type="checkbox" name="inStock" defaultChecked={p.inStock ?? true} /> במלאי</label>
+        <label className="check-row"><input type="checkbox" name="featured" defaultChecked={p.featured ?? false} /> מוצג ב"נבחרים" בדף הבית</label>
+        <label className="check-row"><input type="checkbox" name="active" defaultChecked={p.active ?? true} /> פעיל (מוצג בחנות)</label>
+      </div>
     </>
   );
 }

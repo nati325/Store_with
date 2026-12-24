@@ -5,41 +5,35 @@ import { STATUSES } from "@/lib/statuses";
 import { formatILS } from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
-
 export default async function Dashboard() {
   requireAdmin();
-  const [byStatus, revenue, newQuotes, recent, productCount] = await Promise.all([
+  const [byStatus, revenue, msgs, recent, outOfStock] = await Promise.all([
     db.order.groupBy({ by: ["status"], _count: true }),
-    db.order.aggregate({ where: { status: { in: ["PAID", "SHIPPED"] } }, _sum: { total: true } }),
-    db.quoteRequest.count({ where: { status: "NEW" } }),
-    db.order.findMany({ orderBy: { createdAt: "desc" }, take: 5 }),
-    db.product.count({ where: { active: true } }),
+    db.order.aggregate({ where: { paidAt: { not: null } }, _sum: { paidAmount: true } }),
+    db.contactMessage.count({ where: { status: "NEW" } }),
+    db.order.findMany({ orderBy: { createdAt: "desc" }, take: 6 }),
+    db.product.count({ where: { active: true, inStock: false } }),
   ]);
   const count = (s: string) => byStatus.find((x) => x.status === s)?._count ?? 0;
-  const open = db.order.aggregate({ where: { status: { in: ["NEW", "CONFIRMED"] } }, _sum: { total: true } });
-  const openSum = (await open)._sum.total ?? 0;
-
   return (
     <>
-      <h1 style={{ fontSize: "2rem" }}>סקירה</h1>
+      <h1>סקירה</h1>
       <div className="stats">
-        <Link href="/admin/orders?status=NEW" className="stat"><span className="muted">הזמנות חדשות</span><b>{count("NEW")}</b></Link>
-        <Link href="/admin/orders?status=CONFIRMED" className="stat"><span className="muted">אושרו, ממתינות לתשלום</span><b>{count("CONFIRMED")}</b></Link>
-        <Link href="/admin/quotes" className="stat"><span className="muted">בקשות הצעת מחיר</span><b>{newQuotes}</b></Link>
-        <div className="stat"><span className="muted">הכנסות (שולמו ונשלחו, כולל מע״מ)</span><b>{formatILS(revenue._sum.total ?? 0)}</b></div>
-        <div className="stat"><span className="muted">שווי הזמנות פתוחות</span><b>{formatILS(openSum)}</b></div>
-        <Link href="/admin/products" className="stat"><span className="muted">מוצרים פעילים</span><b>{productCount}</b></Link>
+        <Link href="/admin/orders?status=PAID" className="stat"><span className="muted">שולמו, לשליחה</span><b>{count("PAID")}</b></Link>
+        <Link href="/admin/orders?status=PENDING_PAYMENT" className="stat"><span className="muted">ממתינות לתשלום</span><b>{count("PENDING_PAYMENT")}</b></Link>
+        <Link href="/admin/messages" className="stat"><span className="muted">פניות חדשות</span><b>{msgs}</b></Link>
+        <div className="stat"><span className="muted">הכנסות (שולמו)</span><b>{formatILS(revenue._sum.paidAmount ?? 0)}</b></div>
+        <Link href="/admin/products" className="stat"><span className="muted">מוצרים שאזלו</span><b>{outOfStock}</b></Link>
       </div>
       <h2 style={{ marginTop: 32 }}>הזמנות אחרונות</h2>
       {recent.map((o) => (
         <Link key={o.id} href={`/admin/orders/${o.id}`} className="ocard" style={{ gridTemplateColumns: "1fr 1fr auto" }}>
           <div><span className="num">{o.number}</span> <span className="status" data-s={o.status}>{STATUSES[o.status] ?? o.status}</span></div>
-          <div><b>{o.company}</b><div className="muted">{o.createdAt.toLocaleString("he-IL")}</div></div>
+          <div><b>{o.customerName}</b><div className="muted">{o.createdAt.toLocaleString("he-IL")}</div></div>
           <b>{formatILS(o.total)}</b>
         </Link>
       ))}
-      {recent.length === 0 && <p className="muted">אין הזמנות עדיין.</p>}
+      {!recent.length && <p className="muted">אין הזמנות עדיין.</p>}
     </>
   );
 }
-

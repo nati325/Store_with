@@ -1,6 +1,6 @@
-/** הערכת תאריך הגעה. ימי עסקים בישראל: ראשון עד חמישי. לא מתחשב בחגים, ולכן מוצג כהערכה בלבד. */
-export function parseLeadDays(leadTime: string): number | null {
-  const nums = (leadTime.match(/\d+/g) || []).map(Number).filter((n) => n > 0 && n < 120);
+/** הערכת תאריך הגעה. ימי עסקים בישראל: ראשון עד חמישי. לא מתחשב בחגים, ולכן מוצג כהערכה. */
+export function parseMaxDays(s: string): number | null {
+  const nums = (s.match(/\d+/g) || []).map(Number).filter((n) => n > 0 && n < 60);
   return nums.length ? Math.max(...nums) : null;
 }
 
@@ -15,11 +15,11 @@ export function addBusinessDays(from: Date, n: number): Date {
   return d;
 }
 
-/** ימים לאישור הדמיה + זמן הייצור והמשלוח של המוצר (הערך הגבוה בטווח). */
-export const PROOF_DAYS = 2;
-export function estimateArrival(leadTime: string, from = new Date()): Date | null {
-  const days = parseLeadDays(leadTime);
-  return days == null ? null : addBusinessDays(from, PROOF_DAYS + days);
+/** זמן המשלוח מוגדר ב-SHIPPING_DAYS (למשל "2-4"). */
+export const shippingDays = () => process.env.SHIPPING_DAYS || "2-4";
+export function estimateArrival(from = new Date(), days = shippingDays()): Date | null {
+  const n = parseMaxDays(days);
+  return n == null ? null : addBusinessDays(from, n);
 }
 
-export const fmtDate = (d: Date) => d.toLocaleDateString("he-IL", { day: "numeric", month: "numeric", year: "numeric", timeZone: "Asia/Jerusalem" });
+export const fmtDate = (d: Date) => d.toLocaleDateString("he-IL", { day: "numeric", month: "numeric", timeZone: "Asia/Jerusalem" });

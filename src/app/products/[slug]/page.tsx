@@ -1,65 +1,60 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { formatILS } from "@/lib/pricing";
+import { formatILS, shippingPolicy } from "@/lib/pricing";
 import ProductGallery from "@/components/ProductGallery";
 import AddToCart from "@/components/AddToCart";
-import { estimateArrival, fmtDate, PROOF_DAYS } from "@/lib/delivery";
+import ProductCard from "@/components/ProductCard";
+import { estimateArrival, fmtDate, shippingDays } from "@/lib/delivery";
 import { site } from "@/lib/site";
+import { parseSizes } from "@/lib/sizes";
+import { categorySlug } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: { slug: string } }) {
   const p = await db.product.findUnique({ where: { slug: params.slug } });
   if (!p || !p.active) return {};
-  return { title: p.name, description: p.description.slice(0, 160) || `${p.name} בכמויות, עם מחיר יורד לפי כמות` };
+  return { title: p.name, description: (p.description || `${p.name} מ${p.material}`).slice(0, 160), openGraph: p.imageUrl ? { images: [p.imageUrl] } : undefined };
 }
 
-export default async function ProductPage({ params, searchParams }: { params: { slug: string }; searchParams: { qty?: string } }) {
-  const p = await db.product.findUnique({ where: { slug: params.slug }, include: { tiers: { orderBy: { minQty: "asc" } } } });
+export default async function ProductPage({ params }: { params: { slug: string } }) {
+  const p = await db.product.findUnique({ where: { slug: params.slug } });
   if (!p || !p.active) notFound();
-  const lowest = Math.min(p.basePrice, ...p.tiers.map((t) => t.unitPrice));
-  const arrival = p.leadTime ? estimateArrival(p.leadTime) : null;
-
+  const related = (await db.product.findMany({ where: { active: true, category: p.category, NOT: { id: p.id } }, take: 4 }));
+  const arrival = estimateArrival();
+  const ship = shippingPolicy();
+  const sale = p.compareAtPrice > p.price;
   return (
     <div className="wrap">
+      <div className="crumbs"><Link href="/">ראשי</Link><span aria-hidden="true">/</span><Link href={`/shop?c=${categorySlug(p.category)}`}>{p.category}</Link><span aria-hidden="true">/</span><span aria-current="page">{p.name}</span></div>
       <div className="pdp">
+        <div className="pdp-media"><ProductGallery imageUrl={p.imageUrl} name={p.name} /></div>
         <div className="pdp-info">
-          <div className="crumbs"><Link href="/">ראשי</Link><span>/</span><Link href={`/?category=${encodeURIComponent(p.category)}#catalog`}>{p.category}</Link><span>/</span><b>{p.name}</b></div>
           <h1 className="pdp-title">{p.name}</h1>
-          <dl className="spec">
-            <div><dt>מחיר ליחידה:</dt><dd><span className="price-pill">{lowest < p.basePrice ? `${formatILS(lowest)} - ${formatILS(p.basePrice)}` : formatILS(p.basePrice)}</span></dd></div>
-            <div><dt>כמות מינימום להזמנה:</dt><dd>{p.minQty} יחידות</dd></div>
-            {p.branding && <div><dt>שיטות מיתוג:</dt><dd>{p.branding}</dd></div>}
-            {p.leadTime && <div><dt>זמן אספקה:</dt><dd>{p.leadTime} מאישור ההדמיה</dd></div>}
-            {arrival && <div className="arrival"><dt>הזמנה היום מגיעה עד:</dt><dd><b>{fmtDate(arrival)}</b> <span className="fine-inline">(הערכה, כולל {PROOF_DAYS} ימי עסקים לאישור הדמיה)</span></dd></div>}
-          </dl>
-          <p className="fine">המחירים אינם כוללים מע״מ ומשלוח.</p>
-          {p.tiers.length > 0 && <p className="notice"><b>שימו לב:</b> המחיר ליחידה יורד ככל שכמות ההזמנה עולה.</p>}
-          <AddToCart
-            productId={p.id}
-            slug={p.slug}
-            name={p.name}
-            basePrice={p.basePrice}
-            minQty={p.minQty}
-            tiers={p.tiers.map((t) => ({ minQty: t.minQty, unitPrice: t.unitPrice }))}
-            whatsapp={site.whatsapp}
-            initialQty={parseInt(searchParams.qty ?? "", 10) || undefined}
-          />
-          <p className="pdp-links">
-            צריכים כמות גדולה יותר או התאמה מיוחדת? <Link href={`/quote?product=${encodeURIComponent(p.name)}`}>בקשת הצעת מחיר</Link> · <Link href={`/quote?kind=sample&product=${encodeURIComponent(p.name)}`}>הזמנת דוגמית</Link>
+          <p className="pdp-price">
+            {sale && <s aria-label={`במקום ${formatILS(p.compareAtPrice)}`}>{formatILS(p.compareAtPrice)}</s>}
+            <b>{formatILS(p.price)}</b> <span className="muted">כולל מע״מ</span>
           </p>
-          {p.description && (
-            <div className="pdp-desc">
-              <h2>תיאור המוצר</h2>
-              <p>{p.description}</p>
-            </div>
-          )}
-        </div>
-        <div className="pdp-media">
-          <ProductGallery slug={p.slug} category={p.category} imageUrl={p.imageUrl} name={p.name} />
+          {p.description && <p className="pdp-desc">{p.description}</p>}
+          <AddToCart productId={p.id} slug={p.slug} name={p.name} imageUrl={p.imageUrl} price={p.price} sizes={parseSizes(p.sizes)} sizeKind={p.sizeKind} inStock={p.inStock} whatsapp={site.whatsapp} />
+          <ul className="perks">
+            {arrival && <li>הזמנה היום מגיעה עד <b>{fmtDate(arrival)}</b> (הערכה, {shippingDays()} ימי עסקים)</li>}
+            {ship.freeOver > 0 && <li>משלוח חינם בהזמנה מעל {formatILS(ship.freeOver)}</li>}
+            <li>תשלום מאובטח, ואפשר להחליף מידה</li>
+          </ul>
+          <dl className="spec">
+            {p.material && <div><dt>חומרים</dt><dd>{p.material}</dd></div>}
+            {p.care && <div><dt>טיפול</dt><dd>{p.care}</dd></div>}
+          </dl>
         </div>
       </div>
+      {related.length > 0 && (
+        <section className="section" aria-labelledby="rel-h">
+          <h2 id="rel-h">עוד ב{p.category}</h2>
+          <div className="grid">{related.map((r) => (<ProductCard key={r.id} p={r} />))}</div>
+        </section>
+      )}
     </div>
   );
 }

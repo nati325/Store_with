@@ -1,36 +1,29 @@
 import { PrismaClient } from "@prisma/client";
 const db = new PrismaClient();
 
+// מוצרי דוגמה. המחירים זמניים (באגורות, כולל מע״מ).
+const NECK = "45,50,55", WRIST = "S,M,L", CARE = "להוריד לפני מקלחת, ים ובריכה. לנגב במטלית יבשה.";
 const products = [
-  { slug: "branded-mug", imageUrl: "/images/products/mug.webp", name: "ספל קרמיקה עם הדפסת לוגו", category: "מתנות לעובדים", basePrice: 2400, minQty: 20, tiers: [[50, 2000], [100, 1700], [300, 1450]], branding: "הדפסה ממוסגרת, חריטה", leadTime: "5-10 ימי עסקים", tags: "rosh-hashana,hanukkah" },
-  { slug: "tote-bag", imageUrl: "/images/products/tote.webp", name: "תיק קנבס ממותג", category: "מוצרי מותג", basePrice: 1800, minQty: 25, tiers: [[100, 1500], [250, 1250]], branding: "הדפסה, רקמה", leadTime: "7-12 ימי עסקים", tags: "shavuot" },
-  { slug: "gift-box-premium", imageUrl: "/images/products/giftbox.webp", name: "קופסת מתנה פרימיום לחג", category: "מתנות לחגים", basePrice: 8900, minQty: 10, tiers: [[50, 7900], [150, 6900]], branding: "הדפסה על האריזה, כרטיס ברכה", leadTime: "7-14 ימי עסקים", tags: "rosh-hashana,pesach,hanukkah" },
-  { slug: "event-lanyard", imageUrl: "/images/products/lanyard.webp", name: "תג צוואר לכנס/אירוע", category: "ציוד לאירועים", basePrice: 650, minQty: 50, tiers: [[200, 520], [500, 410]], branding: "הדפסה בצבעים", leadTime: "5-8 ימי עסקים", tags: "" },
+  { slug: "lava-cord-necklace", name: "שרשרת חבל עם שלושה חרוזי לבה", category: "שרשראות", price: 12900, material: "חבל שעווה, אבן לבה", sizeKind: "necklace", sizes: NECK, featured: true, tags: "gift", description: "חבל שעווה כהה ושלושה חרוזי לבה שחורים במרכז. פשוטה, שקטה, ומתאימה לחולצה פתוחה או לטישרט." },
+  { slug: "wood-leather-necklace", name: "שרשרת עור עם חרוזי עץ", category: "שרשראות", price: 11900, material: "עור, חרוזי עץ טבעי", sizeKind: "necklace", sizes: NECK, featured: false, tags: "", description: "חוט עור דק עם כמה חרוזי עץ חמים. נראית טוב יותר ככל שעונדים אותה." },
+  { slug: "lava-bracelet", name: "צמיד אבן לבה שחורה", category: "צמידי חרוזים", price: 9900, material: "אבן לבה 8 מ״מ, חוט אלסטי", sizeKind: "bracelet", sizes: WRIST, featured: true, tags: "", description: "חרוזי לבה מט עם מרקם נקבובי טבעי. הצמיד הכי בסיסי, והכי קשה להוריד." },
+  { slug: "tigereye-bracelet", name: "צמיד עין הנמר", category: "צמידי חרוזים", price: 11900, material: "עין הנמר 8 מ״מ, חוט אלסטי", sizeKind: "bracelet", sizes: WRIST, featured: true, tags: "gift", description: "גוונים של חום ודבש עם פסים שזזים באור. כל צמיד קצת שונה." },
+  { slug: "wood-bracelet", name: "צמיד חרוזי עץ", category: "צמידי חרוזים", price: 7900, compareAtPrice: 8900, material: "עץ טבעי 8 מ״מ, חוט אלסטי", sizeKind: "bracelet", sizes: WRIST, featured: false, tags: "", description: "חרוזי עץ קלים וחמים. נוח ליום-יום, ומשתלב עם שעון." },
+  { slug: "onyx-bracelet", name: "צמיד אוניקס מט", category: "צמידי חרוזים", price: 10900, material: "אוניקס מט 8 מ״מ, חוט אלסטי", sizeKind: "bracelet", sizes: WRIST, featured: false, tags: "", description: "שחור עמוק בגימור מט. נקי ומינימליסטי." },
+  { slug: "braided-leather", name: "צמיד עור קלוע חום", category: "צמידי עור וחבל", price: 8900, material: "עור, סוגר פלדת אל-חלד", sizeKind: "bracelet", sizes: WRIST, featured: true, tags: "gift", description: "עור קלוע בגוון חום טבעי וסוגר פלדה מוברשת." },
+  { slug: "waxed-rope", name: "צמיד חבל שעווה", category: "צמידי עור וחבל", price: 5900, material: "חבל שעווה, קשר מתכוונן", sizeKind: "", sizes: "", featured: false, tags: "", description: "חבל שעווה בגוון חול עם קשר נשלף, מתאים לכל מידה." },
+  { slug: "river-stone-pendant", name: "תליון אבן נהר", category: "תליונים וטבעות", price: 13900, material: "אבן טבעית, חוט עור", sizeKind: "necklace", sizes: "50,55", featured: false, tags: "gift", description: "אבן נהר שטוחה וחלקה על חוט עור. כל אבן ייחודית בצורה ובגוון." },
+  { slug: "steel-ring", name: "טבעת פלדה מוברשת", category: "תליונים וטבעות", price: 14900, material: "פלדת אל-חלד מוברשת", sizeKind: "ring", sizes: "58,60,62,64,66", featured: false, tags: "", description: "טבעת פלדה שטוחה בגימור מוברש. לא מבריקה, לא בולטת, לא משחירה." },
 ];
 
 async function main() {
   for (const p of products) {
-    await db.product.upsert({
-      where: { slug: p.slug },
-      update: { branding: p.branding, leadTime: p.leadTime, tags: p.tags, imageUrl: p.imageUrl },
-      create: {
-        slug: p.slug, name: p.name, category: p.category, basePrice: p.basePrice, minQty: p.minQty, branding: p.branding, leadTime: p.leadTime, tags: p.tags, imageUrl: p.imageUrl,
-        description: "מוצר לדוגמה. ניתן להזמין בכמויות עם מחיר יורד לפי כמות.",
-        tiers: { create: p.tiers.map(([minQty, unitPrice]) => ({ minQty, unitPrice })) },
-      },
-    });
+    const data = { ...p, compareAtPrice: p.compareAtPrice ?? 0, care: CARE, imageUrl: `/images/products/${p.slug}.webp` };
+    await db.product.upsert({ where: { slug: p.slug }, update: data, create: data });
   }
-  const bySlug = async (slug: string) => (await db.product.findUniqueOrThrow({ where: { slug } })).id;
-  const bundles = [
-    { slug: "basic-mug", name: "ערכת בסיס", tier: "basic", description: "ספל קרמיקה ממותג. מתנה פשוטה ושימושית לכל עובד.", items: [["branded-mug", 1]] },
-    { slug: "office-set", name: "מארז שימושי למשרד", tier: "recommended", description: "ספל ממותג ותיק בד ממותג. שני פריטים שמשתמשים בהם כל יום.", items: [["branded-mug", 1], ["tote-bag", 1]] },
-    { slug: "premium-holiday", name: "מארז פרימיום לחג", tier: "premium", description: "קופסת מתנה פרימיום, ספל ממותג ותיק בד. מרשים לעובדים וללקוחות.", items: [["gift-box-premium", 1], ["branded-mug", 1], ["tote-bag", 1]] },
-  ] as const;
-  for (const b of bundles) {
-    const items = await Promise.all(b.items.map(async ([slug, n]) => ({ productId: await bySlug(slug), perRecipient: n })));
-    const ex = await db.bundle.findUnique({ where: { slug: b.slug } });
-    if (!ex) await db.bundle.create({ data: { slug: b.slug, name: b.name, tier: b.tier, description: b.description, items: { create: items } } });
+  if (!(await db.collection.findUnique({ where: { slug: "gift-for-dad" } }))) {
+    await db.collection.create({ data: { slug: "gift-for-dad", title: "מתנה לאבא", intro: "תכשיטים פשוטים שקל לאהוב", tag: "gift" } });
   }
-  console.log("seeded", products.length, "products and", bundles.length, "bundles");
+  console.log("seeded", products.length, "products");
 }
 main().finally(() => db.$disconnect());

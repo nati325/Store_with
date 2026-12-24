@@ -7,68 +7,51 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+/// כל המחירים באגורות וכוללים מע״מ (מחיר לצרכן)
 model Product {
-  id          Int         @id @default(autoincrement())
-  slug        String      @unique
-  name        String
-  description String      @default("")
-  category    String      @default("")
-  imageUrl    String      @default("")
-  basePrice   Int // באגורות, מחיר ליחידה ללא מע"מ
-  minQty      Int         @default(1)
-  active      Boolean     @default(true)
-  branding    String      @default("") // שיטות מיתוג, למשל "הדפסה, חריטה"
-  leadTime    String      @default("") // זמן אספקה, למשל "5-10 ימי עסקים"
-  tags        String      @default("") // תגיות מופרדות בפסיק, לדפי חג
-  tiers       PriceTier[]
-  orderItems  OrderItem[]
-  choices     ProgramChoice[]
-  bundleItems BundleItem[]
-  createdAt   DateTime    @default(now())
-}
-
-model PriceTier {
-  id        Int     @id @default(autoincrement())
-  productId Int
-  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  minQty    Int
-  unitPrice Int // באגורות
-
-  @@unique([productId, minQty])
+  id             Int         @id @default(autoincrement())
+  slug           String      @unique
+  name           String
+  description    String      @default("")
+  category       String      @default("")
+  imageUrl       String      @default("")
+  price          Int
+  compareAtPrice Int         @default(0) // מחיר לפני הנחה, 0 = אין הנחה
+  material       String      @default("") // למשל "אבן לבה, חוט אלסטי"
+  care           String      @default("") // הוראות טיפול
+  sizeKind       String      @default("") // bracelet | necklace | ring | "" (ללא מידה)
+  sizes          String      @default("") // מופרד בפסיק, למשל "S,M,L" או "45,50,55"
+  inStock        Boolean     @default(true)
+  featured       Boolean     @default(false)
+  tags           String      @default("") // לקולקציות
+  active         Boolean     @default(true)
+  orderItems     OrderItem[]
+  createdAt      DateTime    @default(now())
 }
 
 model Order {
-  id           Int         @id @default(autoincrement())
-  number       String      @unique
-  status       String      @default("NEW") // NEW | CONFIRMED | PAID | SHIPPED | CANCELLED
-  customerName String
-  company      String
-  taxId        String      @default("")
-  email        String
-  phone        String
-  address      String
-  eventDate    String      @default("")
-  notes        String      @default("")
-  token        String      @default("") // סוד לגישת הלקוח לדף ההזמנה
-  logoUrl      String      @default("") // לוגו שהלקוח העלה להדפסה
-  shipTo       String      @default("") // כתובות נוספות וחלוקת כמויות
-  proofUrl     String      @default("") // הדמיה שנשלחה לאישור
-  proofStatus  String      @default("NONE") // NONE | SENT | APPROVED | CHANGES
-  proofNote    String      @default("") // הערת העסק על ההדמיה
-  proofReply   String      @default("") // תגובת הלקוח
-  paymentUrl   String      @default("")
-  lowProfileId String      @default("") // מזהה דף התשלום האחרון ב-Cardcom
-  paidAmount   Int         @default(0) // באגורות, כפי שאומת מול Cardcom
-  invoiceUrl   String      @default("") // קישור לחשבונית שהופקה
-  invoiceNo    String      @default("")
-  shipPhotoUrl String      @default("") // תמונה של ההזמנה לפני משלוח
-  adminNotes   String      @default("")
-  paidAt       DateTime?
-  subtotal     Int // באגורות, ללא מע"מ
-  vat          Int
-  total        Int
-  items        OrderItem[]
-  createdAt    DateTime    @default(now())
+  id             Int         @id @default(autoincrement())
+  number         String      @unique
+  token          String      @default("")
+  status         String      @default("PENDING_PAYMENT") // PENDING_PAYMENT | PAID | SHIPPED | DELIVERED | CANCELLED
+  customerName   String
+  email          String
+  phone          String
+  address        String
+  city           String
+  notes          String      @default("")
+  subtotal       Int
+  shipping       Int
+  total          Int
+  lowProfileId   String      @default("")
+  paidAmount     Int         @default(0)
+  paidAt         DateTime?
+  invoiceUrl     String      @default("")
+  invoiceNo      String      @default("")
+  trackingNumber String      @default("")
+  adminNotes     String      @default("")
+  items          OrderItem[]
+  createdAt      DateTime    @default(now())
 }
 
 model OrderItem {
@@ -78,97 +61,34 @@ model OrderItem {
   productId Int
   product   Product @relation(fields: [productId], references: [id])
   name      String
+  variant   String  @default("")
   qty       Int
   unitPrice Int
 }
 
-model QuoteRequest {
+model ContactMessage {
   id        Int      @id @default(autoincrement())
   name      String
-  company   String
   email     String
-  phone     String
+  phone     String   @default("")
   message   String
   product   String   @default("")
-  kind      String   @default("QUOTE") // QUOTE | SAMPLE
   status    String   @default("NEW") // NEW | DONE
   createdAt DateTime @default(now())
 }
 
-model Campaign {
-  id        Int       @id @default(autoincrement())
-  slug      String    @unique
-  title     String
-  intro     String    @default("")
-  tag       String    // מוצרים עם התגית הזו מוצגים בדף
-  active    Boolean   @default(true)
-  deadline  DateTime? // מועד אחרון מומלץ להזמנה
-  createdAt DateTime  @default(now())
-}
-
-model GiftProgram {
-  id           Int             @id @default(autoincrement())
-  token        String          @unique
-  company      String
-  contactEmail String          @default("")
-  message      String          @default("")
-  budget       Int // תקציב מקסימלי לעובד, באגורות
-  deadline     DateTime?
-  status       String          @default("OPEN") // OPEN | CLOSED
-  choices      ProgramChoice[]
-  createdAt    DateTime        @default(now())
-}
-
-model ProgramChoice {
-  id        Int         @id @default(autoincrement())
-  programId Int
-  program   GiftProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
-  name      String
-  email     String
-  address   String      @default("")
-  productId Int
-  product   Product     @relation(fields: [productId], references: [id])
-  createdAt DateTime    @default(now())
-
-  @@unique([programId, email])
-}
-
-/// הצעת מחיר משותפת (למשל לאישור מנהל). המחירים ננעלים ביצירה.
-model SharedQuote {
+/// קולקציה: דף שמציג מוצרים עם תגית מסוימת (למשל "מתנה לאבא")
+model Collection {
   id        Int      @id @default(autoincrement())
-  token     String   @unique
-  lines     Json // [{productId, slug, name, qty, unitPrice, lineTotal}]
-  subtotal  Int
-  vat       Int
-  total     Int
-  company   String   @default("")
-  note      String   @default("")
+  slug      String   @unique
+  title     String
+  intro     String   @default("")
+  tag       String
+  active    Boolean  @default(true)
   createdAt DateTime @default(now())
-  expiresAt DateTime
 }
 
-/// חבילה מוכנה: כמה מוצרים לכל מקבל, עם רמה (בסיסי / מומלץ / פרימיום)
-model Bundle {
-  id          Int          @id @default(autoincrement())
-  slug        String       @unique
-  name        String
-  description String       @default("")
-  tier        String       @default("recommended") // basic | recommended | premium
-  active      Boolean      @default(true)
-  items       BundleItem[]
-  createdAt   DateTime     @default(now())
-}
-
-model BundleItem {
-  id        Int     @id @default(autoincrement())
-  bundleId  Int
-  bundle    Bundle  @relation(fields: [bundleId], references: [id], onDelete: Cascade)
-  productId Int
-  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  perRecipient Int  @default(1)
-}
-
-/// המלצת לקוח אמיתית. מוצגת באתר רק אם אושרה.
+/// המלצת לקוח אמיתית. מוצגת רק אחרי אישור.
 model Testimonial {
   id        Int      @id @default(autoincrement())
   name      String
@@ -176,13 +96,5 @@ model Testimonial {
   company   String   @default("")
   text      String
   approved  Boolean  @default(false)
-  createdAt DateTime @default(now())
-}
-
-/// לוגו של לקוח אמיתי (באישורו). מוצג רק כשיש לפחות אחד.
-model ClientLogo {
-  id        Int      @id @default(autoincrement())
-  name      String
-  imageUrl  String
   createdAt DateTime @default(now())
 }

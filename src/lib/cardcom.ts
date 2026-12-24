@@ -23,22 +23,15 @@ export function cardcomConfig(): CardcomConfig | null {
 }
 
 type OrderLike = {
-  number: string; token: string; company: string; customerName: string; taxId: string; email: string; phone: string; address: string;
-  total: number; items: { name: string; qty: number; unitPrice: number }[];
+  number: string; token: string; customerName: string; email: string; phone: string; address: string; city: string;
+  total: number; shipping: number; items: { name: string; variant: string; qty: number; unitPrice: number }[];
 };
 
-const VAT = 0.18;
-
-/** שורות מסמך כולל מע״מ, שסכומן שווה בדיוק לסכום החיוב (באגורות). */
-export function grossLines(items: OrderLike["items"], total: number) {
-  const gross = items.map((i) => Math.round(i.unitPrice * i.qty * (1 + VAT)));
-  if (gross.length) gross[gross.length - 1] += total - gross.reduce((a, b) => a + b, 0);
-  return items.map((i, idx) => ({
-    Description: i.name,
-    Quantity: i.qty,
-    UnitCost: Math.round(gross[idx] / i.qty) / 100,
-    TotalLineCost: gross[idx] / 100,
-  }));
+/** שורות המסמך. המחירים כבר כוללים מע״מ, וסכום השורות שווה בדיוק לסכום החיוב. */
+export function documentLines(o: Pick<OrderLike, "items" | "shipping">) {
+  const lines = o.items.map((i) => ({ Description: i.variant ? `${i.name} (${i.variant})` : i.name, Quantity: i.qty, UnitCost: i.unitPrice / 100, TotalLineCost: (i.unitPrice * i.qty) / 100 }));
+  if (o.shipping > 0) lines.push({ Description: "משלוח", Quantity: 1, UnitCost: o.shipping / 100, TotalLineCost: o.shipping / 100 });
+  return lines;
 }
 
 export function buildCreateBody(o: OrderLike, cfg: CardcomConfig, site: string) {
@@ -61,14 +54,14 @@ export function buildCreateBody(o: OrderLike, cfg: CardcomConfig, site: string) 
       ? {
           Document: {
             DocumentTypeToCreate: cfg.docType,
-            Name: o.company,
-            ...(o.taxId ? { TaxId: o.taxId } : {}),
+            Name: o.customerName,
             Email: o.email,
             IsSendByEmail: true,
             Phone: o.phone,
             AddressLine1: o.address,
+            City: o.city,
             Comments: `הזמנה ${o.number}`,
-            Products: grossLines(o.items, o.total),
+            Products: documentLines(o),
           },
         }
       : {}),
@@ -132,12 +125,12 @@ export async function syncPayment(orderId: number): Promise<"paid" | "pending" |
   // רישום התשלום ועדכון הסטטוס בטרנזקציה אחת, כדי שאף קורא לא יראה מצב ביניים (webhook וחזרת הדפדפן רצים במקביל)
   const [first] = await db.$transaction([
     db.order.updateMany({ where: { id: o.id, paidAt: null }, data: { paidAt: new Date(), paidAmount: v.amount, invoiceUrl: v.invoiceUrl, invoiceNo: v.invoiceNo } }),
-    db.order.updateMany({ where: { id: o.id, status: { in: ["NEW", "CONFIRMED"] } }, data: { status: "PAID" } }),
+    db.order.updateMany({ where: { id: o.id, status: "PENDING_PAYMENT" }, data: { status: "PAID" } }),
   ]);
   if (first.count === 1) {
     await Promise.all([
-      sendMail({ to: o.email, subject: `התשלום על הזמנה ${o.number} התקבל`, text: `שלום ${o.customerName},\n\nהתשלום בסך ${formatILS(v.amount)} התקבל, תודה.${v.invoiceUrl ? `\nהחשבונית: ${v.invoiceUrl}` : ""}\n\nמעקב ופרטים: ${orderLink(o)}` }),
-      sendMail({ to: process.env.ADMIN_EMAIL || "", subject: `התקבל תשלום: ${o.number} (${o.company})`, text: `${formatILS(v.amount)} שולמו בכרטיס אשראי.\n${siteUrl()}/admin/orders/${o.id}` }),
+      sendMail({ to: o.email, subject: `תודה! ההזמנה ${o.number} התקבלה`, text: `שלום ${o.customerName},\n\nהתשלום בסך ${formatILS(v.amount)} התקבל, וההזמנה בהכנה.${v.invoiceUrl ? `\nהחשבונית: ${v.invoiceUrl}` : ""}\n\nפרטי ההזמנה: ${orderLink(o)}` }),
+      sendMail({ to: process.env.ADMIN_EMAIL || "", subject: `הזמנה חדשה ששולמה: ${o.number} (${o.customerName})`, text: `${formatILS(v.amount)} שולמו בכרטיס אשראי.\n${siteUrl()}/admin/orders/${o.id}` }),
     ]);
   }
   return "paid";
