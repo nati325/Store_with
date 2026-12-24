@@ -3,7 +3,7 @@ import { formatILS } from "@/lib/pricing";
 import ProductArt from "./ProductArt";
 import CardBuy from "./CardBuy";
 
-type P = { id: number; slug: string; name: string; imageUrl: string; price: number; compareAtPrice: number; inStock: boolean; sizes: string };
+type P = { id: number; slug: string; name: string; imageUrl: string; price: number; compareAtPrice: number; inStock: boolean; sizes: string; material?: string };
 
 export default function ProductCard({ p }: { p: P }) {
   const sale = p.compareAtPrice > p.price;
@@ -16,6 +16,7 @@ export default function ProductCard({ p }: { p: P }) {
           {p.inStock && sale && <span className="tag sale">מבצע</span>}
         </div>
         <h3 className="pname">{p.name}</h3>
+        {p.material && <span className="pmat">{p.material}</span>}
         <span className="pprice">
           <b>{formatILS(p.price)}</b>
           {sale && <s aria-label={`במקום ${formatILS(p.compareAtPrice)}`}>{formatILS(p.compareAtPrice)}</s>}

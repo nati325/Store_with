@@ -7,20 +7,19 @@ import { CATEGORIES } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
 
-const MATERIALS = [
-  { slug: "lava-bracelet", name: "אבן לבה", text: "שחורה, מט ונקבובית. אבן שנוצרה מאש, ונראית בדיוק ככה." },
-  { slug: "tigereye-bracelet", name: "עין הנמר", text: "חום ודבש עם פסים שזזים באור. אין שני חרוזים זהים." },
-  { slug: "wood-bracelet", name: "עץ טבעי", text: "קל וחם. מקבל גוון עמוק יותר ככל שעונדים אותו." },
-];
+/** תמונות האווירה. מוחלפות בצילומים אמיתיים כשיהיו. */
+const PHOTO = {
+  hero: "/images/hero.webp",
+  materials: "/images/materials.webp",
+  wear: "/images/wear.webp",
+};
 
 export default async function Home() {
   const [products, testimonials] = await Promise.all([
     db.product.findMany({ where: { active: true }, orderBy: [{ featured: "desc" }, { id: "asc" }] }),
     db.testimonial.findMany({ where: { approved: true }, orderBy: { id: "desc" }, take: 3 }),
   ]);
-  const featured = products.filter((p) => p.featured).slice(0, 4);
-  const shown = featured.length ? featured : products.slice(0, 4);
-  const img = (slug: string) => products.find((p) => p.slug === slug)?.imageUrl ?? "";
+  const row = products.slice(0, 8);
   const catImg = (name: string) => products.find((p) => p.category === name && p.imageUrl)?.imageUrl ?? "";
 
   return (
@@ -28,17 +27,46 @@ export default async function Home() {
       <section className="hero" aria-labelledby="hero-h">
         <div className="hero-media">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/hero.webp" alt="שרשרת חבל שחורה עם שלושה חרוזי אבן לבה" width={1200} height={1200} fetchPriority="high" />
+          <img src={PHOTO.hero} alt="" width={1600} height={1200} fetchPriority="high" />
         </div>
         <div className="hero-copy">
-          <p className="kicker" lang="en" dir="ltr">STONE · WOOD · LEATHER</p>
-          <h1 id="hero-h">פשוט.<br />טבעי.<br />שלך.</h1>
-          <p className="lead">תכשיטים לגבר מאבן, עץ, עור וחבל. שרשרת עם כמה חרוזים, צמיד שלא מורידים.</p>
-          <div className="hero-cta">
-            <Link className="btn light" href="/shop">לכל התכשיטים</Link>
-            <Link className="link-light" href="/shop?c=necklaces">שרשראות ←</Link>
-          </div>
+          <p className="kicker">תכשיטים לגבר · אבן, עץ, עור וחבל</p>
+          <h1 id="hero-h">פשוט. טבעי. שלך.</h1>
+          <p>כמה חרוזים על חוט, צמיד אחד שלא מורידים. תכשיטים שקטים מחומרים אמיתיים, שמתאימים לטישרט, לעבודה ולסוף שבוע.</p>
+          <Link className="arrow-link" href="/shop">לכל התכשיטים</Link>
         </div>
+      </section>
+
+      <section className="rail-sec" aria-labelledby="feat-h">
+        <div className="rail-intro">
+          <h2 id="feat-h">הנבחרים שלנו</h2>
+          <p>הצמידים והשרשראות שהכי קשה להוריד. כל חרוז קצת שונה מהשני, כי ככה זה בטבע.</p>
+          <Link className="arrow-link" href="/shop">לכל התכשיטים</Link>
+        </div>
+        <div className="rail" role="region" aria-label="תכשיטים נבחרים, גלילה אופקית" tabIndex={0}>
+          {row.map((p) => (<ProductCard key={p.id} p={p} />))}
+        </div>
+      </section>
+
+      <section className="split" aria-labelledby="mat-h">
+        <div className="split-media">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={PHOTO.materials} alt="" loading="lazy" />
+        </div>
+        <div className="split-copy">
+          <p className="kicker">החומרים</p>
+          <h2 id="mat-h">חומרים שמרגישים אמיתיים</h2>
+          <p>בלי ציפויים ובלי נצנצים. רק חומרים שהטבע כבר עיצב.</p>
+          <dl className="mat-list">
+            <div><dt>אבן לבה</dt><dd>שחורה, מט ונקבובית. נוצרה מאש, ונראית בדיוק ככה.</dd></div>
+            <div><dt>עין הנמר</dt><dd>חום ודבש עם פסים שזזים באור. אין שני חרוזים זהים.</dd></div>
+            <div><dt>עץ ועור</dt><dd>חמים וקלים. מקבלים גוון עמוק יותר ככל שעונדים אותם.</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section className="quote-band" aria-label="הגישה שלנו">
+        <p>תכשיט לגבר, בלי להתאמץ.<br />משהו קטן ואמיתי, שנהיה חלק ממך.</p>
       </section>
 
       <section className="section" aria-labelledby="cats-h">
@@ -49,43 +77,23 @@ export default async function Home() {
               <Link key={c.slug} href={`/shop?c=${c.slug}`} className="cat-tile">
                 <ProductArt imageUrl={catImg(c.name)} compact />
                 <span className="cat-name">{c.name}</span>
+                <span className="cat-blurb">{c.blurb}</span>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="section" aria-labelledby="feat-h">
-        <div className="wrap">
-          <div className="sec-head"><h2 id="feat-h">נבחרים</h2><Link href="/shop" className="more">לכל התכשיטים</Link></div>
-          <div className="grid">{shown.map((p) => (<ProductCard key={p.id} p={p} />))}</div>
+      <section className="split reverse" aria-labelledby="wear-h">
+        <div className="split-media">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={PHOTO.wear} alt="" loading="lazy" />
         </div>
-      </section>
-
-      <section className="dark-band" aria-labelledby="mat-h">
-        <div className="wrap">
-          <div className="band-head">
-            <p className="kicker" lang="en" dir="ltr">THE MATERIALS</p>
-            <h2 id="mat-h">חומרים שמרגישים אמיתיים</h2>
-            <p>בלי ציפויים, בלי נצנצים. אבן, עץ, עור וחבל, כמו שהם.</p>
-          </div>
-          <div className="materials">
-            {MATERIALS.map((m) => (
-              <Link key={m.slug} href={`/products/${m.slug}`} className="material">
-                <ProductArt imageUrl={img(m.slug)} compact />
-                <h3>{m.name}</h3>
-                <p>{m.text}</p>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section manifesto" aria-labelledby="man-h">
-        <div className="wrap narrow center">
-          <h2 id="man-h">תכשיט לגבר, בלי להתאמץ.</h2>
-          <p className="lead-dark">משהו קטן ואמיתי, שמתאים לטישרט, לעבודה ולסוף שבוע. שעונדים כל יום, ושנהיה חלק ממך.</p>
-          <Link className="btn" href="/about">הסיפור שלנו</Link>
+        <div className="split-copy">
+          <p className="kicker">איך עונדים</p>
+          <h2 id="wear-h">אחד זה מספיק. שניים זה סגנון.</h2>
+          <p>צמיד חרוזים לבד על פרק היד, או ליד שעון. שרשרת קצרה מתחת לחולצה פתוחה. לא צריך יותר מזה.</p>
+          <Link className="arrow-link" href="/size-guide">מדריך מידות</Link>
         </div>
       </section>
 

@@ -8,7 +8,6 @@ import CartLink from "@/components/CartLink";
 import { site, whatsappLink } from "@/lib/site";
 import Logo from "@/components/Logo";
 import MobileMenu from "@/components/MobileMenu";
-import BottomNav from "@/components/BottomNav";
 import { CATEGORIES } from "@/lib/catalog";
 import { shippingPolicy, formatILS } from "@/lib/pricing";
 import { db } from "@/lib/db";
@@ -45,9 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <Link href="/about">אודות</Link>
               </nav>
               <div className="bar-tools">
-                <Link href="/shop?focus=search" className="icon-btn" aria-label="חיפוש">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M20 20l-4.6-4.6" strokeLinecap="round" /></svg>
-                </Link>
+                <Link href="/shop?focus=search" className="tool-link hide-sm">חיפוש</Link>
                 <CartLink />
               </div>
             </div>
@@ -85,7 +82,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </div>
             </div>
           </footer>
-          <BottomNav />
           {site.plausibleDomain && <Script defer data-domain={site.plausibleDomain} src="https://plausible.io/js/script.js" strategy="afterInteractive" />}
         </CartProvider>
       </body>
