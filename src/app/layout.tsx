@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import Script from "next/script";
-import { Frank_Ruhl_Libre } from "next/font/google";
+import { Frank_Ruhl_Libre, Assistant } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
 import CartLink from "@/components/CartLink";
@@ -13,7 +13,8 @@ import { CATEGORIES } from "@/lib/catalog";
 import { shippingPolicy, formatILS } from "@/lib/pricing";
 import { db } from "@/lib/db";
 
-const serif = Frank_Ruhl_Libre({ subsets: ["hebrew", "latin"], variable: "--font-serif", weight: ["300", "400", "500", "700"], display: "swap" });
+const serif = Frank_Ruhl_Libre({ subsets: ["hebrew", "latin"], variable: "--font-serif", weight: ["300", "400", "500"], display: "swap" });
+const sans = Assistant({ subsets: ["hebrew", "latin"], variable: "--font-sans", weight: ["300", "400", "600", "700"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
@@ -28,7 +29,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const ship = shippingPolicy();
   const collections = await db.collection.findMany({ where: { active: true }, select: { slug: true, title: true }, orderBy: { id: "asc" } }).catch(() => []);
   return (
-    <html lang="he" dir="rtl" className={serif.variable}>
+    <html lang="he" dir="rtl" className={`${serif.variable} ${sans.variable}`}>
       <body>
         <CartProvider>
           <a href="#main" className="skip">דילוג לתוכן</a>
@@ -85,13 +86,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
           </footer>
           <BottomNav />
-          {wa && (
-            <aside aria-label="שיחה בוואטסאפ">
-              <a className="wa-fab no-print" href={wa} target="_blank" rel="noopener noreferrer" aria-label="שיחה בוואטסאפ">
-                <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3z" /></svg>
-              </a>
-            </aside>
-          )}
           {site.plausibleDomain && <Script defer data-domain={site.plausibleDomain} src="https://plausible.io/js/script.js" strategy="afterInteractive" />}
         </CartProvider>
       </body>

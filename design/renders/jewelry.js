@@ -42,13 +42,13 @@ function floor(kind) {
 
 // ---- materials ----
 const MAT = {
-  lava: () => { const t = noise('#4a4642', ['#191817', '#77716a', '#0c0b0a', '#2b2927'], 16000, 2.6); return new THREE.MeshStandardMaterial({ color: '#8a847b', map: t, bumpMap: t, bumpScale: 2.2, roughness: 1 }); },
-  tiger: () => { const t = canvasTex(512, 512, (g, w, h) => { for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 4) { const v = Math.pow(Math.sin(x * .09 + Math.sin(y * .02) * .9 + Math.sin(x * .017) * 2.2) * .5 + .5, 1.3); const n = rnd() * .06; const c = [Math.round(58 + (v + n) * 128), Math.round(32 + (v + n) * 80), Math.round(12 + (v + n) * 20)]; g.fillStyle = `rgb(${c})`; g.fillRect(x, y, 4, 2); } }); return new THREE.MeshPhysicalMaterial({ map: t, roughness: .28, clearcoat: .3, clearcoatRoughness: .3 }); },
+  lava: () => { const t = noise('#4a4642', ['#191817', '#77716a', '#0c0b0a', '#2b2927'], 16000, 2.6); return new THREE.MeshStandardMaterial({ color: '#8a847b', map: t, bumpMap: t, bumpScale: 3.2, roughness: .95 }); },
+  tiger: () => { const t = canvasTex(512, 512, (g, w, h) => { for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 4) { const v = Math.pow(Math.sin(x * .09 + Math.sin(y * .02) * .9 + Math.sin(x * .017) * 2.2) * .5 + .5, 1.3); const n = rnd() * .06; const c = [Math.round(62 + (v + n) * 96), Math.round(36 + (v + n) * 62), Math.round(14 + (v + n) * 16)]; g.fillStyle = `rgb(${c})`; g.fillRect(x, y, 4, 2); } }); return new THREE.MeshPhysicalMaterial({ map: t, roughness: .28, clearcoat: .3, clearcoatRoughness: .3 }); },
   wood: () => { const t = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#8d633f'; g.fillRect(0, 0, w, h); for (let i = 0; i < 70; i++) { g.strokeStyle = `rgba(${rnd() < .5 ? '60,38,20' : '170,128,86'},${.25 + rnd() * .35})`; g.lineWidth = 1 + rnd() * 3; g.beginPath(); const y0 = rnd() * h; g.moveTo(0, y0); for (let x = 0; x <= w; x += 32) g.lineTo(x, y0 + Math.sin(x * .02 + i) * 6); g.stroke(); } }); return new THREE.MeshStandardMaterial({ map: t, roughness: .65 }); },
-  onyx: () => new THREE.MeshPhysicalMaterial({ color: '#141414', roughness: .5, clearcoat: .15 }),
+  onyx: () => new THREE.MeshPhysicalMaterial({ color: '#0d0d0d', roughness: .38, clearcoat: .6, clearcoatRoughness: .25 }),
   cordBlack: () => new THREE.MeshStandardMaterial({ color: '#1d1b19', roughness: .45 }),
   leather: (c = '#6a4126') => { const t = noise(c, ['#4a2c18', '#7e5236'], 4000, 1.4); return new THREE.MeshStandardMaterial({ color: '#ffffff', map: t, bumpMap: t, bumpScale: .6, roughness: .62 }); },
-  rope: () => { const t = noise('#a98f66', ['#8a7350', '#c2a97f'], 5000, 1.2); return new THREE.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: .8, roughness: .85 }); },
+  rope: () => { const t = noise('#8f7652', ['#6f5a3c', '#a88d64'], 5000, 1.2); return new THREE.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: .8, roughness: .85 }); },
   steel: () => { const t = canvasTex(512, 64, (g, w, h) => { g.fillStyle = '#9a9a98'; g.fillRect(0, 0, w, h); for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(${rnd() < .5 ? 255 : 40},${rnd() < .5 ? 255 : 40},${rnd() < .5 ? 255 : 40},.08)`; g.fillRect(rnd() * w, 0, 1 + rnd() * 2, h); } }); return new THREE.MeshPhysicalMaterial({ color: '#a9a8a4', metalness: 1, roughness: .45, bumpMap: t, bumpScale: .3 }); },
   stone: () => { const t = noise('#7d7a72', ['#5f5c55', '#9b978d', '#6d695f'], 7000, 2.2); return new THREE.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: .5, roughness: .7 }); },
 };
@@ -83,7 +83,7 @@ function ropeBracelet(R = 2.9) {
   return shadowAll(g);
 }
 function necklace(cordMat, beads, { R = 4.2 } = {}) {
-  const g = new THREE.Group(); const br = .42;
+  const g = new THREE.Group(); const br = .5;
   // cord loop lying flat: teardrop shape, bottom at z = +R
   const pts = []; for (let i = 0; i <= 64; i++) { const t = i / 64 * Math.PI * 2; pts.push(new THREE.Vector3(Math.sin(t) * R * .78, .06, -Math.cos(t) * R * 1.05)); }
   const curve = new THREE.CatmullRomCurve3(pts, true);
@@ -170,13 +170,21 @@ if (which === 'hero-dark') {
   const pebble = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), MAT.stone()); pebble.scale.set(1, .45, .75); pebble.position.set(-3.2, .45, 6.6); shadowAll(pebble); scene.add(pebble);
   cam.fov = 34; cam.position.set(1.6, 33, 12); cam.lookAt(1.6, 0, 0);
 } else {
-  scene.background = new THREE.Color(BG.stone); scene.add(floor('stone'));
+  // צילום סטודיו: רקע בהיר אחיד, זווית 3/4, האובייקט ממלא את הפריים
+  const STUDIO = '#f6f3ea';
+  scene.background = new THREE.Color(STUDIO);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: .18 })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; scene.add(fl);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.02).texture;
+  key.intensity = 1.6; key.position.set(-5, 16, 6); key.shadow.radius = 18; key.shadow.blurSamples = 30;
+  const rim = new THREE.DirectionalLight(0xffffff, .8); rim.position.set(8, 6, -8); scene.add(rim);
+  renderer.toneMappingExposure = 1.05;
   const o = B[which](); scene.add(o);
-  const box = new THREE.Box3().setFromObject(o); const c = box.getCenter(new THREE.Vector3()); const s = box.getBoundingSphere(new THREE.Sphere());
-  let look = c.clone(), dir = new THREE.Vector3(0, 1.25, 1).normalize(), r = s.radius;
-  if (which.includes('necklace') || which.includes('pendant')) { look = new THREE.Vector3(0, 0, which.includes('pendant') ? .9 : .3); dir = new THREE.Vector3(0, 2.2, 1).normalize(); r = which.includes('pendant') ? 6.9 : 5.0; if (which.includes('pendant')) look.z = 2.0; }
-  if (which === 'steel-ring') { look = new THREE.Vector3(0, .8, .3); dir = new THREE.Vector3(.4, .9, 1).normalize(); r = 2.3; }
-  cam.fov = 28; const dist = r / Math.sin(THREE.MathUtils.degToRad(cam.fov / 2)) * 1.02;
+  let look, dir, r;
+  if (which.includes('necklace')) { o.position.z = -3.2; look = new THREE.Vector3(0, .2, .7); dir = new THREE.Vector3(0, 1.6, 1).normalize(); r = 3.3; }
+  else if (which.includes('pendant')) { o.position.z = -3.8; look = new THREE.Vector3(0, .3, 1.5); dir = new THREE.Vector3(0, 1.8, 1).normalize(); r = 3.6; }
+  else if (which === 'steel-ring') { look = new THREE.Vector3(0, .9, .2); dir = new THREE.Vector3(.35, .8, 1).normalize(); r = 1.75; }
+  else { o.rotation.x = .0; const box = new THREE.Box3().setFromObject(o); look = box.getCenter(new THREE.Vector3()); dir = new THREE.Vector3(.15, .95, 1).normalize(); r = box.getBoundingSphere(new THREE.Sphere()).radius * .86; }
+  cam.fov = 26; const dist = r / Math.sin(THREE.MathUtils.degToRad(cam.fov / 2));
   cam.position.copy(look.clone().add(dir.multiplyScalar(dist))); cam.lookAt(look);
 }
 cam.updateProjectionMatrix();
