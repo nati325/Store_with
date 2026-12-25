@@ -380,3 +380,4 @@ a.ocard:hover { border-color: var(--forest); }
   .doc { border: 0; margin: 0; padding: 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+.hero-media img { object-position: 55% 62%; }
