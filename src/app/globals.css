@@ -1,18 +1,18 @@
-/* ===== שורש: כיוון "טבע יוקרתי" (השראת Aesop), צבעי קלף וירוק יער ===== */
+/* ===== שורש: כיוון "טבע יוקרתי" (השראת Aesop), רקע לבן חם ושחור ===== */
 :root {
   color-scheme: light;
-  --bg: #f1ecdc;          /* קלף בהיר: רקע הדף */
-  --panel: #e7e1cc;       /* קלף: רקע תמונות מוצר */
-  --cream: #f7f3e6;
-  --forest: #2d4335;      /* ירוק יער */
-  --deep: #1f2b23;        /* ירוק כהה: רצועות כהות ותחתית */
-  --ink: #26291f;         /* טקסט */
-  --olive: #26291f;
-  --muted: #5d6150;
+  --bg: #f6f4ef;          /* לבן חם: רקע הדף */
+  --panel: #ebe8e1;       /* אפור חם בהיר: רקע תמונות מוצר (זהה לרקע ההדמיות) */
+  --cream: #ffffff;
+  --forest: #141414;      /* צבע הדגשה: שחור */
+  --deep: #141414;        /* שחור: רצועות כהות ותחתית */
+  --ink: #141414;         /* טקסט */
+  --olive: #141414;
+  --muted: #5c5a55;
   --sage: #97a997;
-  --line: #cfc8b0;
+  --line: #d9d5cc;
   --brick: #9a3a2b;
-  --on-dark: #eee8d6;
+  --on-dark: #f6f4ef;
   --danger: #9a2a1e; --ok: #2d5a3a;
   --serif: var(--font-serif), "Frank Ruhl Libre", Georgia, serif;
   --sans: var(--font-sans), "Assistant", "Segoe UI", Arial, sans-serif;
@@ -57,7 +57,7 @@ img { max-width: 100%; }
 .btn.block { width: 100%; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 input, textarea, select { width: 100%; padding: 11px 13px; border: 1px solid #b7af93; border-radius: 0; background: var(--cream); color: var(--ink); font: inherit; font-size: 1rem; }
-input:focus, textarea:focus, select:focus { outline: none; border-color: var(--forest); box-shadow: 0 0 0 2px rgba(45, 67, 53, .2); }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--forest); box-shadow: 0 0 0 2px rgba(20, 20, 20, .15); }
 input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--danger); }
 label { display: block; margin: 14px 0 6px; font-size: .95rem; font-weight: 600; }
 .check-row { display: flex; gap: 8px; align-items: center; font-weight: 400; }
@@ -304,14 +304,14 @@ a.ocard:hover { border-color: var(--forest); }
 .doc { max-width: 820px; margin: 24px auto; padding: 32px; background: #fff; border: 1px solid var(--line); }
 
 /* תחתית */
-.foot { background: var(--deep); color: #cfc8b1; }
+.foot { background: var(--deep); color: #c9c6be; }
 .foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 40px; padding-top: 60px; padding-bottom: 40px; }
 .foot .logo { color: var(--on-dark); }
 .foot .wordmark { justify-items: start; }
 .foot-about { margin-top: 14px; max-width: 32em; }
 .foot-h { color: var(--on-dark); font-size: 1.2rem; font-weight: 400; margin: 0 0 14px; }
 .foot nav, .foot-contact { display: grid; gap: 8px; }
-.foot nav a, .foot-contact a { color: #d6cfb6; }
+.foot nav a, .foot-contact a { color: #dedbd3; }
 .foot nav a:hover, .foot-contact a:hover { color: #fff; text-decoration: underline; }
 .foot-bottom { border-top: 1px solid rgba(239,232,211,.18); padding: 16px 0; font-size: .9rem; }
 .foot-bottom .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }

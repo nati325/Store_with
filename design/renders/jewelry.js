@@ -171,7 +171,7 @@ if (which === 'hero-dark') {
   cam.fov = 34; cam.position.set(1.6, 33, 12); cam.lookAt(1.6, 0, 0);
 } else {
   // צילום סטודיו: רקע בהיר אחיד, זווית 3/4, האובייקט ממלא את הפריים
-  const STUDIO = '#e7e1cc';
+  const STUDIO = '#ebe8e1';
   scene.background = new THREE.Color(STUDIO);
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: .18 })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; scene.add(fl);
   scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.02).texture;
