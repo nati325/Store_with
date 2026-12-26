@@ -1,12 +1,27 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import Link from "next/link";
 import { WRIST_KEY, braceletFor } from "@/lib/wrist";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 /** בוחרים היקף פרק יד ורואים מידה, עם צמיד חרוזים שגדל בהתאם */
 export default function WristFinder() {
   const [wrist, setWrist] = useState(17.5);
   const { size, length } = braceletFor(wrist);
+  const root = useRef<HTMLDivElement>(null);
+  // רגע אחד של תנועה: החרוזים מתחברים לצמיד כשמגיעים אליו
+  useGSAP(() => {
+    gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.from("circle", {
+        scale: 0, transformOrigin: "50% 50%", duration: 0.45, ease: "back.out(2)", stagger: 0.028,
+        scrollTrigger: { trigger: root.current, start: "top 75%", once: true },
+      });
+    });
+  }, { scope: root });
   useEffect(() => {
     const saved = Number(localStorage.getItem(WRIST_KEY));
     if (saved >= 15 && saved <= 20) setWrist(saved);
@@ -18,7 +33,7 @@ export default function WristFinder() {
   const beads = Math.round((length * 10) / 8); // חרוזים של 8 מ״מ
   const r = length * 6.2;
   return (
-    <div className="finder">
+    <div className="finder" ref={root}>
       <svg className="finder-art" viewBox="-160 -160 320 320" aria-hidden="true">
         <defs>
           <radialGradient id="bead" cx="35%" cy="30%" r="75%">
