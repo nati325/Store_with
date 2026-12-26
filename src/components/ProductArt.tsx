@@ -1,9 +1,10 @@
+import { cardSrcSet } from "@/lib/images";
 /** תמונת מוצר, או מציין מקום ניטרלי כשאין תמונה. */
 export default function ProductArt({ imageUrl, alt = "", compact = false }: { imageUrl?: string; alt?: string; compact?: boolean }) {
   const cls = compact ? "art art-sm" : "art";
   if (imageUrl) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img className={cls} src={imageUrl} alt={alt} loading={compact ? "lazy" : undefined} />;
+    return <img className={cls} src={imageUrl} srcSet={cardSrcSet(imageUrl)} sizes={compact ? "96px" : "(max-width: 960px) 46vw, 560px"} alt={alt} loading={compact ? "lazy" : undefined} />;
   }
   return (
     <svg className={cls} viewBox="0 0 300 300" role={alt ? "img" : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : true}>

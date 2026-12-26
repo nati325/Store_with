@@ -471,3 +471,11 @@ a.ocard:hover { border-color: var(--forest); }
 .fit-hint { font-weight: 600; color: var(--ink); }
 .page .finder { margin: 24px 0 40px; gap: 24px; }
 @media (max-width: 760px) { .finder { grid-template-columns: 1fr; gap: 20px; } .finder-art { max-width: 260px; } .finder-sec { padding: 52px 0; } }
+.main-nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 1px; font-weight: 700; }
+a, button, summary, input, select { touch-action: manipulation; }
+@media (max-width: 760px) {
+  .foot nav a, .foot-contact a, .foot-bottom nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  .foot nav, .foot-contact { display: flex; flex-direction: column; align-items: flex-start; }
+  .foot-bottom nav { display: flex; flex-direction: row; flex-wrap: wrap; }
+  .crumbs a, .arrow-link { display: inline-flex; align-items: center; min-height: 44px; }
+}

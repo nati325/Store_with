@@ -58,7 +58,8 @@ export default async function Shop({ searchParams }: { searchParams: { c?: strin
         <Suspense><SortSelect /></Suspense>
       </div>
       <p className="count" aria-live="polite">{products.length} תכשיטים</p>
-      <div className="grid">{products.map((p) => (<ProductCard key={p.id} p={p} />))}</div>
+      <h2 className="sr-only">תוצאות</h2>
+        <div className="grid">{products.map((p) => (<ProductCard key={p.id} p={p} />))}</div>
       {products.length === 0 && <p>לא מצאנו. <Link href="/shop" className="ul">לכל התכשיטים</Link> או <Link href="/contact" className="ul">כתבו לנו</Link>.</p>}
     </div>
   );

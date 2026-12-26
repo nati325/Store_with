@@ -8,6 +8,7 @@ import CartLink from "@/components/CartLink";
 import { site, whatsappLink } from "@/lib/site";
 import Logo from "@/components/Logo";
 import MobileMenu from "@/components/MobileMenu";
+import NavLinks from "@/components/NavLinks";
 import { CATEGORIES } from "@/lib/catalog";
 import { shippingPolicy, formatILS } from "@/lib/pricing";
 import { db } from "@/lib/db";
@@ -37,10 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <div className="wrap bar">
               <div className="bar-start">
                 <MobileMenu collections={collections} />
-                <nav className="main-nav" aria-label="ראשי">
-                  {CATEGORIES.map((c) => (<Link key={c.slug} href={`/shop?c=${c.slug}`}>{c.name}</Link>))}
-                  <Link href="/about">אודות</Link>
-                </nav>
+                <NavLinks />
               </div>
               <Link href="/" className="logo" aria-label={`${site.name}, דף הבית`}><Logo /></Link>
               <div className="bar-tools">

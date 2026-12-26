@@ -19,7 +19,7 @@ export default async function Home() {
     <>
       <section className="hero" aria-labelledby="hero-h">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="hero-img" src="/images/hero.webp" alt="ידיים עם צמידי חרוזים, על רציף עץ מעל המים" width={2349} height={1568} fetchPriority="high" />
+        <img className="hero-img" src="/images/hero.webp" srcSet="/images/hero-1400.webp 1400w, /images/hero.webp 2349w" sizes="(max-width: 700px) 700px, 100vw" alt="ידיים עם צמידי חרוזים, על רציף עץ מעל המים" width={2349} height={1568} fetchPriority="high" />
         <div className="wrap hero-inner">
           <div className="hero-copy">
             <h1 id="hero-h">אבן, עץ ועור על היד</h1>
