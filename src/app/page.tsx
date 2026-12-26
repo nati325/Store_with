@@ -2,6 +2,8 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import ProductCard from "@/components/ProductCard";
 import Trust from "@/components/Trust";
+import WristFinder from "@/components/WristFinder";
+import { formatILS } from "@/lib/pricing";
 import { FAQ } from "@/lib/faq";
 import { CATEGORIES } from "@/lib/catalog";
 
@@ -20,9 +22,8 @@ export default async function Home() {
         <img className="hero-img" src="/images/hero.webp" alt="ידיים עם צמידי חרוזים, על רציף עץ מעל המים" width={2349} height={1568} fetchPriority="high" />
         <div className="wrap hero-inner">
           <div className="hero-copy">
-            <p className="kicker">תכשיטים לגבר · אבן, עץ, עור וחבל</p>
-            <h1 id="hero-h">פשוט. טבעי. שלך.</h1>
-            <p className="lead">כמה חרוזים על חוט, צמיד אחד שלא מורידים.</p>
+            <h1 id="hero-h">אבן, עץ ועור על היד</h1>
+            <p className="lead">צמידים ושרשראות לגבר, מ-{formatILS(Math.min(...products.map((p) => p.price)))}.</p>
             <div className="hero-cta">
               <Link className="btn light" href="/shop">לכל התכשיטים</Link>
               <Link className="btn ghost" href="/shop?c=bead-bracelets">צמידי חרוזים</Link>
@@ -35,7 +36,7 @@ export default async function Home() {
 
       <section className="section" aria-labelledby="feat-h">
         <div className="wrap">
-          <div className="sec-head"><h2 id="feat-h">הנבחרים שלנו</h2><Link href="/shop" className="arrow-link">לכל התכשיטים</Link></div>
+          <div className="sec-head"><h2 id="feat-h">להתחיל מכאן</h2><Link href="/shop" className="arrow-link">לכל התכשיטים</Link></div>
           <div className="grid">{products.slice(0, 4).map((p) => (<ProductCard key={p.id} p={p} />))}</div>
         </div>
       </section>
@@ -57,8 +58,7 @@ export default async function Home() {
           <img src="/images/materials.webp" alt="" loading="lazy" />
         </div>
         <div className="split-copy">
-          <p className="kicker">החומרים</p>
-          <h2 id="mat-h">חומרים שמרגישים אמיתיים</h2>
+          <h2 id="mat-h">ממה זה עשוי</h2>
           <p>בלי ציפויים ובלי נצנצים. רק חומרים שהטבע כבר עיצב.</p>
           <dl className="mat-list">
             <div><dt>אבן לבה</dt><dd>שחורה, מט ונקבובית. נוצרה מאש, ונראית בדיוק ככה.</dd></div>
@@ -68,16 +68,11 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="split reverse" aria-labelledby="wear-h">
-        <div className="split-media">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/wear.webp" alt="גבר בטישרט בהירה עם שרשרת דקה" loading="lazy" />
-        </div>
-        <div className="split-copy">
-          <p className="kicker">איך עונדים</p>
-          <h2 id="wear-h">אחד זה מספיק. שניים זה סגנון.</h2>
-          <p>צמיד חרוזים לבד על פרק היד, או ליד שעון. שרשרת קצרה מתחת לחולצה פתוחה. לא צריך יותר מזה.</p>
-          <p><Link className="arrow-link" href="/size-guide">מדריך מידות</Link></p>
+      <section className="finder-sec" aria-labelledby="fit-h">
+        <div className="wrap">
+          <h2 id="fit-h">איזה צמיד יישב לכם טוב?</h2>
+          <p className="finder-how">כורכים חוט סביב פרק היד, מודדים אותו בסרגל, ומזיזים את הסמן.</p>
+          <WristFinder />
         </div>
       </section>
 

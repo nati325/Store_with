@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCart } from "./CartProvider";
 import { formatILS } from "@/lib/pricing";
 import { SIZE_KINDS } from "@/lib/sizes";
+import { WRIST_KEY, braceletFor } from "@/lib/wrist";
 
 type Props = { productId: number; slug: string; name: string; imageUrl: string; price: number; sizes: string[]; sizeKind: string; inStock: boolean; whatsapp?: string };
 
@@ -15,6 +16,12 @@ export default function AddToCart(p: Props) {
   const { add } = useCart();
   const router = useRouter();
   const kind = SIZE_KINDS[p.sizeKind];
+
+  const [fit, setFit] = useState("");
+  useEffect(() => {
+    const cm = Number(localStorage.getItem(WRIST_KEY));
+    if (cm && p.sizeKind === "bracelet") setFit(braceletFor(cm).size);
+  }, [p.sizeKind]);
 
   const btnRef = useRef<HTMLButtonElement>(null);
   const [showBar, setShowBar] = useState(false);
@@ -45,6 +52,7 @@ export default function AddToCart(p: Props) {
               </label>
             ))}
           </div>
+          {fit && p.sizes.includes(fit) && <p className="hint fit-hint">לפי המדידה שלכם: מידה {fit}</p>}
           {err ? <p id="size-err" className="error" role="alert">{err}</p> : <p id="size-hint" className="hint">{kind?.hint} · <Link href="/size-guide">מדריך מידות</Link></p>}
         </fieldset>
       )}
@@ -57,7 +65,7 @@ export default function AddToCart(p: Props) {
         </div>
       </div>
       <button ref={btnRef} className="btn block" disabled={!p.inStock} onClick={addToCart}>
-        {p.inStock ? `הוספה לסל · ${formatILS(p.price * qty)}` : "אזל מהמלאי"}
+        {p.inStock ? `הוספה לסל ב-${formatILS(p.price * qty)}` : "אזל מהמלאי"}
       </button>
       {p.whatsapp && (
         <a className="btn secondary block" href={`https://wa.me/${p.whatsapp}?text=${encodeURIComponent(`שלום, יש לי שאלה על "${p.name}"${size ? ` במידה ${size}` : ""}.`)}`} target="_blank" rel="noopener noreferrer">שאלה בוואטסאפ</a>

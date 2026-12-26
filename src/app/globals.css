@@ -44,8 +44,6 @@ img { max-width: 100%; }
 .skip:focus { top: 8px; }
 .kicker, .eyebrow { font-size: .9rem; color: var(--muted); margin-bottom: 16px; }
 .arrow-link { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink); padding-bottom: 3px; border-bottom: 1px solid currentColor; }
-.arrow-link::after { content: "←"; transition: transform .2s; }
-.arrow-link:hover::after { transform: translateX(-4px); }
 
 /* כפתורים ושדות */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--ink); color: var(--cream); border: 1px solid var(--ink); border-radius: 0; padding: 14px 34px; font: 600 .98rem var(--sans); cursor: pointer; transition: background .15s, color .15s; }
@@ -461,3 +459,15 @@ a.ocard:hover { border-color: var(--forest); }
   .sec-head { flex-wrap: wrap; }
 }
 .sum-trust { list-style: none; margin: 16px 0 0; padding: 14px 0 0; border-top: 1px solid var(--line); font-size: .88rem; color: var(--muted); display: grid; gap: 6px; }
+.finder-sec { background: var(--panel); padding: 80px 0; }
+.finder-how { color: var(--muted); margin: 0 0 28px; max-width: 34em; }
+.finder { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+.finder-art { width: 100%; max-width: 360px; justify-self: center; filter: drop-shadow(0 14px 10px rgba(30,20,10,.22)); }
+.finder-size { font-family: var(--serif); font-size: 44px; fill: var(--ink); }
+.finder-form label { font-size: 1.15rem; font-weight: 400; }
+.finder-form input[type="range"] { width: 100%; padding: 0; border: 0; background: transparent; accent-color: var(--ink); height: 44px; direction: rtl; }
+.finder-scale { display: flex; justify-content: space-between; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; padding: 0 4px; }
+.finder-result { font-family: var(--serif); font-size: 1.5rem; margin: 24px 0 20px; }
+.fit-hint { font-weight: 600; color: var(--ink); }
+.page .finder { margin: 24px 0 40px; gap: 24px; }
+@media (max-width: 760px) { .finder { grid-template-columns: 1fr; gap: 20px; } .finder-art { max-width: 260px; } .finder-sec { padding: 52px 0; } }

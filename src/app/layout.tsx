@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   title: { default: `${site.name} | תכשיטי גברים מחומרים טבעיים`, template: `%s | ${site.name}` },
   description: "שרשראות חרוזים, צמידים מאבן, עץ, עור וחבל, תליונים וטבעות. תכשיטים פשוטים לגבר, מחומרים טבעיים.",
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#1f2e24" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f6f4ef" };
 export const dynamic = "force-dynamic";
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -80,7 +80,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             )}
             <div className="foot-bottom">
               <div className="wrap">
-                <span>© {new Date().getFullYear()} {site.name} · תשלום בכרטיס אשראי בדף מאובטח</span>
+                <span>© {new Date().getFullYear()} {site.name}</span>
+                <span>תשלום בכרטיס אשראי בדף מאובטח</span>
                 <nav aria-label="משפטי"><Link href="/terms">תקנון ומדיניות החזרות</Link><Link href="/privacy">פרטיות</Link><Link href="/accessibility">הצהרת נגישות</Link></nav>
               </div>
             </div>
