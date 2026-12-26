@@ -17,7 +17,7 @@ export default function WristFinder() {
   useGSAP(() => {
     gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
       gsap.from("circle", {
-        scale: 0, transformOrigin: "50% 50%", duration: 0.45, ease: "back.out(2)", stagger: 0.028,
+        scale: 0, transformOrigin: "50% 50%", duration: 0.5, ease: "power2.out", stagger: 0.028,
         scrollTrigger: { trigger: root.current, start: "top 75%", once: true },
       });
     });

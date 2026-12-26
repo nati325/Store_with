@@ -3,6 +3,8 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { formatILS, shippingPolicy } from "@/lib/pricing";
 import ProductGallery from "@/components/ProductGallery";
+import Bracelet3D from "@/components/Bracelet3D";
+import { beadKind } from "@/lib/bead3d";
 import AddToCart from "@/components/AddToCart";
 import ProductCard from "@/components/ProductCard";
 import { estimateArrival, fmtDate, shippingDays } from "@/lib/delivery";
@@ -26,11 +28,12 @@ export default async function ProductPage({ params }: { params: { slug: string }
   const arrival = estimateArrival();
   const ship = shippingPolicy();
   const sale = p.compareAtPrice > p.price;
+  const kind3d = beadKind(p.imageUrl);
   return (
     <div className="wrap">
       <div className="crumbs"><Link href="/">ראשי</Link><span aria-hidden="true">/</span><Link href={`/shop?c=${categorySlug(p.category)}`}>{p.category}</Link><span aria-hidden="true">/</span><span aria-current="page">{p.name}</span></div>
       <div className="pdp">
-        <div className="pdp-media"><ProductGallery imageUrl={p.imageUrl} name={p.name} /></div>
+        <div className="pdp-media"><ProductGallery imageUrl={p.imageUrl} name={p.name} />{kind3d && <Bracelet3D key={p.id} kind={kind3d} />}</div>
         <div className="pdp-info">
           <h1 className="pdp-title">{p.name}</h1>
           <p className="pdp-price">

@@ -492,3 +492,7 @@ body { overflow-wrap: break-word; }
 .pdp > * { min-width: 0; }
 .pdp p, .pdp h1, .line { overflow-wrap: anywhere; }
 .crumbs { align-items: center; }
+.viewer { margin-top: 12px; }
+.viewer-stage { aspect-ratio: 1; max-height: 560px; width: 100%; background: var(--panel); margin-top: 12px; }
+.viewer-stage canvas { display: block; touch-action: pan-y; cursor: grab; }
+.viewer-stage canvas:active { cursor: grabbing; }
