@@ -40,4 +40,6 @@ run("npx", ["prisma", "generate"], { DATABASE_URL: rt });
 const reset = env.SCHEMA_RESET === "1";
 console.log(reset ? "⚠️ SCHEMA_RESET=1: מאפס את מסד הנתונים ובונה מחדש (כל הנתונים יימחקו). הסירו את המשתנה אחרי הפריסה הזו." : "→ מסנכרן את הסכמה למסד הנתונים (prisma db push)…");
 run("npx", ["prisma", "db", "push", "--skip-generate", ...(reset ? ["--force-reset"] : [])], { DATABASE_URL: direct });
+// אחרי איפוס המסד ריק, אז טוענים את מוצרי הדוגמה
+if (reset) run("npm", ["run", "db:seed"], { DATABASE_URL: direct });
 run("npx", ["next", "build"], { DATABASE_URL: rt });
