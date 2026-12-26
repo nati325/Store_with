@@ -381,3 +381,4 @@ a.ocard:hover { border-color: var(--forest); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 .hero-media img { object-position: 55% 62%; }
+.split.reverse .split-media img { object-position: 50% 35%; }
