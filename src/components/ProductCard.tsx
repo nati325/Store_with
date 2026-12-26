@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { formatILS } from "@/lib/pricing";
+import { detailImage } from "@/lib/images";
 import ProductArt from "./ProductArt";
 import CardBuy from "./CardBuy";
 
@@ -7,14 +8,19 @@ type P = { id: number; slug: string; name: string; imageUrl: string; price: numb
 
 export default function ProductCard({ p }: { p: P }) {
   const sale = p.compareAtPrice > p.price;
+  const alt = detailImage(p.imageUrl);
   return (
     <div className="pcard">
-      <Link href={`/products/${p.slug}`} className="pcard-link">
-        <div className="media">
+      <div className="media">
+        <Link href={`/products/${p.slug}`} tabIndex={-1} aria-hidden="true">
           <ProductArt imageUrl={p.imageUrl} alt="" />
-          {!p.inStock && <span className="tag">אזל</span>}
-          {p.inStock && sale && <span className="tag sale">מבצע</span>}
-        </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {alt && <img className="art-alt" src={alt} alt="" loading="lazy" />}
+        </Link>
+        {!p.inStock && <span className="tag">אזל</span>}
+        {p.inStock && sale && <span className="tag sale">מבצע</span>}
+      </div>
+      <Link href={`/products/${p.slug}`} className="pcard-link">
         <h3 className="pname">{p.name}</h3>
         {p.material && <span className="pmat">{p.material}</span>}
         <span className="pprice">

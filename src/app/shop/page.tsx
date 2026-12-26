@@ -35,17 +35,17 @@ export default async function Shop({ searchParams }: { searchParams: { c?: strin
         <h1>{title}</h1>
         <p>{cat ? cat.intro : "תכשיטים פשוטים לגבר מאבן, עץ, עור וחבל. שרשרת עם כמה חרוזים, צמיד שלא מורידים."}</p>
       </header>
+            <nav className="chips" aria-label="קטגוריות">
+        <Link className="chip" href="/shop" aria-current={!cat ? "page" : undefined}>הכל</Link>
+        {CATEGORIES.map((c) => (<Link key={c.slug} className="chip" href={`/shop?c=${c.slug}`} aria-current={cat?.slug === c.slug ? "page" : undefined}>{c.name}</Link>))}
+      </nav>
       <div className="shop-bar">
         <details className="filter" open={!!q || searchParams.focus === "search" || undefined}>
           <summary>
-            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 7h11M18 7h3M3 17h3M10 17h11" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></svg>
-            סינון
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M20 20l-4.6-4.6" /></svg>
+            חיפוש
           </summary>
           <div className="filter-body">
-            <nav className="chips" aria-label="קטגוריות">
-              <Link className="chip" href="/shop" aria-current={!cat ? "page" : undefined}>הכל</Link>
-              {CATEGORIES.map((c) => (<Link key={c.slug} className="chip" href={`/shop?c=${c.slug}`} aria-current={cat?.slug === c.slug ? "page" : undefined}>{c.name}</Link>))}
-            </nav>
             <form className="toolbar" method="get" action="/shop" role="search">
               {cat && <input type="hidden" name="c" value={cat.slug} />}
               {sort && <input type="hidden" name="sort" value={sort} />}

@@ -37,12 +37,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <div className="wrap bar">
               <div className="bar-start">
                 <MobileMenu collections={collections} />
-                <Link href="/" className="logo" aria-label={`${site.name}, דף הבית`}><Logo /></Link>
+                <nav className="main-nav" aria-label="ראשי">
+                  {CATEGORIES.map((c) => (<Link key={c.slug} href={`/shop?c=${c.slug}`}>{c.name}</Link>))}
+                  <Link href="/about">אודות</Link>
+                </nav>
               </div>
-              <nav className="main-nav" aria-label="ראשי">
-                {CATEGORIES.map((c) => (<Link key={c.slug} href={`/shop?c=${c.slug}`}>{c.name}</Link>))}
-                <Link href="/about">אודות</Link>
-              </nav>
+              <Link href="/" className="logo" aria-label={`${site.name}, דף הבית`}><Logo /></Link>
               <div className="bar-tools">
                 <Link href="/shop?focus=search" className="tool-link hide-sm">חיפוש</Link>
                 <CartLink />
@@ -60,7 +60,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <h2 className="foot-h">חנות</h2>
                 <nav aria-label="קטגוריות בתחתית">
                   {CATEGORIES.map((c) => (<Link key={c.slug} href={`/shop?c=${c.slug}`}>{c.name}</Link>))}
-                  <Link href="/size-guide">מדריך מידות</Link>
                 </nav>
               </div>
               <div>
@@ -72,12 +71,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
                   {wa && <a href={wa} rel="noopener noreferrer" target="_blank">וואטסאפ</a>}
                   <Link href="/#faq">שאלות נפוצות</Link>
+                  <Link href="/size-guide">מדריך מידות</Link>
                 </div>
               </div>
             </div>
+            {(site.businessName || site.businessId) && (
+              <p className="wrap foot-biz">{[site.businessName, site.businessId && `עוסק ${site.businessId}`, site.businessAddress].filter(Boolean).join(" · ")}</p>
+            )}
             <div className="foot-bottom">
               <div className="wrap">
-                <span>© {new Date().getFullYear()} {site.name}</span>
+                <span>© {new Date().getFullYear()} {site.name} · תשלום בכרטיס אשראי בדף מאובטח</span>
                 <nav aria-label="משפטי"><Link href="/terms">תקנון ומדיניות החזרות</Link><Link href="/privacy">פרטיות</Link><Link href="/accessibility">הצהרת נגישות</Link></nav>
               </div>
             </div>

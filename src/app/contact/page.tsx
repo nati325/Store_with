@@ -1,6 +1,7 @@
 "use client";
 import { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 
 function Form() {
   const sp = useSearchParams();
@@ -33,4 +34,19 @@ function Form() {
     </>
   );
 }
-export default function Contact() { return (<div className="wrap narrow page"><Suspense><Form /></Suspense></div>); }
+export default function Contact() {
+  return (
+    <div className="wrap page contact-grid">
+      <div><Suspense><Form /></Suspense></div>
+      <aside className="contact-side" aria-label="מידע נוסף">
+        <h2>לפני שכותבים</h2>
+        <ul>
+          <li><Link href="/size-guide">איך בוחרים מידה</Link></li>
+          <li><Link href="/#faq">משלוחים והחזרות: שאלות נפוצות</Link></li>
+          <li><Link href="/terms">תקנון ומדיניות ביטול</Link></li>
+        </ul>
+        <p className="muted">יש לכם מספר הזמנה? כתבו אותו בהודעה.</p>
+      </aside>
+    </div>
+  );
+}

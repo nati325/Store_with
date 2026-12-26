@@ -9,6 +9,7 @@ import { estimateArrival, fmtDate, shippingDays } from "@/lib/delivery";
 import { site } from "@/lib/site";
 import { parseSizes } from "@/lib/sizes";
 import { categorySlug } from "@/lib/catalog";
+import Trust from "@/components/Trust";
 
 export const dynamic = "force-dynamic";
 
@@ -38,15 +39,15 @@ export default async function ProductPage({ params }: { params: { slug: string }
           </p>
           {p.description && <p className="pdp-desc">{p.description}</p>}
           <AddToCart productId={p.id} slug={p.slug} name={p.name} imageUrl={p.imageUrl} price={p.price} sizes={parseSizes(p.sizes)} sizeKind={p.sizeKind} inStock={p.inStock} whatsapp={site.whatsapp} />
-          <ul className="perks">
-            {arrival && <li>הזמנה היום מגיעה עד <b>{fmtDate(arrival)}</b> (הערכה, {shippingDays()} ימי עסקים)</li>}
-            {ship.freeOver > 0 && <li>משלוח חינם בהזמנה מעל {formatILS(ship.freeOver)}</li>}
-            <li>תשלום מאובטח, ואפשר להחליף מידה</li>
-          </ul>
-          <dl className="spec">
-            {p.material && <div><dt>חומרים</dt><dd>{p.material}</dd></div>}
-            {p.care && <div><dt>טיפול</dt><dd>{p.care}</dd></div>}
-          </dl>
+          {arrival && p.inStock && <p className="arrival">הזמנה היום צפויה להגיע עד <b>{fmtDate(arrival)}</b> ({shippingDays()} ימי עסקים, הערכה)</p>}
+          <Trust compact />
+          <div className="acc">
+            {p.material && <details open><summary>חומרים</summary><p>{p.material}. אבן, עץ ועור הם חומרים טבעיים, ולכן כל פריט שונה מעט בגוון ובדוגמה.</p></details>}
+            {p.care && <details><summary>טיפול</summary><p>{p.care}</p></details>}
+            <details><summary>משלוח והחזרות</summary>
+              <p>{ship.freeOver > 0 ? `משלוח ${formatILS(ship.fee)}, וחינם בהזמנה מעל ${formatILS(ship.freeOver)}. ` : `משלוח ${formatILS(ship.fee)}. `}ביטול עסקה עד 14 יום מקבלת המוצר, לפי <Link href="/terms" className="ul">התקנון</Link>.</p>
+            </details>
+          </div>
         </div>
       </div>
       {related.length > 0 && (

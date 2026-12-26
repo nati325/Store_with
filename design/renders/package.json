@@ -1,6 +1,0 @@
-{
-  "name": "product-renders",
-  "private": true,
-  "description": "הדמיות תלת-ממד של מוצרי הדוגמה ושל הבאנר (נפרד מהאתר)",
-  "dependencies": { "three": "0.160.0", "sharp": "0.33.5" }
-}

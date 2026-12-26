@@ -101,6 +101,10 @@ export default function CartPage() {
           {err && <p id="form-err" className="error" role="alert">{err}</p>}
           <button className="btn block" form="checkout" disabled={busy || !quote?.ok}>{busy ? "מעבירים לתשלום…" : "לתשלום מאובטח"}</button>
           <p className="muted small" style={{ marginTop: 10 }}>התשלום בדף מאובטח של חברת הסליקה. פרטי הכרטיס לא עוברים דרכנו.</p>
+          <ul className="sum-trust">
+            <li>ביטול עסקה עד 14 יום, לפי <Link href="/terms" className="ul">התקנון</Link></li>
+            <li>המידה לא התאימה? <Link href="/contact" className="ul">כתבו לנו</Link></li>
+          </ul>
         </aside>
       </div>
     </div>
