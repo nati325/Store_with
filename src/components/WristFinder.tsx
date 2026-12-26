@@ -1,12 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import Link from "next/link";
 import { WRIST_KEY, braceletFor } from "@/lib/wrist";
 
-gsap.registerPlugin(useGSAP, ScrollTrigger);
+gsap.registerPlugin(useGSAP);
 
 /** בוחרים היקף פרק יד ורואים מידה, עם צמיד חרוזים שגדל בהתאם */
 export default function WristFinder() {
@@ -14,13 +13,13 @@ export default function WristFinder() {
   const { size, length } = braceletFor(wrist);
   const root = useRef<HTMLDivElement>(null);
   // רגע אחד של תנועה: החרוזים מתחברים לצמיד כשמגיעים אליו
-  useGSAP(() => {
-    gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.from("circle", {
-        scale: 0, transformOrigin: "50% 50%", duration: 0.5, ease: "power2.out", stagger: 0.028,
-        scrollTrigger: { trigger: root.current, start: "top 75%", once: true },
-      });
-    });
+  // החרוזים מוצגים כרגיל, והאנימציה רק מתווספת כשמגיעים אליהם. אם היא לא רצה, שום דבר לא נעלם.
+  useGSAP((_, contextSafe) => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !root.current) return;
+    const play = contextSafe!(() => gsap.from("circle", { scale: 0, transformOrigin: "50% 50%", duration: 0.5, ease: "power2.out", stagger: 0.028 }));
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); play(); } }, { threshold: 0.35 });
+    io.observe(root.current);
+    return () => io.disconnect();
   }, { scope: root });
   useEffect(() => {
     const saved = Number(localStorage.getItem(WRIST_KEY));

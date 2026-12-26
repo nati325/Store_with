@@ -34,7 +34,7 @@ function texture(kind: BeadKind) {
   return t;
 }
 
-export function mountBracelet(host: HTMLElement, kind: BeadKind, spin: boolean) {
+export function mountBracelet(host: HTMLElement, kind: BeadKind) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -123,8 +123,7 @@ export function mountBracelet(host: HTMLElement, kind: BeadKind, spin: boolean) 
     tilt.rotation.x = THREE.MathUtils.clamp(tilt.rotation.x + dy * 0.008, -0.2, 1.55);
     draw();
   };
-  const stop = () => { spinning = false; renderer.setAnimationLoop(null); };
-  const down = (e: PointerEvent) => { stop(); last = { x: e.clientX, y: e.clientY }; el.setPointerCapture(e.pointerId); };
+  const down = (e: PointerEvent) => { last = { x: e.clientX, y: e.clientY }; el.setPointerCapture(e.pointerId); };
   const move = (e: PointerEvent) => { if (!last) return; rotate(e.clientX - last.x, e.clientY - last.y); last = { x: e.clientX, y: e.clientY }; };
   const up = () => { last = null; };
   el.addEventListener("pointerdown", down);
@@ -132,16 +131,11 @@ export function mountBracelet(host: HTMLElement, kind: BeadKind, spin: boolean) 
   el.addEventListener("pointerup", up);
   el.addEventListener("pointercancel", up);
   resize();
-  let spinning = spin;
-  const loop = () => { bracelet.rotation.y += 0.004; draw(); };
-  // לא מציירים כשהתצוגה מחוץ למסך
-  const io = new IntersectionObserver(([e]) => { if (spinning) renderer.setAnimationLoop(e.isIntersecting ? loop : null); });
-  io.observe(host);
 
   return {
-    rotate(dx: number, dy: number) { stop(); rotate(dx, dy); },
+    rotate,
     dispose() {
-      stop(); ro.disconnect(); io.disconnect(); shadowGeo.dispose(); shadowMat.dispose(); shadowMap.dispose();
+      ro.disconnect(); shadowGeo.dispose(); shadowMat.dispose(); shadowMap.dispose();
       geo.dispose(); mat.dispose(); map.dispose(); env.dispose(); pmrem.dispose(); renderer.dispose(); el.remove();
     },
   };

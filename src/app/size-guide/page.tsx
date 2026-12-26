@@ -22,6 +22,12 @@ export default function SizeGuide() {
       </table>
       <h2>טבעות</h2>
       <p>מידה אירופאית = היקף האצבע במילימטרים. כורכים פס נייר סביב האצבע, מסמנים, ומודדים בסרגל. אם בין שתי מידות, בוחרים את הגדולה.</p>
+      <table className="plain size-table">
+        <caption className="sr-only">מידות טבעת וקוטר פנימי</caption>
+        <thead><tr><th scope="col">מידה</th><th scope="col">היקף אצבע</th><th scope="col">קוטר פנימי</th></tr></thead>
+        <tbody>{[58, 60, 62, 64, 66].map((n) => (<tr key={n}><td>{n}</td><td>{n} מ״מ</td><td>{(n / Math.PI).toFixed(1)} מ״מ</td></tr>))}</tbody>
+      </table>
+      <p>יש לכם טבעת שיושבת טוב? מודדים את הקוטר הפנימי שלה בסרגל ומשווים לטבלה.</p>
       <p className="notice">לא בטוחים? <Link href="/contact" className="ul">כתבו לנו</Link>, ואם המידה לא התאימה אפשר להחליף.</p>
     </div>
   );

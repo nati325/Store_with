@@ -17,7 +17,7 @@ export default function Bracelet3D({ kind }: { kind: BeadKind }) {
     import("@/lib/beadScene")
       .then(({ mountBracelet }) => {
         if (cancelled || !host.current) return;
-        handle.current = mountBracelet(host.current, kind, !matchMedia("(prefers-reduced-motion: reduce)").matches);
+        handle.current = mountBracelet(host.current, kind);
       })
       .catch(() => setFailed(true));
     return () => { cancelled = true; handle.current?.dispose(); handle.current = undefined; };

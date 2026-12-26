@@ -6,7 +6,7 @@ import ProductArt from "@/components/ProductArt";
 import { formatILS } from "@/lib/pricing";
 
 type Quote = { lines: { productId: number; variant: string; name: string; qty: number; unitPrice: number; lineTotal: number; error?: string }[]; subtotal: number; shipping: number; total: number; ok: boolean };
-type Policy = { fee: number; freeOver: number };
+type Policy = { fee: number; freeOver: number; arrival?: string | null };
 
 export default function CartPage() {
   const { lines, setQty, remove } = useCart();
@@ -98,6 +98,7 @@ export default function CartPage() {
           <div className="sum-row"><span>משלוח</span><span>{quote ? (quote.shipping ? formatILS(quote.shipping) : "חינם") : "…"}</span></div>
           <div className="sum-row total"><span>לתשלום</span><span>{quote ? formatILS(quote.total) : "…"}</span></div>
           <p className="muted small">המחירים כוללים מע״מ.</p>
+          {policy?.arrival && <p className="arrival">צפוי להגיע עד <b>{policy.arrival}</b> (הערכה)</p>}
           {err && <p id="form-err" className="error" role="alert">{err}</p>}
           <button className="btn block" form="checkout" disabled={busy || !quote?.ok}>{busy ? "מעבירים לתשלום…" : "לתשלום מאובטח"}</button>
           <p className="muted small" style={{ marginTop: 10 }}>התשלום בדף מאובטח של חברת הסליקה. פרטי הכרטיס לא עוברים דרכנו.</p>

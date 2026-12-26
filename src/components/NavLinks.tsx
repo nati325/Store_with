@@ -4,21 +4,21 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { CATEGORIES } from "@/lib/catalog";
 
-const LINKS = [...CATEGORIES.map((c) => ({ href: `/shop?c=${c.slug}`, label: c.name })), { href: "/about", label: "אודות" }];
+const LINKS = [{ href: "/shop", label: "חנות" }, ...CATEGORIES.map((c) => ({ href: `/shop?c=${c.slug}`, label: c.name })), { href: "/size-guide", label: "מדריך מידות" }];
 
-function Links({ current }: { current: string }) {
+function Links({ current, strip }: { current: string; strip: boolean }) {
   return (
-    <nav className="main-nav" aria-label="ראשי">
-      {LINKS.map((l) => (<Link key={l.href} href={l.href} aria-current={l.href === current ? "page" : undefined}>{l.label}</Link>))}
+    <nav className={strip ? "cat-strip" : "main-nav"} aria-label={strip ? "קטגוריות" : "ראשי"}>
+      {(strip ? LINKS.slice(0, -1) : LINKS).map((l) => (<Link key={l.href} href={l.href} aria-current={l.href === current ? "page" : undefined}>{l.label}</Link>))}
     </nav>
   );
 }
-function Current() {
+function Current({ strip }: { strip: boolean }) {
   const path = usePathname();
   const c = useSearchParams().get("c");
-  return <Links current={path === "/shop" && c ? `/shop?c=${c}` : path} />;
+  return <Links strip={strip} current={path === "/shop" && c ? `/shop?c=${c}` : path} />;
 }
 /** התפריט במחשב, עם סימון העמוד הנוכחי */
-export default function NavLinks() {
-  return <Suspense fallback={<Links current="" />}><Current /></Suspense>;
+export default function NavLinks({ strip = false }: { strip?: boolean }) {
+  return <Suspense fallback={<Links current="" strip={strip} />}><Current strip={strip} /></Suspense>;
 }

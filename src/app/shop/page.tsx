@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import ProductCard from "@/components/ProductCard";
 import SortSelect from "@/components/SortSelect";
 import { CATEGORIES, categoryBySlug } from "@/lib/catalog";
+import { matches, MATERIALS, PRICES, type Filters } from "@/lib/filters";
 
 export const dynamic = "force-dynamic";
 
@@ -12,11 +13,16 @@ export async function generateMetadata({ searchParams }: { searchParams: { c?: s
   return { title: cat ? cat.name : "כל התכשיטים", description: cat ? cat.intro : "כל תכשיטי הגברים: שרשראות, צמידים, תליונים וטבעות." };
 }
 
-export default async function Shop({ searchParams }: { searchParams: { c?: string; q?: string; sort?: string; focus?: string } }) {
+export default async function Shop({ searchParams }: { searchParams: { c?: string; q?: string; sort?: string; focus?: string } & Filters }) {
   const cat = categoryBySlug(searchParams.c);
   const q = (searchParams.q ?? "").trim().toLowerCase();
   let products = await db.product.findMany({ where: { active: true, ...(cat ? { category: cat.name } : {}) }, orderBy: [{ featured: "desc" }, { id: "asc" }] });
   if (q) products = products.filter((p) => (p.name + " " + p.material + " " + p.description + " " + p.category).toLowerCase().includes(q));
+  const sizes = Array.from(new Set(products.flatMap((p) => p.sizes.split(",").map((x) => x.trim()).filter(Boolean))));
+  products = products.filter((p) => matches(p, searchParams));
+  const filtered = !!(searchParams.m || searchParams.size || searchParams.price || searchParams.stock);
+  // "הנמכרים ביותר" מוצג רק כשיש מכירות אמיתיות
+  const hasSales = (await db.orderItem.count({ where: { order: { paidAt: { not: null } } } })) > 0;
   const sort = searchParams.sort;
   if (sort === "price-asc") products.sort((a, b) => a.price - b.price);
   else if (sort === "price-desc") products.sort((a, b) => b.price - a.price);
@@ -40,24 +46,28 @@ export default async function Shop({ searchParams }: { searchParams: { c?: strin
         {CATEGORIES.map((c) => (<Link key={c.slug} className="chip" href={`/shop?c=${c.slug}`} aria-current={cat?.slug === c.slug ? "page" : undefined}>{c.name}</Link>))}
       </nav>
       <div className="shop-bar">
-        <details className="filter" open={!!q || searchParams.focus === "search" || undefined}>
+        <details className="filter" key={JSON.stringify(searchParams)} open={searchParams.focus === "search" || undefined}>
           <summary>
             <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M20 20l-4.6-4.6" /></svg>
-            חיפוש
+            {filtered || q ? "סינון פעיל" : "סינון וחיפוש"}
           </summary>
           <div className="filter-body">
             <form className="toolbar" method="get" action="/shop" role="search">
               {cat && <input type="hidden" name="c" value={cat.slug} />}
               {sort && <input type="hidden" name="sort" value={sort} />}
-              <label className="sr-only" htmlFor="q">חיפוש</label>
-              <input id="q" type="search" name="q" defaultValue={searchParams.q ?? ""} placeholder="חיפוש: לבה, עור, עץ…" autoFocus={searchParams.focus === "search"} />
-              <button className="btn secondary">חיפוש</button>
+              <label>חיפוש<input type="search" name="q" defaultValue={searchParams.q ?? ""} placeholder="לבה, עור, עץ" autoFocus={searchParams.focus === "search"} /></label>
+              <label>חומר<select name="m" defaultValue={searchParams.m ?? ""}><option value="">הכל</option>{MATERIALS.map((m) => (<option key={m.key} value={m.key}>{m.label}</option>))}</select></label>
+              <label>מידה<select name="size" defaultValue={searchParams.size ?? ""}><option value="">הכל</option>{sizes.map((x) => (<option key={x} value={x}>{x}</option>))}</select></label>
+              <label>מחיר<select name="price" defaultValue={searchParams.price ?? ""}><option value="">הכל</option>{PRICES.map((x) => (<option key={x.key} value={x.key}>{x.label}</option>))}</select></label>
+              <label className="check-row"><input type="checkbox" name="stock" value="1" defaultChecked={!!searchParams.stock} />רק מה שבמלאי</label>
+              <button className="btn">הצגה</button>
+              {(filtered || q) && <Link className="ul" href={cat ? `/shop?c=${cat.slug}` : "/shop"}>ניקוי הסינון</Link>}
             </form>
           </div>
         </details>
-        <Suspense><SortSelect /></Suspense>
+        <Suspense><SortSelect hasSales={hasSales} /></Suspense>
       </div>
-      <p className="count" aria-live="polite">{products.length} תכשיטים</p>
+      <p className="count" aria-live="polite">{products.length} תכשיטים{(filtered || q) && <> · <Link className="ul" href={cat ? `/shop?c=${cat.slug}` : "/shop"}>ניקוי הסינון</Link></>}</p>
       <h2 className="sr-only">תוצאות</h2>
         <div className="grid">{products.map((p) => (<ProductCard key={p.id} p={p} />))}</div>
       {products.length === 0 && <p>לא מצאנו. <Link href="/shop" className="ul">לכל התכשיטים</Link> או <Link href="/contact" className="ul">כתבו לנו</Link>.</p>}

@@ -51,7 +51,7 @@ export default function MobileMenu({ collections = [] }: { collections?: Col[] }
             </div>
           )}
           <Link href="/shop?sort=new" onClick={close}>חדש באתר</Link>
-          <Link href="/shop?sort=best" onClick={close}>הנמכרים ביותר</Link>
+          <Link href="/shipping" onClick={close}>משלוחים והחלפות</Link>
           <Link href="/size-guide" onClick={close}>מדריך מידות</Link>
           <Link href="/about" onClick={close}>אודות</Link>
         </nav>

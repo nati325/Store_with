@@ -4,17 +4,18 @@
   --bg: #f6f4ef;          /* לבן חם: רקע הדף */
   --panel: #ebe8e1;       /* אפור חם בהיר: רקע תמונות מוצר (זהה לרקע ההדמיות) */
   --cream: #ffffff;
-  --forest: #141414;      /* צבע הדגשה: שחור */
-  --deep: #141414;        /* שחור: רצועות כהות ותחתית */
-  --ink: #141414;         /* טקסט */
-  --olive: #141414;
-  --muted: #5c5a55;
+  --forest: #24221e;      /* צבע הדגשה: שחור */
+  --deep: #252522;        /* שחור: רצועות כהות ותחתית */
+  --ink: #24221e;         /* טקסט */
+  --olive: #596052;
+  --muted: #6c675d;
   --sage: #97a997;
   --line: #d9d5cc;
   --brick: #9a3a2b;
   --on-dark: #f6f4ef;
   --danger: #9a2a1e; --ok: #2d5a3a;
-  --serif: var(--font-serif), "Frank Ruhl Libre", Georgia, serif;
+  --serif: var(--font-sans), "Assistant", "Segoe UI", Arial, sans-serif;
+  --clay: #a36f4d;
   --sans: var(--font-sans), "Assistant", "Segoe UI", Arial, sans-serif;
 }
 * { box-sizing: border-box; }
@@ -496,3 +497,35 @@ body { overflow-wrap: break-word; }
 .viewer-stage { aspect-ratio: 1; max-height: 560px; width: 100%; background: var(--panel); margin-top: 12px; }
 .viewer-stage canvas { display: block; touch-action: pan-y; cursor: grab; }
 .viewer-stage canvas:active { cursor: grabbing; }
+/* ניווט קטגוריות גלוי בטלפון */
+.cat-strip { display: none; }
+@media (max-width: 960px) {
+  .cat-strip { display: flex; gap: 4px; overflow-x: auto; padding: 0 10px; scrollbar-width: none; border-top: 1px solid var(--line); }
+  .cat-strip a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; font-size: .92rem; white-space: nowrap; }
+  .cat-strip a[aria-current="page"] { font-weight: 700; box-shadow: inset 0 -2px var(--clay); }
+}
+.stock { font-size: .9rem; color: var(--muted); margin: -8px 0 16px; }
+.stock.in { color: var(--olive); }
+.tag { background: var(--clay); color: #fff; }
+@media (hover: hover) { .acc summary:hover, .crumbs a:hover { color: #8a5a3b; } }
+.filter[open] { flex: 1 1 100%; }
+.filter .filter-body form.toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; width: 100%; }
+.filter form.toolbar > * { width: 100%; max-width: none; min-width: 0; margin: 0; }
+.filter form.toolbar select, .filter form.toolbar input[type="search"] { display: block; width: 100%; margin-top: 4px; }
+.filter form.toolbar .check-row { min-height: 46px; justify-content: flex-start; }
+.filter form.toolbar .check-row input { width: auto; flex: none; }
+.mats-lead { color: var(--muted); margin: 0 0 32px; }
+.mats ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.mats img { width: 100%; height: auto; display: block; margin-bottom: 12px; }
+.mats b { font-size: 1.2rem; font-weight: 600; }
+.mats p { margin: 4px 0 0; color: var(--muted); font-size: .95rem; }
+@media (max-width: 760px) { .mats ul { grid-template-columns: 1fr 1fr; gap: 20px 10px; } }
+.shop-bar { flex-wrap: wrap; align-items: flex-start; }
+.filter[open] { flex-basis: 100%; }
+.filter[open] ~ .sort { margin-inline-start: auto; }
+.main-nav a { white-space: nowrap; }
+@media (min-width: 961px) and (max-width: 1400px) {
+  .main-nav a { padding-inline: 8px; font-size: .9rem; }
+  .bar { grid-template-columns: auto auto 1fr; column-gap: 20px; }
+  .bar .logo { justify-self: center; }
+}

@@ -3,9 +3,15 @@ import { db } from "@/lib/db";
 import ProductCard from "@/components/ProductCard";
 import Trust from "@/components/Trust";
 import WristFinder from "@/components/WristFinder";
-import { formatILS } from "@/lib/pricing";
 import { FAQ } from "@/lib/faq";
 import { CATEGORIES } from "@/lib/catalog";
+
+const MATS = [
+  { key: "stone", name: "אבן", img: "lava-bracelet", text: "לבה, עין הנמר ואוניקס. אין שתי אבנים זהות." },
+  { key: "wood", name: "עץ", img: "wood-bracelet", text: "קל וחם. הגוון מעמיק עם השימוש." },
+  { key: "leather", name: "עור", img: "braided-leather", text: "קלוע, עם סוגר פלדה מוברשת." },
+  { key: "rope", name: "חבל", img: "waxed-rope", text: "חבל שעווה עם קשר שמתכוונן ליד." },
+];
 
 export const dynamic = "force-dynamic";
 
@@ -22,24 +28,17 @@ export default async function Home() {
         <img className="hero-img" src="/images/hero.webp" srcSet="/images/hero-1400.webp 1400w, /images/hero.webp 2349w" sizes="(max-width: 700px) 700px, 100vw" alt="ידיים עם צמידי חרוזים, על רציף עץ מעל המים" width={2349} height={1568} fetchPriority="high" />
         <div className="wrap hero-inner">
           <div className="hero-copy">
-            <h1 id="hero-h">אבן, עץ ועור על היד</h1>
-            <p className="lead">צמידים ושרשראות לגבר, מ-{formatILS(Math.min(...products.map((p) => p.price)))}.</p>
+            <h1 id="hero-h">תכשיטים לגברים מחומרים אמיתיים</h1>
+            <p className="lead">שרשראות, צמידים, תליונים וטבעות שמתאימים לבוקר, לעבודה ולסוף שבוע.</p>
             <div className="hero-cta">
-              <Link className="btn light" href="/shop">לכל התכשיטים</Link>
-              <Link className="btn ghost" href="/shop?c=bead-bracelets">צמידי חרוזים</Link>
+              <Link className="btn light" href="/shop">לצפייה בתכשיטים</Link>
+              <Link className="btn ghost" href="/size-guide">איך בוחרים מידה?</Link>
             </div>
           </div>
         </div>
       </section>
 
       <div className="trust-band"><div className="wrap"><Trust /></div></div>
-
-      <section className="section" aria-labelledby="feat-h">
-        <div className="wrap">
-          <div className="sec-head"><h2 id="feat-h">להתחיל מכאן</h2><Link href="/shop" className="arrow-link">לכל התכשיטים</Link></div>
-          <div className="grid">{products.slice(0, 4).map((p) => (<ProductCard key={p.id} p={p} />))}</div>
-        </div>
-      </section>
 
       <section className="cats" aria-labelledby="cats-h">
         <h2 id="cats-h" className="sr-only">לפי סוג</h2>
@@ -52,19 +51,29 @@ export default async function Home() {
         ))}
       </section>
 
-      <section className="split" aria-labelledby="mat-h">
-        <div className="split-media">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/materials.webp" alt="" loading="lazy" />
+      <section className="section" aria-labelledby="feat-h">
+        <div className="wrap">
+          <div className="sec-head"><h2 id="feat-h">הפריטים שנכנסים לשגרה</h2><Link href="/shop" className="arrow-link">לכל התכשיטים</Link></div>
+          <div className="grid">{products.slice(0, 4).map((p) => (<ProductCard key={p.id} p={p} />))}</div>
         </div>
-        <div className="split-copy">
-          <h2 id="mat-h">ממה זה עשוי</h2>
-          <p>בלי ציפויים ובלי נצנצים. רק חומרים שהטבע כבר עיצב.</p>
-          <dl className="mat-list">
-            <div><dt>אבן לבה</dt><dd>שחורה, מט ונקבובית. נוצרה מאש, ונראית בדיוק ככה.</dd></div>
-            <div><dt>עין הנמר</dt><dd>חום ודבש עם פסים שזזים באור. אין שני חרוזים זהים.</dd></div>
-            <div><dt>עץ ועור</dt><dd>חמים וקלים. מקבלים גוון עמוק יותר ככל שעונדים אותם.</dd></div>
-          </dl>
+      </section>
+
+      <section className="section mats" aria-labelledby="mat-h">
+        <div className="wrap">
+          <h2 id="mat-h">חומרים שמרגישים כמו חומרים</h2>
+          <p className="mats-lead">כל פריט נבחר לפי המגע, המשקל והאופן שבו הוא מתיישן עם השימוש.</p>
+          <ul>
+            {MATS.map((m) => (
+              <li key={m.name}>
+                <Link href={`/shop?m=${m.key}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/images/products/${m.img}-detail.webp`} alt={`תקריב: ${m.name}`} loading="lazy" width={1000} height={1250} />
+                  <b>{m.name}</b>
+                </Link>
+                <p>{m.text}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

@@ -46,6 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <CartLink />
               </div>
             </div>
+            <NavLinks strip />
           </header>
           <main id="main">{children}</main>
           <footer className="foot">
@@ -57,6 +58,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <div>
                 <h2 className="foot-h">חנות</h2>
                 <nav aria-label="קטגוריות בתחתית">
+                  <Link href="/shop">כל התכשיטים</Link>
                   {CATEGORIES.map((c) => (<Link key={c.slug} href={`/shop?c=${c.slug}`}>{c.name}</Link>))}
                 </nav>
               </div>
@@ -70,6 +72,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   {wa && <a href={wa} rel="noopener noreferrer" target="_blank">וואטסאפ</a>}
                   <Link href="/#faq">שאלות נפוצות</Link>
                   <Link href="/size-guide">מדריך מידות</Link>
+                  <Link href="/shipping">משלוחים והחלפות</Link>
                 </div>
               </div>
             </div>
