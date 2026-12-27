@@ -1,16 +1,15 @@
 import ProductArt from "./ProductArt";
 import { detailImage } from "@/lib/images";
 
-export default function ProductGallery({ imageUrl, name }: { imageUrl: string; name: string }) {
-  const detail = detailImage(imageUrl);
-  if (!detail) return <div className="gallery"><ProductArt imageUrl={imageUrl} alt={imageUrl ? name : ""} /></div>;
+export default function ProductGallery({ imageUrl, name, extra = [] }: { imageUrl: string; name: string; extra?: string[] }) {
+  const images = [...new Set([imageUrl, detailImage(imageUrl) ?? "", ...extra].filter(Boolean))];
+  if (images.length < 2) return <div className="gallery"><ProductArt imageUrl={images[0]} alt={images[0] ? name : ""} /></div>;
   return (
     <>
       <div className="gallery two" role="group" aria-label={`תמונות של ${name}`} tabIndex={0}>
-        <ProductArt imageUrl={imageUrl} alt={name} />
-        <ProductArt imageUrl={detail} alt={`${name}, תקריב`} />
+        {images.map((u, i) => (<ProductArt key={u} imageUrl={u} alt={i ? `${name}, תמונה ${i + 1}` : name} />))}
       </div>
-      <p className="swipe-hint" aria-hidden="true">החליקו לתקריב ←</p>
+      <p className="swipe-hint" aria-hidden="true">החליקו לתמונות נוספות ←</p>
     </>
   );
 }

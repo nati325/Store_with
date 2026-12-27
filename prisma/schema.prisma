@@ -26,7 +26,20 @@ model Product {
   tags           String      @default("") // לקולקציות
   active         Boolean     @default(true)
   orderItems     OrderItem[]
+  images         ProductImage[]
   createdAt      DateTime    @default(now())
+}
+
+/// תמונות שהועלו בניהול. נשמרות במסד כדי שלא יימחקו בפריסה מחדש
+model ProductImage {
+  id        Int      @id @default(autoincrement())
+  productId Int
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  data      Bytes
+  mime      String
+  createdAt DateTime @default(now())
+
+  @@index([productId])
 }
 
 model Order {

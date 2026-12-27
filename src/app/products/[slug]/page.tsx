@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 }
 
 export default async function ProductPage({ params }: { params: { slug: string } }) {
-  const p = await db.product.findUnique({ where: { slug: params.slug } });
+  const p = await db.product.findUnique({ where: { slug: params.slug }, include: { images: { select: { id: true }, orderBy: { id: "asc" } } } });
   if (!p || !p.active) notFound();
   const related = (await db.product.findMany({ where: { active: true, category: p.category, NOT: { id: p.id } }, take: 4 }));
   const arrival = estimateArrival();
@@ -34,7 +34,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
     <div className="wrap">
       <div className="crumbs"><Link href="/">ראשי</Link><span aria-hidden="true">/</span><Link href={`/shop?c=${categorySlug(p.category)}`}>{p.category}</Link><span aria-hidden="true">/</span><span aria-current="page">{p.name}</span></div>
       <div className="pdp">
-        <div className="pdp-media"><ProductGallery imageUrl={p.imageUrl} name={p.name} />{kind3d && <Bracelet3D key={p.id} kind={kind3d} />}</div>
+        <div className="pdp-media"><div className="pdp-stage"><ProductGallery imageUrl={p.imageUrl} name={p.name} extra={p.images.map((i) => `/api/img/${i.id}`)} />{kind3d && <Bracelet3D key={p.id} kind={kind3d} />}</div></div>
         <div className="pdp-info">
           <h1 className="pdp-title">{p.name}</h1>
           <p className="pdp-price">
@@ -42,8 +42,8 @@ export default async function ProductPage({ params }: { params: { slug: string }
             <b>{formatILS(p.price)}</b> <span className="muted">כולל מע״מ</span>
           </p>
           <p className={p.inStock ? "stock in" : "stock"}>{p.inStock ? "במלאי" : "אזל מהמלאי"}</p>
-          {p.description && <p className="pdp-desc">{p.description}</p>}
           <AddToCart productId={p.id} slug={p.slug} name={p.name} imageUrl={p.imageUrl} price={p.price} sizes={parseSizes(p.sizes)} sizeKind={p.sizeKind} inStock={p.inStock} whatsapp={site.whatsapp} />
+          {p.description && <p className="pdp-desc">{p.description}</p>}
           {arrival && p.inStock && <p className="arrival">הזמנה היום צפויה להגיע עד <b>{fmtDate(arrival)}</b> ({shippingDays()} ימי עסקים, הערכה)</p>}
           <Trust compact />
           <div className="acc">

@@ -6,6 +6,8 @@ import WristFinder from "@/components/WristFinder";
 import { FAQ } from "@/lib/faq";
 import { CATEGORIES } from "@/lib/catalog";
 
+const TILE: Record<string, string> = { necklaces: "wood-leather-necklace", "bead-bracelets": "tigereye-bracelet", "leather-rope": "braided-leather", "pendants-rings": "steel-ring" };
+
 const MATS = [
   { key: "stone", name: "אבן", img: "lava-bracelet", text: "לבה, עין הנמר ואוניקס. אין שתי אבנים זהות." },
   { key: "wood", name: "עץ", img: "wood-bracelet", text: "קל וחם. הגוון מעמיק עם השימוש." },
@@ -45,7 +47,7 @@ export default async function Home() {
         {CATEGORIES.map((c) => (
           <Link key={c.slug} href={`/shop?c=${c.slug}`} className="cat-tile">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/images/mood/${c.slug}.webp`} alt="" loading="lazy" width={1000} height={1250} />
+            <img src={`/images/products/${TILE[c.slug]}.webp`} alt="" loading="lazy" width={1000} height={1250} />
             <span className="cat-text"><span className="cat-name">{c.name}</span><span className="cat-blurb">{c.blurb}</span></span>
           </Link>
         ))}

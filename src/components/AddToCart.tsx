@@ -28,7 +28,7 @@ export default function AddToCart(p: Props) {
   useEffect(() => {
     const el = btnRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setShowBar(!e.isIntersecting && e.boundingClientRect.top < 0));
+    const io = new IntersectionObserver(([e]) => setShowBar(!e.isIntersecting));
     io.observe(el);
     return () => io.disconnect();
   }, []);

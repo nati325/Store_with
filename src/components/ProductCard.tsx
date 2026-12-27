@@ -2,7 +2,6 @@ import Link from "next/link";
 import { formatILS } from "@/lib/pricing";
 import { cardSrcSet, detailImage } from "@/lib/images";
 import ProductArt from "./ProductArt";
-import CardBuy from "./CardBuy";
 
 type P = { id: number; slug: string; name: string; imageUrl: string; price: number; compareAtPrice: number; inStock: boolean; sizes: string; material?: string };
 
@@ -30,7 +29,6 @@ export default function ProductCard({ p }: { p: P }) {
           {sale && <s aria-label={`במקום ${formatILS(p.compareAtPrice)}`}>{formatILS(p.compareAtPrice)}</s>}
         </span>
       </Link>
-      <CardBuy p={{ id: p.id, slug: p.slug, name: p.name, imageUrl: p.imageUrl, inStock: p.inStock, hasSizes: !!p.sizes.trim() }} />
     </div>
   );
 }

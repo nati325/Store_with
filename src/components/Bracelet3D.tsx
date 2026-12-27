@@ -29,16 +29,16 @@ export default function Bracelet3D({ kind }: { kind: BeadKind }) {
   }
 
   return (
-    <div className="viewer">
-      <button type="button" className="btn secondary block" aria-expanded={open} onClick={() => { setOpen(!open); setFailed(false); }}>
-        {open ? "סגירת התצוגה" : "לסובב את הצמיד"}
-      </button>
+    <div className={open ? "viewer open" : "viewer"}>
       {open && (failed
-        ? <p className="hint" role="alert">התצוגה לא נטענה בדפדפן הזה.</p>
+        ? <p className="viewer-stage hint" role="alert">התצוגה לא נטענה בדפדפן הזה.</p>
         : <>
             <div ref={host} className="viewer-stage" tabIndex={0} role="group" aria-label="הדמיה של הצמיד. מסובבים בגרירה או במקשי החצים" onKeyDown={onKey} />
-            <p className="hint">גוררים כדי לסובב. זו הדמיה, והחרוזים האמיתיים משתנים מעט בגוון ובמרקם.</p>
+            <p className="hint">גוררים כדי לסובב. זו הדמיה, והחרוזים האמיתיים משתנים מעט.</p>
           </>)}
+      <button type="button" className="viewer-btn" aria-expanded={open} aria-label={open ? "סגירת תצוגת הסיבוב" : "לסובב את הצמיד"} onClick={() => { setOpen(!open); setFailed(false); }}>
+        {open ? "✕" : "↻ 360°"}
+      </button>
     </div>
   );
 }

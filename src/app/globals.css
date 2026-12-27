@@ -529,3 +529,39 @@ body { overflow-wrap: break-word; }
   .bar { grid-template-columns: auto auto 1fr; column-gap: 20px; }
   .bar .logo { justify-self: center; }
 }
+
+/* אריחי קטגוריה בהירים, כמו כרטיסי המוצר */
+.cats { gap: 12px; padding: 24px 16px 0; }
+.cat-tile { aspect-ratio: auto; background: none; color: var(--ink); }
+.cat-tile::after { content: none; }
+.cat-tile img { height: auto; aspect-ratio: 1; }
+.cat-tile .cat-text { position: static; display: grid; padding: 10px 2px 0; color: var(--ink); text-shadow: none; }
+.cat-tile .cat-name, .cat-tile .cat-blurb { color: inherit; }
+.cat-tile .cat-blurb { color: var(--muted); }
+/* עמוד מוצר */
+.pdp-stage { position: relative; }
+.viewer { margin: 0; }
+.viewer.open { position: absolute; inset: 0; background: var(--bg); z-index: 2; }
+.viewer .viewer-stage { margin: 0; max-height: 100%; }
+.viewer .hint { padding: 8px 2px 0; margin: 0; }
+.viewer-btn { position: absolute; top: 10px; inset-inline-start: 10px; z-index: 3; min-width: 44px; height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 22px; background: #fffffff0; color: var(--ink); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; direction: ltr; }
+.pdp-desc { margin-top: 18px; }
+.trust-lines { list-style: none; margin: 14px 0; padding: 12px 0; border-block: 1px solid var(--line); font-size: .88rem; color: var(--muted); }
+.trust-lines a { text-decoration: underline; text-underline-offset: 3px; }
+.img-list { display: flex; flex-wrap: wrap; gap: 14px; border: 0; padding: 0; margin: 14px 0; }
+.img-list img { display: block; object-fit: cover; background: var(--panel); }
+@media (max-width: 960px) {
+  .pdp .gallery img.art { aspect-ratio: 1; }
+  .cat-strip { -webkit-mask-image: linear-gradient(to left, #000 82%, transparent); mask-image: linear-gradient(to left, #000 82%, transparent); padding-inline-end: 56px; }
+}
+@media (max-width: 760px) {
+  .foot-grid { grid-template-columns: 1fr 1fr; gap: 24px 16px; }
+  .foot-grid > div:first-child { grid-column: 1 / -1; }
+}
+.viewer.open { display: flex; flex-direction: column; }
+.viewer .viewer-stage { flex: 1; min-height: 0; aspect-ratio: auto; }
+@media (max-width: 960px) {
+  .pdp-info .pdp-title { font-size: 1.7rem; margin-bottom: 4px; }
+  .crumbs { padding: 4px 0; }
+  .pdp { gap: 12px; }
+}

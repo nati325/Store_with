@@ -1,7 +1,8 @@
+import ImagesInput from "./ImagesInput";
 import { CATEGORIES } from "@/lib/catalog";
 import { SIZE_KINDS } from "@/lib/sizes";
 
-type P = Partial<{ name: string; slug: string; category: string; description: string; price: number; compareAtPrice: number; material: string; care: string; sizeKind: string; sizes: string; tags: string; imageUrl: string; inStock: boolean; featured: boolean; active: boolean }>;
+type P = Partial<{ name: string; slug: string; category: string; description: string; price: number; compareAtPrice: number; material: string; care: string; sizeKind: string; sizes: string; tags: string; imageUrl: string; images: { id: number }[]; inStock: boolean; featured: boolean; active: boolean }>;
 
 export default function ProductFields({ p = {} }: { p?: P }) {
   return (
@@ -25,8 +26,20 @@ export default function ProductFields({ p = {} }: { p?: P }) {
         <div><label htmlFor="sizes">מידות זמינות (מופרדות בפסיק)</label><input id="sizes" name="sizes" defaultValue={p.sizes} placeholder="S,M,L" dir="ltr" /></div>
       </div>
       <label htmlFor="tags">תגיות לקולקציות (באנגלית, מופרדות בפסיק)</label><input id="tags" name="tags" defaultValue={p.tags} dir="ltr" />
-      <label htmlFor="image">תמונה (JPG, PNG או WEBP, עד 5MB)</label><input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" />
-      {p.imageUrl && (<label className="check-row">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={p.imageUrl} alt="" width={56} height={56} style={{ objectFit: "cover" }} /><input type="checkbox" name="removeImage" /> הסרת התמונה הנוכחית</label>)}
+      {(p.imageUrl || !!p.images?.length) && (
+        <fieldset className="img-list">
+          <legend>תמונות (בוחרים ראשית, או מסמנים להסרה)</legend>
+          {[...new Set([p.imageUrl, ...(p.images ?? []).map((i) => `/api/img/${i.id}`)].filter(Boolean) as string[])].map((u, n) => (
+            <div key={u}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={u} alt={`תמונה ${n + 1}`} width={96} height={96} />
+              <label className="check-row"><input type="radio" name="main" value={u} defaultChecked={u === p.imageUrl} /> ראשית</label>
+              <label className="check-row"><input type="checkbox" name="remove" value={u} /> הסרה</label>
+            </div>
+          ))}
+        </fieldset>
+      )}
+      <ImagesInput />
       <div className="checks">
         <label className="check-row"><input type="checkbox" name="inStock" defaultChecked={p.inStock ?? true} /> במלאי</label>
         <label className="check-row"><input type="checkbox" name="featured" defaultChecked={p.featured ?? false} /> מוצג ב"נבחרים" בדף הבית</label>

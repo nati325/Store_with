@@ -8,7 +8,7 @@ import { updateProduct, deleteProduct } from "../actions";
 export const dynamic = "force-dynamic";
 export default async function EditProduct({ params, searchParams }: { params: { id: string }; searchParams: { error?: string; saved?: string } }) {
   requireAdmin();
-  const p = await db.product.findUnique({ where: { id: Number(params.id) } });
+  const p = await db.product.findUnique({ where: { id: Number(params.id) }, include: { images: { select: { id: true }, orderBy: { id: "asc" } } } });
   if (!p) notFound();
   return (
     <>

@@ -18,8 +18,14 @@ export default function Trust({ compact = false }: { compact?: boolean }) {
     { icon: ICON.size, title: "המידה לא התאימה?", text: "פונים אלינו להחלפה", href: "/size-guide" },
     { icon: ICON.lock, title: "תשלום מאובטח", text: "בדף של חברת הסליקה" },
   ];
+  if (compact) return (
+    <ul className="trust-lines">
+      <li>{ship.fee > 0 ? `משלוח ${formatILS(ship.fee)}` : "משלוח חינם"}{ship.fee > 0 && ship.freeOver > 0 ? `, חינם מעל ${formatILS(ship.freeOver)}` : ""} · {shippingDays()} ימי עסקים</li>
+      <li><Link href="/terms">ביטול עד 14 יום</Link> · <Link href="/shipping">החלפת מידה</Link> · תשלום מאובטח</li>
+    </ul>
+  );
   return (
-    <ul className={compact ? "trust compact" : "trust"}>
+    <ul className="trust">
       {items.map((i) => (
         <li key={i.title}>
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{i.icon}</svg>
