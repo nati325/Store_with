@@ -6,7 +6,8 @@ import { HANDLED } from "@/lib/cardcom";
 import { formatILS } from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
-export default async function AdminOrders({ searchParams }: { searchParams: { status?: string; q?: string } }) {
+export default async function AdminOrders({ searchParams: raw }: { searchParams: Record<string, string | string[] | undefined> }) {
+  const searchParams = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v])) as { status?: string; q?: string };
   await requireAdmin();
   const q = (searchParams.q ?? "").trim();
   const orders = await db.order.findMany({

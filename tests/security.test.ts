@@ -41,7 +41,7 @@ test("סשן: אקראי, פג תוקף, יציאה והחלפת סיסמה", as
 });
 
 test("קלט פגום מחזיר 400", async () => {
-  const post = async (h: (r: Request) => Promise<Response>, body: string) => (await h(new Request("http://x", { method: "POST", headers: { "content-type": "application/json", "x-real-ip": `s${Math.random()}` }, body }))).status;
+  const post = async (h: (r: Request) => Promise<Response>, body: string) => (await h(new Request("http://x", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": `s${Math.random()}` }, body }))).status;
   const bad = ['null', '{}', '{"lines":[null]}', '{"lines":[{"productId":"abc","qty":1}]}', '{"lines":[{"productId":1e20,"qty":1}]}', '{"lines":[{"productId":1,"qty":1,"variant":{"toString":1}}]}'];
   for (const b of bad) assert.equal(await post(cart, b), 400, b);
   const who = '"customerName":"א","email":"a@b.co","phone":"0500000000","address":"א","city":"ב"';
@@ -52,4 +52,10 @@ test("קלט פגום מחזיר 400", async () => {
   assert.equal(parseId("abc"), null);
   assert.equal(parseId("99999999999"), null);
   assert.deepEqual(parseLines([{ productId: "3", qty: 2 }]), [{ productId: 3, qty: 2, variant: "" }]);
+});
+
+test("בקשות זבל מכתובות אחרות לא חוסמות לקוח אחר", async () => {
+  const send = (ip: string) => contact(new Request("http://x", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": ip }, body: '{"name":""}' }));
+  for (let i = 0; i < 300; i++) await send(`10.1.${i % 250}.${i}`);
+  assert.equal((await send("10.9.9.9")).status, 400);
 });

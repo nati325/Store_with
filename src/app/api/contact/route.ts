@@ -5,7 +5,7 @@ import { allow, clientIp } from "@/lib/ratelimit";
 import { sendMail, siteUrl } from "@/lib/mail";
 
 export async function POST(req: Request) {
-  if (!allow("contact:" + clientIp(req), 5, 60 * 60 * 1000) || !allow("contact:all", 60, 60 * 60 * 1000)) return NextResponse.json({ error: "יותר מדי פניות. נסו שוב מאוחר יותר" }, { status: 429 });
+  if (!allow("contact:" + clientIp(req), 5, 60 * 60 * 1000)) return NextResponse.json({ error: "יותר מדי פניות. נסו שוב מאוחר יותר" }, { status: 429 });
   const b = await req.json().catch(() => null);
   if (!b || typeof b !== "object" || hasNul(b)) return NextResponse.json({ error: "בקשה לא תקינה" }, { status: 400 });
   if (typeof b.website === "string" && b.website) return NextResponse.json({ ok: true });

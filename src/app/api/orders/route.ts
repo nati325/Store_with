@@ -12,7 +12,7 @@ const REQUIRED = ["customerName", "email", "phone", "address", "city"] as const;
 
 /** יצירת הזמנה ומעבר לתשלום. עם Cardcom מוגדר מחזירים כתובת לדף התשלום המאובטח. */
 export async function POST(req: Request) {
-  if (!allow("order:" + clientIp(req), 10, 60 * 60 * 1000) || !allow("order:all", 200, 60 * 60 * 1000)) return NextResponse.json({ error: "יותר מדי ניסיונות. נסו שוב מאוחר יותר" }, { status: 429 });
+  if (!allow("order:" + clientIp(req), 10, 60 * 60 * 1000)) return NextResponse.json({ error: "יותר מדי ניסיונות. נסו שוב מאוחר יותר" }, { status: 429 });
   const body = await req.json().catch(() => null);
   if (body && typeof body.website === "string" && body.website) return NextResponse.json({ redirect: "/" }); // שדה פיתיון
   const input = parseLines(body?.lines);
