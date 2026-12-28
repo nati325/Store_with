@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin";
 import { MAX_IMAGES, readImage } from "@/lib/uploads";
 import { SIZE_KINDS, parseSizes } from "@/lib/sizes";
+import { SPEC_ERROR, SPEC_FIELDS, parseSpec, type SpecValues } from "@/lib/spec";
 
 function fields(fd: FormData) {
   const s = (k: string, n = 300) => String(fd.get(k) ?? "").trim().slice(0, n);
@@ -13,9 +14,15 @@ function fields(fd: FormData) {
   const price = Math.round(parseFloat(s("price")) * 100);
   const compare = Math.round((parseFloat(s("compareAtPrice")) || 0) * 100);
   if (!name || !slug || !(price > 0)) return null;
+  const spec: SpecValues = {};
+  for (const f of SPEC_FIELDS) {
+    const v = parseSpec(String(fd.get(f.key) ?? ""));
+    if (v === undefined) return null;
+    spec[f.key] = v;
+  }
   const sizeKind = s("sizeKind") in SIZE_KINDS ? s("sizeKind") : "";
   return {
-    name, slug, price, compareAtPrice: compare > price ? compare : 0, category: s("category", 60), description: s("description", 2000),
+    ...spec, name, slug, price, compareAtPrice: compare > price ? compare : 0, category: s("category", 60), description: s("description", 2000),
     material: s("material", 200), care: s("care", 300), sizeKind, sizes: sizeKind ? parseSizes(s("sizes")).slice(0, 12).join(",") : "",
     tags: s("tags").toLowerCase().split(",").map((t) => t.trim().replace(/[^a-z0-9-]/g, "")).filter(Boolean).join(","),
     inStock: fd.get("inStock") === "on", featured: fd.get("featured") === "on", active: fd.get("active") === "on",
@@ -29,7 +36,7 @@ async function imagesFrom(fd: FormData) {
 export async function createProduct(fd: FormData) {
   await requireAdmin();
   const d = fields(fd);
-  if (!d) redirect("/admin/products?error=" + encodeURIComponent("נא למלא שם, מזהה ומחיר תקינים"));
+  if (!d) redirect("/admin/products?error=" + encodeURIComponent("נא למלא שם, מזהה ומחיר תקינים. " + SPEC_ERROR));
   if (await db.product.findUnique({ where: { slug: d.slug } })) redirect("/admin/products?error=" + encodeURIComponent("המזהה כבר קיים"));
   let images: Awaited<ReturnType<typeof imagesFrom>> = [];
   try { images = await imagesFrom(fd); } catch (e) { redirect("/admin/products?error=" + encodeURIComponent((e as Error).message)); }
@@ -45,7 +52,7 @@ export async function updateProduct(fd: FormData) {
   await requireAdmin();
   const id = Number(fd.get("id")); const back = `/admin/products/${id}`;
   const d = fields(fd);
-  if (!d) redirect(back + "?error=" + encodeURIComponent("נא למלא שם, מזהה ומחיר תקינים"));
+  if (!d) redirect(back + "?error=" + encodeURIComponent("נא למלא שם, מזהה ומחיר תקינים. " + SPEC_ERROR));
   if (await db.product.findFirst({ where: { slug: d.slug, NOT: { id } } })) redirect(back + "?error=" + encodeURIComponent("המזהה כבר קיים במוצר אחר"));
   const old = await db.product.findUnique({ where: { id }, include: { images: { select: { id: true }, orderBy: { id: "asc" } } } });
   if (!old) redirect("/admin/products");

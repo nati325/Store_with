@@ -35,6 +35,8 @@ export default async function Shop({ searchParams: raw }: { searchParams: Record
     products.sort((a, b) => (m.get(b.id) ?? 0) - (m.get(a.id) ?? 0));
   }
   products.sort((a, b) => Number(b.inStock) - Number(a.inStock));
+  const keep = new URLSearchParams(Object.entries({ c: cat?.slug, sort }).filter((e): e is [string, string] => !!e[1])).toString();
+  const clearHref = keep ? `/shop?${keep}` : "/shop";
   const title = cat ? cat.name : sort === "new" ? "חדש באתר" : sort === "best" ? "הנמכרים ביותר" : "כל התכשיטים";
 
   return (
@@ -63,13 +65,13 @@ export default async function Shop({ searchParams: raw }: { searchParams: Record
               <label>מחיר<select name="price" defaultValue={searchParams.price ?? ""}><option value="">הכל</option>{PRICES.map((x) => (<option key={x.key} value={x.key}>{x.label}</option>))}</select></label>
               <label className="check-row"><input type="checkbox" name="stock" value="1" defaultChecked={!!searchParams.stock} />רק מה שבמלאי</label>
               <button className="btn">הצגה</button>
-              {(filtered || q) && <Link className="ul" href={cat ? `/shop?c=${cat.slug}` : "/shop"}>ניקוי הסינון</Link>}
+              {(filtered || q) && <Link className="ul" href={clearHref}>ניקוי הסינון</Link>}
             </form>
           </div>
         </details>
         <Suspense><SortSelect hasSales={hasSales} /></Suspense>
       </div>
-      <p className="count" aria-live="polite">{products.length} תכשיטים{(filtered || q) && <> · <Link className="ul" href={cat ? `/shop?c=${cat.slug}` : "/shop"}>ניקוי הסינון</Link></>}</p>
+      <p className="count" aria-live="polite">{products.length} תכשיטים{(filtered || q) && <> · <Link className="ul clear-filter" href={clearHref}>ניקוי הסינון</Link></>}</p>
       <h2 className="sr-only">תוצאות</h2>
         <div className="grid">{products.map((p) => (<ProductCard key={p.id} p={p} />))}</div>
       {products.length === 0 && <p>לא מצאנו. <Link href="/shop" className="ul">לכל התכשיטים</Link> או <Link href="/contact" className="ul">כתבו לנו</Link>.</p>}

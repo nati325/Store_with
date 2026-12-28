@@ -7,7 +7,7 @@ import { formatILS } from "@/lib/pricing";
 import { SIZE_KINDS } from "@/lib/sizes";
 import { WRIST_KEY, braceletFor } from "@/lib/wrist";
 
-type Props = { productId: number; slug: string; name: string; imageUrl: string; price: number; sizes: string[]; sizeKind: string; inStock: boolean; whatsapp?: string };
+type Props = { productId: number; slug: string; name: string; imageUrl: string; price: number; sizes: string[]; sizeKind: string; inStock: boolean; whatsapp?: string; spec?: string };
 
 export default function AddToCart(p: Props) {
   const [size, setSize] = useState(p.sizes.length === 1 ? p.sizes[0] : "");
@@ -22,7 +22,7 @@ export default function AddToCart(p: Props) {
   const [fit, setFit] = useState("");
   useEffect(() => {
     const cm = Number(localStorage.getItem(WRIST_KEY));
-    if (cm && p.sizeKind === "bracelet") setFit(braceletFor(cm).size);
+    if (cm && p.sizeKind === "bracelet") setFit(braceletFor(cm)?.size ?? "");
   }, [p.sizeKind]);
 
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -60,6 +60,7 @@ export default function AddToCart(p: Props) {
           {err ? <p id="size-err" className="error" role="alert">{err}</p> : <p id="size-hint" className="hint">{kind?.hint} · <Link href="/size-guide">מדריך מידות</Link></p>}
         </fieldset>
       )}
+      {p.spec && <p className="hint spec-row">{p.spec}</p>}
       <div className="qty-row">
         <label htmlFor="qty">כמות</label>
         <div className="qty">

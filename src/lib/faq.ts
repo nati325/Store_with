@@ -7,9 +7,25 @@ const BASE: { q: string; a: string }[] = [
   { q: "איך שומרים על התכשיט?", a: "מומלץ להוריד לפני מקלחת, ים או בריכה. עור, עץ וחבל לא אוהבים מים, ואבנים טבעיות נשמרות יפה יותר בלי סבון ובשמים." },
 ];
 
-export const faq = (card: boolean) => [
+/**
+ * שאלות שממתינות לאישור הבעלים. לפרסום: לעדכן את הנוסח ולשנות ל-approved: true.
+ * שאלה לא מאושרת, או בלי תשובה, לא מוצגת באתר.
+ */
+export type Extra = { q: string; a: string; approved: boolean };
+export const PENDING: Extra[] = [
+  { q: "אפשר להיכנס איתו למים?", a: "עדיף להוריד לפני מקלחת, ים או בריכה.", approved: false },
+  { q: "מתאים לעור רגיש?", a: "אם יש לכם עור רגיש, כתבו לנו לפני ההזמנה ונפרט ממה הפריט עשוי.", approved: false },
+  { q: "איך זה מגיע ארוז?", a: "", approved: false },
+];
+
+export const faq = (card: boolean, extra: Extra[] = PENDING) => [
   ...BASE,
+  ...extra.filter((f) => f.approved && f.a.trim()).map(({ q, a }) => ({ q, a })),
   card
     ? { q: "התשלום מאובטח?", a: "כן. התשלום מתבצע בדף מאובטח של חברת הסליקה, ופרטי הכרטיס לא עוברים דרך האתר." }
     : { q: "איך משלמים?", a: "אחרי שליחת ההזמנה נחזור אליכם לתיאום התשלום." },
 ];
+
+/** בדף המוצר: בלי שאלות התשלום והטיפול (מוצגות בנפרד) ובלי שאלת המידה של סוג אחר. */
+export const productFaq = (sizeKind: string, card: boolean, extra: Extra[] = PENDING) =>
+  faq(card, extra).filter((f) => !["מאובטח", "משלמים", "שומרים", sizeKind === "necklace" ? "צמיד" : "שרשרת"].some((w) => f.q.includes(w)));

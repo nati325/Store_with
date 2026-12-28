@@ -582,3 +582,20 @@ dialog.added::backdrop { background: rgba(20,20,18,.45); }
 /* תצוגת הסיבוב הפתוחה מחליפה את הגלריה בזרימה הרגילה, ולא מכסה את מה שמתחתיה */
 .viewer.open { position: static; padding-bottom: 0; }
 .pdp-stage:has(.viewer.open) > :not(.viewer) { display: none; }
+.spec-row { margin: 0 0 4px; }
+.spec-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+/* חנות בטלפון: המוצרים בתוך המסך הראשון, ושורת קטגוריות אחת */
+@media (max-width: 760px) {
+  body:has(.shop) .cat-strip { display: none; }
+  .shop { padding-top: 14px; }
+  .shop-head { margin-bottom: 10px; }
+  .shop-head h1 { font-size: 2rem; margin: 0; }
+  .shop-head p { display: none; }
+  .shop .chips { display: grid; grid-template-columns: .7fr 1fr 1fr 1fr 1fr; gap: 4px; margin: 0 0 10px; overflow: visible; }
+  .shop .chips .chip { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 48px; padding: 2px; font-size: .78rem; line-height: 1.2; text-align: center; }
+  .shop-bar { align-items: center; gap: 12px; padding: 4px 0; }
+  .shop-bar .filter summary { min-height: 44px; font-size: 1.1rem; }
+  .shop-bar .sort select { min-height: 44px; }
+  .shop .count { margin: 8px 0; }
+  .shop .count .clear-filter { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }
+}

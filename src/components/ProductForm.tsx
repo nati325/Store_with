@@ -1,8 +1,10 @@
+import SpecInputs from "./SpecInputs";
+import type { SpecValues } from "@/lib/spec";
 import ImagesInput from "./ImagesInput";
 import { CATEGORIES } from "@/lib/catalog";
 import { SIZE_KINDS } from "@/lib/sizes";
 
-type P = Partial<{ name: string; slug: string; category: string; description: string; price: number; compareAtPrice: number; material: string; care: string; sizeKind: string; sizes: string; tags: string; imageUrl: string; images: { id: number }[]; inStock: boolean; featured: boolean; active: boolean }>;
+type P = Partial<{ name: string; slug: string; category: string; description: string; price: number; compareAtPrice: number; material: string; care: string; sizeKind: string; sizes: string; tags: string; imageUrl: string; images: { id: number }[]; inStock: boolean; featured: boolean; active: boolean }> & SpecValues;
 
 export default function ProductFields({ p = {} }: { p?: P }) {
   return (
@@ -25,6 +27,7 @@ export default function ProductFields({ p = {} }: { p?: P }) {
         <div><label htmlFor="sizeKind">סוג מידה</label><select id="sizeKind" name="sizeKind" defaultValue={p.sizeKind ?? ""}><option value="">ללא מידה</option>{Object.entries(SIZE_KINDS).map(([k, v]) => (<option key={k} value={k}>{v.label}</option>))}</select></div>
         <div><label htmlFor="sizes">מידות זמינות (מופרדות בפסיק)</label><input id="sizes" name="sizes" defaultValue={p.sizes} placeholder="S,M,L" dir="ltr" /></div>
       </div>
+      <SpecInputs values={p} />
       <label htmlFor="tags">תגיות לקולקציות (באנגלית, מופרדות בפסיק)</label><input id="tags" name="tags" defaultValue={p.tags} dir="ltr" />
       {(p.imageUrl || !!p.images?.length) && (
         <fieldset className="img-list">

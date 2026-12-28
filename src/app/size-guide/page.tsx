@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BRACELET_SIZES } from "@/lib/wrist";
 import WristFinder from "@/components/WristFinder";
 export const metadata = { title: "מדריך מידות", description: "איך בוחרים מידת צמיד, אורך שרשרת ומידת טבעת." };
 
@@ -11,8 +12,9 @@ export default function SizeGuide() {
       <table className="plain size-table">
         <caption className="sr-only">טבלת מידות צמידים</caption>
         <thead><tr><th scope="col">מידה</th><th scope="col">היקף פרק היד</th><th scope="col">אורך הצמיד</th></tr></thead>
-        <tbody><tr><td>S</td><td>15-16 ס״מ</td><td>17 ס״מ</td></tr><tr><td>M</td><td>17-18 ס״מ</td><td>19 ס״מ</td></tr><tr><td>L</td><td>19-20 ס״מ</td><td>21 ס״מ</td></tr></tbody>
+        <tbody>{BRACELET_SIZES.map((s) => (<tr key={s.size}><td>{s.size}</td><td><span dir="ltr">{s.from}–{s.to}</span> ס״מ</td><td>{s.length} ס״מ</td></tr>))}</tbody>
       </table>
+      <p className="muted">קטן מ-15 או גדול מ-20? <Link href="/contact" className="ul">כתבו לנו</Link></p>
       <WristFinder />
       <h2>שרשראות</h2>
       <table className="plain size-table">

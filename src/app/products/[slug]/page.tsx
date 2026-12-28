@@ -11,7 +11,8 @@ import { estimateArrival, fmtDate, shippingDays } from "@/lib/delivery";
 import { site } from "@/lib/site";
 import { parseSizes } from "@/lib/sizes";
 import { categorySlug } from "@/lib/catalog";
-import { faq } from "@/lib/faq";
+import { productFaq } from "@/lib/faq";
+import { specRow } from "@/lib/spec";
 import { cardcomConfig } from "@/lib/cardcom";
 import Trust from "@/components/Trust";
 
@@ -43,7 +44,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
             <b>{formatILS(p.price)}</b> <span className="muted">כולל מע״מ</span>
           </p>
           <p className={p.inStock ? "stock in" : "stock"}>{p.inStock ? "במלאי" : "אזל מהמלאי"}</p>
-          <AddToCart productId={p.id} slug={p.slug} name={p.name} imageUrl={p.imageUrl} price={p.price} sizes={parseSizes(p.sizes)} sizeKind={p.sizeKind} inStock={p.inStock} whatsapp={site.whatsapp} />
+          <AddToCart productId={p.id} slug={p.slug} name={p.name} imageUrl={p.imageUrl} price={p.price} sizes={parseSizes(p.sizes)} sizeKind={p.sizeKind} inStock={p.inStock} whatsapp={site.whatsapp} spec={specRow(p)} />
           {p.description && <p className="pdp-desc">{p.description}</p>}
           {arrival && p.inStock && <p className="arrival">הזמנה היום צפויה להגיע עד <b>{fmtDate(arrival)}</b> ({shippingDays()} ימי עסקים, הערכה)</p>}
           <Trust compact />
@@ -53,7 +54,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
             <details><summary>משלוח והחזרות</summary>
               <p>{ship.freeOver > 0 ? `משלוח ${formatILS(ship.fee)}, וחינם בהזמנה מעל ${formatILS(ship.freeOver)}. ` : `משלוח ${formatILS(ship.fee)}. `}ביטול עסקה עד 14 יום מקבלת המוצר, לפי <Link href="/terms" className="ul">התקנון</Link>.</p>
             </details>
-            {faq(!!cardcomConfig()).filter((f) => !f.q.includes("מאובטח") && !f.q.includes("משלמים") && !f.q.includes(p.sizeKind === "necklace" ? "צמיד" : "שרשרת") && !f.q.includes("שומרים")).map((f) => (<details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>))}
+            {productFaq(p.sizeKind, !!cardcomConfig()).map((f) => (<details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>))}
           </div>
         </div>
       </div>

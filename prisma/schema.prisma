@@ -19,6 +19,10 @@ model Product {
   compareAtPrice Int         @default(0) // מחיר לפני הנחה, 0 = אין הנחה
   material       String      @default("") // למשל "אבן לבה, חוט אלסטי"
   care           String      @default("") // הוראות טיפול
+  ringWidth      Float? // מפרט במ״מ, מוצג רק כשמולא
+  beadSize       Float?
+  pendantHeight  Float?
+  pendantWidth   Float?
   sizeKind       String      @default("") // bracelet | necklace | ring | "" (ללא מידה)
   sizes          String      @default("") // מופרד בפסיק, למשל "S,M,L" או "45,50,55"
   inStock        Boolean     @default(true)
