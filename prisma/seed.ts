@@ -14,6 +14,8 @@ const products = [
   { slug: "waxed-rope", name: "צמיד חבל שעווה", category: "צמידי עור וחבל", price: 5900, material: "חבל שעווה, קשר מתכוונן", sizeKind: "", sizes: "", featured: false, tags: "", description: "חבל שעווה בגוון חול עם קשר נשלף, מתאים לכל מידה." },
   { slug: "river-stone-pendant", name: "תליון אבן נהר", category: "תליונים וטבעות", price: 13900, material: "אבן טבעית, חוט עור", sizeKind: "necklace", sizes: "50,55", featured: false, tags: "gift", description: "אבן נהר שטוחה וחלקה על חוט עור. כל אבן ייחודית בצורה ובגוון." },
   { slug: "steel-ring", name: "טבעת פלדה מוברשת", category: "תליונים וטבעות", price: 14900, material: "פלדת אל-חלד מוברשת", sizeKind: "ring", sizes: "58,60,62,64,66", featured: false, tags: "", description: "טבעת פלדה שטוחה בגימור מוברש. לא מבריקה, לא בולטת, לא משחירה." },
+  { slug: "coconut-necklace", name: "שרשרת קוקוס", category: "שרשראות", price: 11900, material: "דיסקיות קוקוס בחום, שחור ולבן", sizeKind: "necklace", sizes: NECK, featured: true, tags: "gift", description: "דיסקיות דקות בגווני עץ, עם טבעות בשחור ולבן. קלה על הצוואר ומוסיפה צבע לחולצה בהירה." },
+  { slug: "tube-bracelet", name: "צמיד גלילים שחור", category: "צמידי חרוזים", price: 12900, material: "חרוזי אבן מט, טבעת פלדה בגוון נחושת, חוט אלסטי", sizeKind: "bracelet", sizes: WRIST, featured: false, tags: "", description: "גלילים שחורים מט, כדורים כהים ביניהם וטבעת אחת בגוון נחושת. נקי, עם פרט אחד שתופס את העין." },
 ];
 
 async function main() {

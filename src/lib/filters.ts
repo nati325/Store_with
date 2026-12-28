@@ -1,7 +1,7 @@
 /** סינון בחנות. החומר נגזר מטקסט החומר של המוצר. */
 export const MATERIALS = [
   { key: "stone", label: "אבן", re: /אבן|אוניקס|עין הנמר/ },
-  { key: "wood", label: "עץ", re: /עץ/ },
+  { key: "wood", label: "עץ וקוקוס", re: /עץ|קוקוס/ },
   { key: "leather", label: "עור", re: /עור/ },
   { key: "rope", label: "חבל", re: /חבל/ },
   { key: "metal", label: "מתכת", re: /פלדה|פלדת|מתכת/ },

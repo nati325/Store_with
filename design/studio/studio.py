@@ -236,7 +236,50 @@ def build(name):
         for p in me.polygons: p.use_smooth = True
         me.materials.append(m_steel(.27)); o = link(bpy.data.objects.new('r', me))
         md = o.modifiers.new('es', 'EDGE_SPLIT'); md.split_angle = math.radians(50)
+    elif name == 'coconut-necklace': coconut_necklace()
+    elif name == 'tube-bracelet': tube_bracelet()
     else: raise SystemExit('unknown ' + name)
+
+def disc(r, h, loc, tangent, material, bevel=.02):
+    o = cylinder(r, h, loc, (0,0,0), material, bevel)
+    o.rotation_euler = Vector(tangent).to_track_quat('Z','Y').to_euler()
+    return o
+
+def coconut_necklace():
+    """דיסקיות קוקוס צמודות, עם קבוצות של לבן-שחור-לבן"""
+    random.seed(11)
+    woods = [mat('coco%d' % i, srgb(h), rough=.42, coat=.15) for i, h in enumerate(('3b2112','5c3418','7a4a24','94602f'))]
+    black, white = mat('black', srgb('141210'), rough=.35), mat('shell', srgb('e9e4d8'), rough=.3, coat=.3)
+    pts = [Vector(p) for p in necklace_path(n=4000)]
+    curve([tuple(p) for p in pts], .05, m_cord('2a1c12'), closed=True)
+    h, r, s, i, nxt = .115, .2, 0.0, 0, 0.0
+    total = sum((pts[(k+1) % len(pts)]-pts[k]).length for k in range(len(pts)))
+    count = int(total/(h*1.04))
+    step = total/count
+    for k in range(len(pts)):
+        a, b = pts[k], pts[(k+1) % len(pts)]; d = (b-a).length
+        while nxt < s + d and i < count:
+            p = a.lerp(b, (nxt-s)/d); p.z = r
+            phase = i % 14
+            m = white if phase in (0, 3) else black if phase in (1, 2) else random.choice(woods)
+            disc(r*random.uniform(.96, 1.04), h, p, b-a, m); i += 1; nxt += step
+        s += d
+
+def tube_bracelet():
+    """גלילים שחורים מט, כדורים כהים ביניהם וטבעת מרכזית אחת בגוון נחושת"""
+    n, length, br = 17, .62, .17
+    unit = length + 2*br; R = n*unit/math.tau
+    matte = mat('matte', srgb('1a1a1b'), rough=.55, spec=.4); gun = mat('gun', srgb('55565a'), rough=.22, metal=1)
+    copper = mat('copper', srgb('c08466'), rough=.28, metal=1)
+    at = lambda a: Vector((R*math.cos(a), R*math.sin(a), .27))
+    tan = lambda a: (-math.sin(a), math.cos(a), 0)
+    for i in range(n):
+        a = -math.pi/2 + i*math.tau/n
+        if i == 0:
+            for off, w, m in ((-.2, .18, copper), (0, .16, matte), (.2, .18, copper)):
+                aa = a + off/R; disc(.29 if m is copper else .25, w, at(aa), tan(aa), m, .03)
+        else: disc(.27, length, at(a), tan(a), matte, .05)
+        b = a + math.pi/n; sphere(br, at(b), gun)
 
 # ---------- תאורה, מצלמה, רינדור ----------
 def area(loc, energy, size, color=(1,1,1), target=(0,0,0)):
