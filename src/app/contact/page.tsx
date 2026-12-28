@@ -9,9 +9,13 @@ function Form() {
   const [err, setErr] = useState(""); const [field, setField] = useState("");
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); setErr(""); setField(""); setState("busy");
-    const res = await fetch("/api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.fromEntries(new FormData(e.currentTarget).entries())) });
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok) { setErr(j.error ?? "שגיאה בשליחה"); setField(j.field ?? ""); setState("idle"); return; }
+    const body = JSON.stringify(Object.fromEntries(new FormData(e.currentTarget).entries()));
+    let res: Response, j: { error?: string; field?: string };
+    try {
+      res = await fetch("/api/contact", { method: "POST", headers: { "content-type": "application/json" }, body });
+      j = await res.json().catch(() => ({}));
+    } catch { setErr("אין חיבור לאינטרנט. ההודעה נשמרה כאן, נסו לשלוח שוב."); setState("idle"); return; }
+    if (!res.ok) { setErr(j.error ?? "שגיאה בשליחה. נסו שוב."); setField(j.field ?? ""); setState("idle"); return; }
     setState("done");
   }
   if (state === "done") return (<div className="done"><div className="check" aria-hidden="true">✓</div><h1>תודה, קיבלנו</h1><p className="muted">נחזור אליך בהקדם.</p></div>);

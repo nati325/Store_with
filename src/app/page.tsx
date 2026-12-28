@@ -3,7 +3,8 @@ import { db } from "@/lib/db";
 import ProductCard from "@/components/ProductCard";
 import Trust from "@/components/Trust";
 import WristFinder from "@/components/WristFinder";
-import { FAQ } from "@/lib/faq";
+import { faq } from "@/lib/faq";
+import { cardcomConfig } from "@/lib/cardcom";
 import { CATEGORIES } from "@/lib/catalog";
 
 const TILE: Record<string, string> = { necklaces: "wood-leather-necklace", "bead-bracelets": "tigereye-bracelet", "leather-rope": "braided-leather", "pendants-rings": "steel-ring" };
@@ -105,7 +106,7 @@ export default async function Home() {
             <p className="muted">לא מצאתם תשובה?</p>
             <Link className="arrow-link" href="/contact">כתבו לנו</Link>
           </div>
-          <div>{FAQ.map((f) => (<details className="faq" key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>))}</div>
+          <div>{faq(!!cardcomConfig()).map((f) => (<details className="faq" key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>))}</div>
         </div>
       </section>
     </>

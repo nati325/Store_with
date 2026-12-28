@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { formatILS, shippingPolicy } from "@/lib/pricing";
+import { cardcomConfig } from "@/lib/cardcom";
 import { shippingDays } from "@/lib/delivery";
 
 const ICON = {
@@ -12,16 +13,17 @@ const ICON = {
 /** שורת אמון: רק הבטחות שמופיעות בתקנון ובהגדרות המשלוח. */
 export default function Trust({ compact = false }: { compact?: boolean }) {
   const ship = shippingPolicy();
+  const card = !!cardcomConfig();
   const items = [
     { icon: ICON.truck, title: ship.freeOver > 0 ? `משלוח חינם מעל ${formatILS(ship.freeOver)}` : "משלוח עד הבית", text: `${shippingDays()} ימי עסקים` },
     { icon: ICON.back, title: "ביטול עד 14 יום", text: "לפי חוק הגנת הצרכן", href: "/terms" },
     { icon: ICON.size, title: "המידה לא התאימה?", text: "פונים אלינו להחלפה", href: "/size-guide" },
-    { icon: ICON.lock, title: "תשלום מאובטח", text: "בדף של חברת הסליקה" },
+    card ? { icon: ICON.lock, title: "תשלום מאובטח", text: "בדף של חברת הסליקה" } : { icon: ICON.lock, title: "תשלום בתיאום", text: "נחזור אליכם אחרי ההזמנה" },
   ];
   if (compact) return (
     <ul className="trust-lines">
       <li>{ship.fee > 0 ? `משלוח ${formatILS(ship.fee)}` : "משלוח חינם"}{ship.fee > 0 && ship.freeOver > 0 ? `, חינם מעל ${formatILS(ship.freeOver)}` : ""} · {shippingDays()} ימי עסקים</li>
-      <li><Link href="/terms">ביטול עד 14 יום</Link> · <Link href="/shipping">החלפת מידה</Link> · תשלום מאובטח</li>
+      <li><Link href="/terms">ביטול עד 14 יום</Link> · <Link href="/shipping">החלפת מידה</Link> · {card ? "תשלום מאובטח" : "תשלום בתיאום"}</li>
     </ul>
   );
   return (

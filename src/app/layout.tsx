@@ -12,6 +12,7 @@ import NavLinks from "@/components/NavLinks";
 import { CATEGORIES } from "@/lib/catalog";
 import { shippingPolicy, formatILS } from "@/lib/pricing";
 import { db } from "@/lib/db";
+import { cardcomConfig } from "@/lib/cardcom";
 
 const serif = Frank_Ruhl_Libre({ subsets: ["hebrew", "latin"], variable: "--font-serif", weight: ["300", "400", "500"], display: "swap" });
 const sans = Assistant({ subsets: ["hebrew", "latin"], variable: "--font-sans", weight: ["300", "400", "600", "700"], display: "swap" });
@@ -82,7 +83,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <div className="foot-bottom">
               <div className="wrap">
                 <span>© {new Date().getFullYear()} {site.name}</span>
-                <span>תשלום בכרטיס אשראי בדף מאובטח</span>
+                {cardcomConfig() && <span>תשלום בכרטיס אשראי בדף מאובטח</span>}
                 <nav aria-label="משפטי"><Link href="/terms">תקנון ומדיניות החזרות</Link><Link href="/privacy">פרטיות</Link><Link href="/accessibility">הצהרת נגישות</Link></nav>
               </div>
             </div>

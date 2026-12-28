@@ -11,7 +11,8 @@ import { estimateArrival, fmtDate, shippingDays } from "@/lib/delivery";
 import { site } from "@/lib/site";
 import { parseSizes } from "@/lib/sizes";
 import { categorySlug } from "@/lib/catalog";
-import { FAQ } from "@/lib/faq";
+import { faq } from "@/lib/faq";
+import { cardcomConfig } from "@/lib/cardcom";
 import Trust from "@/components/Trust";
 
 export const dynamic = "force-dynamic";
@@ -52,7 +53,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
             <details><summary>משלוח והחזרות</summary>
               <p>{ship.freeOver > 0 ? `משלוח ${formatILS(ship.fee)}, וחינם בהזמנה מעל ${formatILS(ship.freeOver)}. ` : `משלוח ${formatILS(ship.fee)}. `}ביטול עסקה עד 14 יום מקבלת המוצר, לפי <Link href="/terms" className="ul">התקנון</Link>.</p>
             </details>
-            {FAQ.filter((f) => !f.q.includes("מאובטח") && !f.q.includes(p.sizeKind === "necklace" ? "צמיד" : "שרשרת") && !f.q.includes("שומרים")).map((f) => (<details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>))}
+            {faq(!!cardcomConfig()).filter((f) => !f.q.includes("מאובטח") && !f.q.includes("משלמים") && !f.q.includes(p.sizeKind === "necklace" ? "צמיד" : "שרשרת") && !f.q.includes("שומרים")).map((f) => (<details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>))}
           </div>
         </div>
       </div>

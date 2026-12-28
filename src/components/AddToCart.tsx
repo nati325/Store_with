@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import AddedDialog from "./AddedDialog";
 import { useCart } from "./CartProvider";
 import { formatILS } from "@/lib/pricing";
 import { SIZE_KINDS } from "@/lib/sizes";
@@ -11,10 +11,12 @@ type Props = { productId: number; slug: string; name: string; imageUrl: string; 
 
 export default function AddToCart(p: Props) {
   const [size, setSize] = useState(p.sizes.length === 1 ? p.sizes[0] : "");
-  const [qty, setQty] = useState(1);
+  const [qtyText, setQtyText] = useState("1");
+  const qty = Math.min(20, Math.max(1, parseInt(qtyText, 10) || 1));
+  const setQty = (n: number) => setQtyText(String(n));
+  const [added, setAdded] = useState(false);
   const [err, setErr] = useState("");
   const { add } = useCart();
-  const router = useRouter();
   const kind = SIZE_KINDS[p.sizeKind];
 
   const [fit, setFit] = useState("");
@@ -25,18 +27,19 @@ export default function AddToCart(p: Props) {
 
   const btnRef = useRef<HTMLButtonElement>(null);
   const [showBar, setShowBar] = useState(false);
+  // הפס הצף מופיע רק אחרי שהכפתור הראשי נגלל אל מעל למסך
   useEffect(() => {
-    const el = btnRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setShowBar(!e.isIntersecting));
-    io.observe(el);
-    return () => io.disconnect();
+    const check = () => { const el = btnRef.current; if (el) setShowBar(el.getBoundingClientRect().bottom < 0); };
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    return () => { window.removeEventListener("scroll", check); window.removeEventListener("resize", check); };
   }, []);
 
   function addToCart() {
     if (p.sizes.length && !size) { setErr(`נא לבחור ${kind?.label ?? "מידה"}`); document.getElementById("size-group")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     add({ productId: p.productId, slug: p.slug, name: p.name, variant: size, qty, imageUrl: p.imageUrl });
-    router.push("/cart");
+    setQty(qty); setAdded(true);
   }
 
   return (
@@ -60,7 +63,7 @@ export default function AddToCart(p: Props) {
         <label htmlFor="qty">כמות</label>
         <div className="qty">
           <button type="button" aria-label="הפחתה" onClick={() => setQty(Math.max(1, qty - 1))}>−</button>
-          <input id="qty" type="number" inputMode="numeric" min={1} max={20} value={qty} onChange={(e) => setQty(Math.min(20, Math.max(1, parseInt(e.target.value, 10) || 1)))} />
+          <input id="qty" type="number" inputMode="numeric" min={1} max={20} value={qtyText} onChange={(e) => setQtyText(e.target.value.replace(/\D/g, "").slice(0, 2))} onBlur={() => setQty(qty)} />
           <button type="button" aria-label="הוספה" onClick={() => setQty(Math.min(20, qty + 1))}>+</button>
         </div>
       </div>
@@ -70,6 +73,7 @@ export default function AddToCart(p: Props) {
       {p.whatsapp && (
         <a className="btn secondary block" href={`https://wa.me/${p.whatsapp}?text=${encodeURIComponent(`שלום, יש לי שאלה על "${p.name}"${size ? ` במידה ${size}` : ""}.`)}`} target="_blank" rel="noopener noreferrer">שאלה בוואטסאפ</a>
       )}
+      {added && <AddedDialog name={p.name} variant={size} onClose={() => setAdded(false)} />}
       <div className={`buybar${showBar ? " show" : ""}`} aria-hidden={!showBar}>
         <div className="buybar-info"><b>{formatILS(p.price)}</b><span>{p.name}</span></div>
         <button type="button" className="btn" disabled={!p.inStock} onClick={addToCart} tabIndex={showBar ? 0 : -1}>{p.inStock ? "הוספה לסל" : "אזל"}</button>

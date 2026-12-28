@@ -14,10 +14,12 @@ export default async function Dashboard() {
     db.order.findMany({ orderBy: { createdAt: "desc" }, take: 6 }),
     db.product.count({ where: { active: true, inStock: false } }),
   ]);
+  const recentFlags = await db.order.findMany({ where: { NOT: { flag: "" }, status: { not: "DELIVERED" } }, select: { id: true, number: true, flag: true }, take: 10 });
   const count = (s: string) => byStatus.find((x) => x.status === s)?._count ?? 0;
   return (
     <>
       <h1>סקירה</h1>
+      {recentFlags.map((o) => (<p className="error" key={o.id}><Link href={`/admin/orders/${o.id}`} className="ul">הזמנה {o.number}</Link>: {o.flag}</p>))}
       <div className="stats">
         <Link href="/admin/orders?status=PAID" className="stat"><span className="muted">שולמו, לשליחה</span><b>{count("PAID")}</b></Link>
         <Link href="/admin/orders?status=PENDING_PAYMENT" className="stat"><span className="muted">ממתינות לתשלום</span><b>{count("PENDING_PAYMENT")}</b></Link>

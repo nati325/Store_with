@@ -57,6 +57,10 @@ model Order {
   shipping       Int
   total          Int
   lowProfileId   String      @default("")
+  payIds         String      @default("") // כל דפי התשלום שנפתחו להזמנה, מופרדים בפסיק
+  paidLpId       String      @default("") // דף התשלום שדרכו שולם
+  flag           String      @default("") // דורש טיפול: חיוב כפול או תשלום על הזמנה מבוטלת
+  request        OrderRequest?
   paidAmount     Int         @default(0)
   paidAt         DateTime?
   invoiceUrl     String      @default("")
@@ -110,4 +114,11 @@ model Testimonial {
   text      String
   approved  Boolean  @default(false)
   createdAt DateTime @default(now())
+}
+
+/// מזהה השליחה של הטופס: מונע הזמנה כפולה כשהלקוח שולח שוב
+model OrderRequest {
+  id      String @id
+  orderId Int    @unique
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
 }

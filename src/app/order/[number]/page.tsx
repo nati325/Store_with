@@ -19,12 +19,15 @@ export default async function OrderPage({ params, searchParams }: { params: { nu
   if (searchParams.paid && o.lowProfileId && !o.paidAt && (await syncPayment(o.id)) === "paid") o = (await db.order.findUnique({ where: { number: params.number }, include }))!;
   const paid = !!o.paidAt || ["PAID", "SHIPPED", "DELIVERED"].includes(o.status);
   const cc = !!cardcomConfig();
+  const cancelled = o.status === "CANCELLED";
   return (
     <div className="wrap done">
-      {paid ? <div className="check" aria-hidden="true">✓</div> : null}
-      <h1>{paid ? "תודה! ההזמנה התקבלה" : "ההזמנה ממתינה לתשלום"}</h1>
+      {paid && !cancelled ? <div className="check" aria-hidden="true">✓</div> : null}
+      <h1>{cancelled ? "ההזמנה בוטלה" : paid ? "תודה! ההזמנה התקבלה" : cc ? "ההזמנה ממתינה לתשלום" : "קיבלנו את ההזמנה"}</h1>
+      {cancelled && !!o.paidAt && <p className="notice">התקבל תשלום על הזמנה זו. ניצור איתכם קשר לגבי ההחזר.</p>}
       <p className="muted">מספר הזמנה <span className="ordnum">{o.number}</span> · <span className="status" data-s={o.status}>{CUSTOMER_STATUS[o.status] ?? o.status}</span></p>
       {(paid || !cc) && <ClearCart />}
+      <p className="muted small">שמרו את הקישור לדף הזה: כאן אפשר לראות את מצב ההזמנה.</p>
       {!paid && searchParams.paid === "0" && <p className="error" role="alert">התשלום לא הושלם. אפשר לנסות שוב.</p>}
       {!paid && searchParams.paid === "1" && <p className="notice" role="status">מאמתים את התשלום מול חברת האשראי. אם לא התעדכן תוך דקה, רעננו את הדף.</p>}
       {searchParams.err === "pay" && <p className="error" role="alert">לא הצלחנו לפתוח את דף התשלום. נסו שוב או פנו אלינו.</p>}

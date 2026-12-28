@@ -1,5 +1,4 @@
-import { db } from "@/lib/db";
-import { syncPayment } from "@/lib/cardcom";
+import { orderByPaymentPage, syncPayment } from "@/lib/cardcom";
 import { allow, clientIp } from "@/lib/ratelimit";
 
 /**
@@ -16,7 +15,8 @@ export async function POST(req: Request) {
     id = key ? String(body[key]) : "";
   } catch {}
   if (!/^[0-9a-fA-F-]{16,64}$/.test(id)) return Response.json({ ok: true }); // תשובה אחידה, בלי לחשוף מידע
-  const o = await db.order.findFirst({ where: { lowProfileId: id }, select: { id: true } });
-  if (o) await syncPayment(o.id);
+  const o = await orderByPaymentPage(id);
+  // כשל באימות מול Cardcom: מחזירים 5xx כדי שההתראה תישלח שוב
+  if (o && (await syncPayment(o.id, id)) === "error") return Response.json({ ok: false }, { status: 502 });
   return Response.json({ ok: true });
 }

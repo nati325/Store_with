@@ -565,3 +565,11 @@ body { overflow-wrap: break-word; }
   .crumbs { padding: 4px 0; }
   .pdp { gap: 12px; }
 }
+.render-note { font-size: .8rem; color: var(--muted); margin: 6px 0 0; }
+dialog.added { border: 0; padding: 0; background: var(--cream); color: var(--ink); width: min(420px, calc(100vw - 24px)); box-shadow: 0 24px 60px -20px rgba(0,0,0,.45); }
+dialog.added::backdrop { background: rgba(20,20,18,.45); }
+.added-box { padding: 22px; display: grid; gap: 10px; }
+.added-box h2 { margin: 0; font-size: 1.5rem; }
+.added-box p { margin: 0; }
+.added-box .btn { text-align: center; }
+@media (max-width: 760px) { dialog.added { margin: auto auto 0; width: 100%; max-width: 100%; padding-bottom: env(safe-area-inset-bottom); } }

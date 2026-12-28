@@ -9,6 +9,7 @@
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
     "test": "tsx --test src/lib/pricing.test.ts src/lib/lib.test.ts",
+    "test:db": "tsx --test tests/payments.test.ts",
     "postinstall": "prisma generate",
     "vercel-build": "node scripts/vercel-build.js"
   },

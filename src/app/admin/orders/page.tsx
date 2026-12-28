@@ -27,7 +27,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: { st
       </form>
       {orders.map((o) => (
         <Link key={o.id} href={`/admin/orders/${o.id}`} className="ocard" style={{ gridTemplateColumns: "1fr 1fr auto" }}>
-          <div><span className="num">{o.number}</span> <span className="status" data-s={o.status}>{STATUSES[o.status] ?? o.status}</span><div className="muted">{o.createdAt.toLocaleString("he-IL")}</div></div>
+          <div><span className="num">{o.number}</span> <span className="status" data-s={o.status}>{STATUSES[o.status] ?? o.status}</span><div className="muted">{o.createdAt.toLocaleString("he-IL")}</div>{o.flag && <div className="error">דורש טיפול</div>}</div>
           <div><b>{o.customerName}</b> · {o.city}<div className="muted">{o.items.map((i) => `${i.name}${i.variant ? ` (${i.variant})` : ""} ×${i.qty}`).join(", ")}</div></div>
           <b>{formatILS(o.total)}</b>
         </Link>

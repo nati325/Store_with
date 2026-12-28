@@ -21,6 +21,10 @@ export async function priceLines(input: InLine[]) {
     else if (sizes.length && !sizes.includes(variant)) error = "נא לבחור מידה";
     return { productId: p.id, slug: p.slug, name: p.name, variant: sizes.length ? variant : "", qty, unitPrice: p.price, lineTotal: p.price * qty, error };
   });
+  // המגבלה חלה על כל השורות יחד של אותו מוצר באותה מידה
+  const totals = new Map<string, number>();
+  for (const l of lines) totals.set(`${l.productId}|${l.variant}`, (totals.get(`${l.productId}|${l.variant}`) ?? 0) + l.qty);
+  for (const l of lines) if (!l.error && totals.get(`${l.productId}|${l.variant}`)! > MAX_QTY) l.error = `כמות בין 1 ל-${MAX_QTY}`;
   const subtotal = lines.reduce((s, l) => s + (l.error ? 0 : l.lineTotal), 0);
   const shipping = shippingFor(subtotal);
   return { lines, subtotal, shipping, total: subtotal + shipping, ok: lines.length > 0 && lines.every((l) => !l.error) };

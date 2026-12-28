@@ -108,30 +108,64 @@ export function verifyResult(r: any, o: { number: string; total: number }): Veri
   return { ok: true, amount: o.total, invoiceUrl: String(d?.DocumentUrl || t.DocumentUrl || ""), invoiceNo: String(d?.DocumentNumber ?? t.DocumentNumber ?? "") };
 }
 
-/** מאמת מול Cardcom ומעדכן את ההזמנה אם שולמה. בטוח להרצה חוזרת, ושולח התראות פעם אחת בלבד. */
-export async function syncPayment(orderId: number): Promise<"paid" | "pending" | "unconfigured" | "error"> {
+export const FLAG_DOUBLE = "חיוב כפול: התקבלו שני תשלומים. יש לבדוק ולזכות אחד.";
+export const FLAG_CANCELLED = "התקבל תשלום על הזמנה מבוטלת. יש לזכות את הלקוח או לשחזר את ההזמנה.";
+
+/** שומר דף תשלום חדש בלי לדרוס את הקודמים (לקוח יכול לשלם גם בלשונית ישנה). */
+export async function addPaymentPage(orderId: number, lowProfileId: string) {
+  await db.$executeRaw`UPDATE "Order" SET "lowProfileId" = ${lowProfileId}, "payIds" = "payIds" || ${lowProfileId + ","} WHERE "id" = ${orderId}`;
+}
+
+export const orderByPaymentPage = (id: string) => db.order.findFirst({ where: { OR: [{ lowProfileId: id }, { payIds: { contains: id + "," } }] }, select: { id: true } });
+
+async function flagOrder(o: { id: number; number: string }, flag: string) {
+  const r = await db.order.updateMany({ where: { id: o.id, NOT: { flag: { contains: flag } } }, data: { flag } });
+  if (r.count) await sendMail({ to: process.env.ADMIN_EMAIL || "", subject: `דורש טיפול: הזמנה ${o.number}`, text: `${flag}\n${siteUrl()}/admin/orders/${o.id}` });
+}
+
+/**
+ * מאמת מול Cardcom ומעדכן את ההזמנה אם שולמה. בטוח להרצה חוזרת, ושולח התראות פעם אחת בלבד.
+ * עם lowProfileId בודקים רק את הדף הזה (webhook), אחרת את כל הדפים שנפתחו להזמנה.
+ */
+export async function syncPayment(orderId: number, lowProfileId?: string): Promise<"paid" | "pending" | "unconfigured" | "error"> {
   if (!cardcomConfig()) return "unconfigured";
   const o = await db.order.findUnique({ where: { id: orderId } });
-  if (!o || !o.lowProfileId) return "pending";
-  if (o.paidAt) return "paid";
-  let v: Verified;
-  try {
-    v = verifyResult(await getResult(o.lowProfileId), o);
-  } catch (e) {
-    console.error("[cardcom] verify failed", e);
-    return "error";
+  if (!o) return "pending";
+  const ids = lowProfileId ? [lowProfileId] : [...new Set([o.lowProfileId, ...o.payIds.split(",")].filter(Boolean))];
+  let paid = !!o.paidAt, failed = false;
+  for (const id of ids) {
+    if (paid && id === o.paidLpId) continue;
+    let v: Verified;
+    try {
+      v = verifyResult(await getResult(id), o);
+    } catch (e) {
+      console.error("[cardcom] verify failed", e);
+      failed = true;
+      continue;
+    }
+    if (v.ok) { await recordPayment(o, id, v); paid = true; }
   }
-  if (!v.ok) return "pending";
+  return failed ? "error" : paid ? "paid" : "pending";
+}
+
+async function recordPayment(o: { id: number; number: string; token: string; email: string; customerName: string }, lpId: string, v: Extract<Verified, { ok: true }>) {
   // רישום התשלום ועדכון הסטטוס בטרנזקציה אחת, כדי שאף קורא לא יראה מצב ביניים (webhook וחזרת הדפדפן רצים במקביל)
-  const [first] = await db.$transaction([
-    db.order.updateMany({ where: { id: o.id, paidAt: null }, data: { paidAt: new Date(), paidAmount: v.amount, invoiceUrl: v.invoiceUrl, invoiceNo: v.invoiceNo } }),
+  const [first, toPaid] = await db.$transaction([
+    db.order.updateMany({ where: { id: o.id, paidAt: null }, data: { paidAt: new Date(), paidAmount: v.amount, paidLpId: lpId, invoiceUrl: v.invoiceUrl, invoiceNo: v.invoiceNo } }),
     db.order.updateMany({ where: { id: o.id, status: "PENDING_PAYMENT" }, data: { status: "PAID" } }),
   ]);
-  if (first.count === 1) {
-    await Promise.all([
-      sendMail({ to: o.email, subject: `תודה! ההזמנה ${o.number} התקבלה`, text: `שלום ${o.customerName},\n\nהתשלום בסך ${formatILS(v.amount)} התקבל, וההזמנה בהכנה.${v.invoiceUrl ? `\nהחשבונית: ${v.invoiceUrl}` : ""}\n\nפרטי ההזמנה: ${orderLink(o)}` }),
-      sendMail({ to: process.env.ADMIN_EMAIL || "", subject: `הזמנה חדשה ששולמה: ${o.number} (${o.customerName})`, text: `${formatILS(v.amount)} שולמו בכרטיס אשראי.\n${siteUrl()}/admin/orders/${o.id}` }),
-    ]);
+  if (first.count === 0) {
+    const cur = await db.order.findUnique({ where: { id: o.id }, select: { paidLpId: true } });
+    // paidLpId ריק = סומן ידנית בניהול; גם אז תשלום נוסף בכרטיס דורש בדיקה
+    if (cur && cur.paidLpId !== lpId) await flagOrder(o, FLAG_DOUBLE);
+    return;
   }
-  return "paid";
+  if (toPaid.count === 0) {
+    const cur = await db.order.findUnique({ where: { id: o.id }, select: { status: true } });
+    if (cur?.status === "CANCELLED") return flagOrder(o, FLAG_CANCELLED);
+  }
+  await Promise.all([
+    sendMail({ to: o.email, subject: `תודה! ההזמנה ${o.number} התקבלה`, text: `שלום ${o.customerName},\n\nהתשלום בסך ${formatILS(v.amount)} התקבל, וההזמנה בהכנה.${v.invoiceUrl ? `\nהחשבונית: ${v.invoiceUrl}` : ""}\n\nפרטי ההזמנה: ${orderLink(o)}` }),
+    sendMail({ to: process.env.ADMIN_EMAIL || "", subject: `הזמנה חדשה ששולמה: ${o.number} (${o.customerName})`, text: `${formatILS(v.amount)} שולמו בכרטיס אשראי.\n${siteUrl()}/admin/orders/${o.id}` }),
+  ]);
 }

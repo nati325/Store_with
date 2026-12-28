@@ -5,7 +5,7 @@ import { allow, clientIp } from "@/lib/ratelimit";
 import { sendMail, siteUrl } from "@/lib/mail";
 import { formatILS } from "@/lib/pricing";
 import { newToken, orderLink } from "@/lib/orderMail";
-import { cardcomConfig, createPayment } from "@/lib/cardcom";
+import { addPaymentPage, cardcomConfig, createPayment } from "@/lib/cardcom";
 
 const REQUIRED = ["customerName", "email", "phone", "address", "city"] as const;
 
@@ -19,13 +19,23 @@ export async function POST(req: Request) {
   if (!/^\S+@\S+\.\S+$/.test(body.email)) return NextResponse.json({ error: "כתובת אימייל לא תקינה", field: "email" }, { status: 400 });
   if (!/^[0-9+\-\s()]{9,20}$/.test(body.phone)) return NextResponse.json({ error: "מספר טלפון לא תקין", field: "phone" }, { status: 400 });
 
+  // שליחה חוזרת של אותה בקשה (התשובה אבדה ברשת) מחזירה את ההזמנה שכבר נוצרה
+  const requestId = typeof body.requestId === "string" && /^[a-z0-9-]{16,64}$/.test(body.requestId) ? body.requestId : null;
+  const existing = async () => {
+    const o = requestId ? (await db.orderRequest.findUnique({ where: { id: requestId }, include: { order: true } }))?.order : null;
+    return o && o.email === body.email.trim().slice(0, 160) ? NextResponse.json({ redirect: `/order/${o.number}?t=${o.token}`, number: o.number, token: o.token }) : null;
+  };
+  const before = await existing();
+  if (before) return before;
+
   const priced = await priceLines(body.lines.slice(0, 50).map((l: any) => ({ productId: Number(l.productId), qty: Number(l.qty), variant: String(l.variant ?? "") })));
   if (!priced.ok) return NextResponse.json({ error: "יש בסל פריטים שצריך לתקן (מידה, מלאי או כמות)" }, { status: 400 });
 
   const str = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
   const number = "SH-" + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 1296).toString(36).toUpperCase().padStart(2, "0");
-  const order = await db.order.create({
+  const create = () => db.order.create({
     data: {
+      ...(requestId ? { request: { create: { id: requestId } } } : {}),
       number, token: newToken(), status: "PENDING_PAYMENT",
       customerName: str(body.customerName, 120), email: str(body.email, 160), phone: str(body.phone, 30),
       address: str(body.address, 200), city: str(body.city, 80), notes: str(body.notes, 500),
@@ -34,12 +44,19 @@ export async function POST(req: Request) {
     },
     include: { items: true },
   });
+  let order: Awaited<ReturnType<typeof create>>;
+  try { order = await create(); }
+  catch (e) {
+    const raced = (e as { code?: string }).code === "P2002" ? await existing() : null;
+    if (raced) return raced;
+    throw e;
+  }
   const orderPage = `/order/${order.number}?t=${order.token}`;
 
   if (cardcomConfig()) {
     try {
       const r = await createPayment(order);
-      await db.order.update({ where: { id: order.id }, data: { lowProfileId: r.lowProfileId } });
+      await addPaymentPage(order.id, r.lowProfileId);
       return NextResponse.json({ redirect: r.url, number: order.number, token: order.token });
     } catch (e) {
       console.error("[cardcom] create failed", e);

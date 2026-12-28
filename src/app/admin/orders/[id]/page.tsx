@@ -45,6 +45,7 @@ export default async function AdminOrder({ params, searchParams }: { params: { i
         </div>
       </div>
       <p className="muted">נוצרה ב-{o.createdAt.toLocaleString("he-IL")}{o.paidAt && ` · שולמה ב-${o.paidAt.toLocaleString("he-IL")}`}</p>
+      {o.flag && <p className="error" role="alert">{o.flag}</p>}
       <div className="two-col">
         <div className="panel"><h2 className="h3">משלוח אל</h2>
           <p><b>{o.customerName}</b><br />{o.address}, {o.city}<br /><a href={`tel:${o.phone}`}>{o.phone}</a> · <a href={`mailto:${o.email}`}>{o.email}</a></p>

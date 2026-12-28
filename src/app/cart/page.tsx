@@ -6,7 +6,16 @@ import ProductArt from "@/components/ProductArt";
 import { formatILS } from "@/lib/pricing";
 
 type Quote = { lines: { productId: number; variant: string; name: string; qty: number; unitPrice: number; lineTotal: number; error?: string }[]; subtotal: number; shipping: number; total: number; ok: boolean };
-type Policy = { fee: number; freeOver: number; arrival?: string | null };
+const REQ_KEY = "shoresh-request";
+/** אותו טופס ואותו סל = אותו מזהה, כך ששליחה חוזרת לא יוצרת הזמנה נוספת. */
+function requestIdFor(sig: string): string {
+  try { const s = JSON.parse(sessionStorage.getItem(REQ_KEY) || "null"); if (s?.sig === sig) return s.id; } catch {}
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+  try { sessionStorage.setItem(REQ_KEY, JSON.stringify({ sig, id })); } catch {}
+  return id;
+}
+
+type Policy = { fee: number; freeOver: number; arrival?: string | null; card?: boolean };
 
 export default function CartPage() {
   const { lines, setQty, remove } = useCart();
@@ -34,9 +43,14 @@ export default function CartPage() {
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); setErr(""); setErrField(""); setBusy(true);
     const data = Object.fromEntries(new FormData(e.currentTarget).entries());
-    const res = await fetch("/api/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...data, lines }) });
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok) { setBusy(false); setErr(j.error ?? "שגיאה בשליחה"); setErrField(j.field ?? ""); if (j.field) (formRef.current?.elements.namedItem(j.field) as HTMLElement | null)?.focus(); return; }
+    const failed = (msg: string, field = "") => { setBusy(false); setErr(msg); setErrField(field); if (field) (formRef.current?.elements.namedItem(field) as HTMLElement | null)?.focus(); };
+    let res: Response, j: { redirect?: string; error?: string; field?: string };
+    try {
+      res = await fetch("/api/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...data, lines, requestId: requestIdFor(JSON.stringify([data, lines])) }) });
+      j = await res.json().catch(() => ({}));
+    } catch { return failed("אין חיבור לאינטרנט. הפרטים נשמרו כאן, נסו לשלוח שוב."); }
+    if (!res.ok || !j.redirect) return failed(j.error ?? "שגיאה בשליחה. נסו שוב.", j.field);
+    try { sessionStorage.removeItem(REQ_KEY); } catch {}
     try { const keep: Record<string, string> = {}; for (const k of ["customerName", "email", "phone", "address", "city"]) keep[k] = String(data[k] ?? ""); localStorage.setItem("shoresh-contact", JSON.stringify(keep)); } catch {}
     window.location.href = j.redirect;
   }
@@ -76,6 +90,7 @@ export default function CartPage() {
               );
             })}
           </ul>
+          <p><Link href="/shop" className="ul">להמשך קנייה</Link></p>
           <form id="checkout" ref={formRef} onSubmit={submit} className="panel checkout" noValidate={false}>
             <h2>פרטי משלוח</h2>
             <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
@@ -100,8 +115,8 @@ export default function CartPage() {
           <p className="muted small">המחירים כוללים מע״מ.</p>
           {policy?.arrival && <p className="arrival">צפוי להגיע עד <b>{policy.arrival}</b> (הערכה)</p>}
           {err && <p id="form-err" className="error" role="alert">{err}</p>}
-          <button className="btn block" form="checkout" disabled={busy || !quote?.ok}>{busy ? "מעבירים לתשלום…" : "לתשלום מאובטח"}</button>
-          <p className="muted small" style={{ marginTop: 10 }}>התשלום בדף מאובטח של חברת הסליקה. פרטי הכרטיס לא עוברים דרכנו.</p>
+          <button className="btn block" form="checkout" disabled={busy || !quote?.ok}>{busy ? (policy?.card ? "מעבירים לתשלום…" : "שולחים…") : policy?.card ? "לתשלום מאובטח" : "שליחת הזמנה"}</button>
+          {policy && <p className="muted small" style={{ marginTop: 10 }}>{policy.card ? "התשלום בדף מאובטח של חברת הסליקה. פרטי הכרטיס לא עוברים דרכנו." : "לא משלמים עכשיו. אחרי שליחת ההזמנה נחזור אליכם לתיאום התשלום."}</p>}
           <ul className="sum-trust">
             <li>ביטול עסקה עד 14 יום, לפי <Link href="/terms" className="ul">התקנון</Link></li>
             <li>המידה לא התאימה? <Link href="/contact" className="ul">כתבו לנו</Link></li>

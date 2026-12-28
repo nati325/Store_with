@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { tokenOk } from "@/lib/orderMail";
 import { allow } from "@/lib/ratelimit";
-import { cardcomConfig, createPayment } from "@/lib/cardcom";
+import { addPaymentPage, cardcomConfig, createPayment } from "@/lib/cardcom";
 
 /** ניסיון תשלום חוזר להזמנה שעדיין לא שולמה. */
 export async function retryPayment(fd: FormData) {
@@ -14,7 +14,7 @@ export async function retryPayment(fd: FormData) {
   if (!cardcomConfig() || o.status !== "PENDING_PAYMENT" || o.paidAt) redirect(back);
   if (!allow("pay:" + number, 10, 60 * 60 * 1000)) redirect(back + "&err=pay");
   let url = "";
-  try { const r = await createPayment(o); await db.order.update({ where: { id: o.id }, data: { lowProfileId: r.lowProfileId } }); url = r.url; }
+  try { const r = await createPayment(o); await addPaymentPage(o.id, r.lowProfileId); url = r.url; }
   catch (e) { console.error("[cardcom] retry failed", e); redirect(back + "&err=pay"); }
   redirect(url);
 }
