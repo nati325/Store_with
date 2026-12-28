@@ -1,0 +1,55 @@
+/** כניסת מנהל וקלט פגום. דורש Postgres:  npm run test:db */
+import test, { after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import { db } from "../src/lib/db";
+import { attemptLogin, endSession, validSession } from "../src/lib/session";
+import { parseId, parseLines } from "../src/lib/input";
+import { POST as cart } from "../src/app/api/cart/route";
+import { POST as orders } from "../src/app/api/orders/route";
+import { POST as contact } from "../src/app/api/contact/route";
+
+process.env.ADMIN_PASSWORD = "test-password";
+const login = async () => { const r = await attemptLogin("test-password"); assert.ok(typeof r !== "string"); return r.token; };
+beforeEach(() => db.loginAttempt.deleteMany({}));
+after(async () => { await db.loginAttempt.deleteMany({}); await db.$disconnect(); });
+
+test("הניסיון ה-9 נחסם, גם עם הסיסמה הנכונה", async () => {
+  for (let i = 0; i < 8; i++) assert.equal(await attemptLogin("wrong"), "wrong");
+  assert.equal(await attemptLogin("wrong"), "rate");
+  assert.equal(await attemptLogin("test-password"), "rate");
+});
+
+test("ניסיונות במקביל לא עוקפים את המגבלה", async () => {
+  const r = await Promise.all(Array.from({ length: 30 }, () => attemptLogin("wrong")));
+  assert.ok(r.filter((x) => x === "wrong").length <= 8);
+});
+
+test("סשן: אקראי, פג תוקף, יציאה והחלפת סיסמה", async () => {
+  const a = await login(), b = await login();
+  assert.notEqual(a, b);
+  assert.equal(await validSession(a), true);
+  assert.equal(await validSession("0".repeat(64)), false);
+  await endSession(a);
+  assert.equal(await validSession(a), false);
+  assert.equal(await validSession(b), true);
+  process.env.ADMIN_PASSWORD = "changed";
+  assert.equal(await validSession(b), false);
+  process.env.ADMIN_PASSWORD = "test-password";
+  await db.adminSession.updateMany({ data: { expiresAt: new Date(Date.now() - 1000) } });
+  assert.equal(await validSession(b), false);
+  await db.adminSession.deleteMany({});
+});
+
+test("קלט פגום מחזיר 400", async () => {
+  const post = async (h: (r: Request) => Promise<Response>, body: string) => (await h(new Request("http://x", { method: "POST", headers: { "content-type": "application/json", "x-real-ip": `s${Math.random()}` }, body }))).status;
+  const bad = ['null', '{}', '{"lines":[null]}', '{"lines":[{"productId":"abc","qty":1}]}', '{"lines":[{"productId":1e20,"qty":1}]}', '{"lines":[{"productId":1,"qty":1,"variant":{"toString":1}}]}'];
+  for (const b of bad) assert.equal(await post(cart, b), 400, b);
+  const who = '"customerName":"א","email":"a@b.co","phone":"0500000000","address":"א","city":"ב"';
+  assert.equal(await post(orders, `{${who},"lines":[null]}`), 400);
+  assert.equal(await post(orders, `{${who},"notes":"\\u0000","lines":[]}`), 400);
+  assert.equal(await post(contact, '{"name":"a\\u0000","email":"a@b.co","message":"x"}'), 400);
+  assert.equal(await post(contact, '"text"'), 400);
+  assert.equal(parseId("abc"), null);
+  assert.equal(parseId("99999999999"), null);
+  assert.deepEqual(parseLines([{ productId: "3", qty: 2 }]), [{ productId: 3, qty: 2, variant: "" }]);
+});

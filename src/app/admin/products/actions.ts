@@ -27,7 +27,7 @@ async function imagesFrom(fd: FormData) {
 }
 
 export async function createProduct(fd: FormData) {
-  requireAdmin();
+  await requireAdmin();
   const d = fields(fd);
   if (!d) redirect("/admin/products?error=" + encodeURIComponent("נא למלא שם, מזהה ומחיר תקינים"));
   if (await db.product.findUnique({ where: { slug: d.slug } })) redirect("/admin/products?error=" + encodeURIComponent("המזהה כבר קיים"));
@@ -42,7 +42,7 @@ export async function createProduct(fd: FormData) {
 }
 
 export async function updateProduct(fd: FormData) {
-  requireAdmin();
+  await requireAdmin();
   const id = Number(fd.get("id")); const back = `/admin/products/${id}`;
   const d = fields(fd);
   if (!d) redirect(back + "?error=" + encodeURIComponent("נא למלא שם, מזהה ומחיר תקינים"));
@@ -66,7 +66,7 @@ export async function updateProduct(fd: FormData) {
 }
 
 export async function deleteProduct(fd: FormData) {
-  requireAdmin();
+  await requireAdmin();
   const id = Number(fd.get("id"));
   if (await db.orderItem.count({ where: { productId: id } })) redirect(`/admin/products/${id}?error=` + encodeURIComponent("אי אפשר למחוק מוצר שהוזמן. אפשר להשבית אותו"));
   await db.product.delete({ where: { id } });

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { priceLines } from "@/lib/orders";
+import { hasNul, parseLines } from "@/lib/input";
 import { allow, clientIp } from "@/lib/ratelimit";
 import { sendMail, siteUrl } from "@/lib/mail";
 import { formatILS } from "@/lib/pricing";
@@ -11,10 +12,11 @@ const REQUIRED = ["customerName", "email", "phone", "address", "city"] as const;
 
 /** יצירת הזמנה ומעבר לתשלום. עם Cardcom מוגדר מחזירים כתובת לדף התשלום המאובטח. */
 export async function POST(req: Request) {
-  if (!allow("order:" + clientIp(req), 10, 60 * 60 * 1000)) return NextResponse.json({ error: "יותר מדי ניסיונות. נסו שוב מאוחר יותר" }, { status: 429 });
+  if (!allow("order:" + clientIp(req), 10, 60 * 60 * 1000) || !allow("order:all", 200, 60 * 60 * 1000)) return NextResponse.json({ error: "יותר מדי ניסיונות. נסו שוב מאוחר יותר" }, { status: 429 });
   const body = await req.json().catch(() => null);
   if (body && typeof body.website === "string" && body.website) return NextResponse.json({ redirect: "/" }); // שדה פיתיון
-  if (!body || !Array.isArray(body.lines)) return NextResponse.json({ error: "בקשה לא תקינה" }, { status: 400 });
+  const input = parseLines(body?.lines);
+  if (!input || hasNul(body)) return NextResponse.json({ error: "בקשה לא תקינה" }, { status: 400 });
   for (const f of REQUIRED) if (typeof body[f] !== "string" || !body[f].trim()) return NextResponse.json({ error: "נא למלא את כל שדות החובה", field: f }, { status: 400 });
   if (!/^\S+@\S+\.\S+$/.test(body.email)) return NextResponse.json({ error: "כתובת אימייל לא תקינה", field: "email" }, { status: 400 });
   if (!/^[0-9+\-\s()]{9,20}$/.test(body.phone)) return NextResponse.json({ error: "מספר טלפון לא תקין", field: "phone" }, { status: 400 });
@@ -28,7 +30,7 @@ export async function POST(req: Request) {
   const before = await existing();
   if (before) return before;
 
-  const priced = await priceLines(body.lines.slice(0, 50).map((l: any) => ({ productId: Number(l.productId), qty: Number(l.qty), variant: String(l.variant ?? "") })));
+  const priced = await priceLines(input);
   if (!priced.ok) return NextResponse.json({ error: "יש בסל פריטים שצריך לתקן (מידה, מלאי או כמות)" }, { status: 400 });
 
   const str = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");

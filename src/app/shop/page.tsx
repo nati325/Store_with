@@ -13,7 +13,9 @@ export async function generateMetadata({ searchParams }: { searchParams: { c?: s
   return { title: cat ? cat.name : "כל התכשיטים", description: cat ? cat.intro : "כל תכשיטי הגברים: שרשראות, צמידים, תליונים וטבעות." };
 }
 
-export default async function Shop({ searchParams }: { searchParams: { c?: string; q?: string; sort?: string; focus?: string } & Filters }) {
+export default async function Shop({ searchParams: raw }: { searchParams: Record<string, string | string[] | undefined> }) {
+  // פרמטר שחוזר פעמיים בכתובת מגיע כמערך; לוקחים את הראשון
+  const searchParams = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v])) as { c?: string; q?: string; sort?: string; focus?: string } & Filters;
   const cat = categoryBySlug(searchParams.c);
   const q = (searchParams.q ?? "").trim().toLowerCase();
   let products = await db.product.findMany({ where: { active: true, ...(cat ? { category: cat.name } : {}) }, orderBy: [{ featured: "desc" }, { id: "asc" }] });

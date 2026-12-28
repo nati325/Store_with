@@ -1,3 +1,5 @@
+import { parseId } from "@/lib/input";
+import ConfirmButton from "@/components/ConfirmButton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -7,8 +9,8 @@ import { updateProduct, deleteProduct } from "../actions";
 
 export const dynamic = "force-dynamic";
 export default async function EditProduct({ params, searchParams }: { params: { id: string }; searchParams: { error?: string; saved?: string } }) {
-  requireAdmin();
-  const p = await db.product.findUnique({ where: { id: Number(params.id) }, include: { images: { select: { id: true }, orderBy: { id: "asc" } } } });
+  await requireAdmin();
+  const p = await db.product.findUnique({ where: { id: parseId(params.id) ?? 0 }, include: { images: { select: { id: true }, orderBy: { id: "asc" } } } });
   if (!p) notFound();
   return (
     <>
@@ -17,7 +19,7 @@ export default async function EditProduct({ params, searchParams }: { params: { 
       {searchParams.error && <p className="error" role="alert">{searchParams.error}</p>}
       {searchParams.saved && <p className="ok-msg" role="status">נשמר</p>}
       <form action={updateProduct} className="panel admin-form"><input type="hidden" name="id" value={p.id} /><ProductFields p={p} /><p style={{ marginTop: 16 }}><button className="btn">שמירה</button></p></form>
-      <form action={deleteProduct} className="panel admin-form" style={{ marginTop: 16 }}><input type="hidden" name="id" value={p.id} /><p className="muted">מחיקה אפשרית רק למוצר שלא הוזמן. אחרת, השביתו אותו.</p><button className="btn secondary">מחיקת המוצר</button></form>
+      <form action={deleteProduct} className="panel admin-form" style={{ marginTop: 16 }}><input type="hidden" name="id" value={p.id} /><p className="muted">מחיקה אפשרית רק למוצר שלא הוזמן. אחרת, השביתו אותו.</p><ConfirmButton message={`למחוק את "${p.name}"? אי אפשר לשחזר.`}>מחיקת המוצר</ConfirmButton></form>
     </>
   );
 }

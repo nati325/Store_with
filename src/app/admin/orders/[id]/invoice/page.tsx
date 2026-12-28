@@ -1,3 +1,4 @@
+import { parseId } from "@/lib/input";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin";
@@ -7,8 +8,8 @@ import PrintButton from "@/components/PrintButton";
 
 export const dynamic = "force-dynamic";
 export default async function Slip({ params }: { params: { id: string } }) {
-  requireAdmin();
-  const o = await db.order.findUnique({ where: { id: Number(params.id) }, include: { items: true } });
+  await requireAdmin();
+  const o = await db.order.findUnique({ where: { id: parseId(params.id) ?? 0 }, include: { items: true } });
   if (!o) notFound();
   return (
     <div className="doc">

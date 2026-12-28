@@ -7,7 +7,7 @@ import { formatILS } from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
 export default async function AdminOrders({ searchParams }: { searchParams: { status?: string; q?: string } }) {
-  requireAdmin();
+  await requireAdmin();
   const q = (searchParams.q ?? "").trim();
   const orders = await db.order.findMany({
     where: {

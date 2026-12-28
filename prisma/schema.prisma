@@ -122,3 +122,15 @@ model OrderRequest {
   orderId Int    @unique
   order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
 }
+
+/// כניסות פעילות לניהול. נשמר רק גיבוב של המזהה שבעוגייה
+model AdminSession {
+  id        String   @id
+  expiresAt DateTime
+}
+
+/// ניסיונות כניסה לניהול, למגבלה כוללת שלא תלויה בכתובת הפונה
+model LoginAttempt {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+}

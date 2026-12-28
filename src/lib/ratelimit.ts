@@ -10,6 +10,7 @@ export function allow(key: string, max: number, windowMs: number, now = Date.now
   return true;
 }
 
+/** כתובת הפונה. הערך האחרון ב-X-Forwarded-For נוסף על ידי השרת המתווך; הקודמים נשלטים על ידי הפונה. */
 export function clientIp(req: Request): string {
-  return req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  return req.headers.get("x-real-ip")?.trim() || req.headers.get("x-forwarded-for")?.split(",").pop()?.trim() || "unknown";
 }

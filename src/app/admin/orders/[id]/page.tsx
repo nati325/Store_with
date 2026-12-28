@@ -1,3 +1,4 @@
+import { parseId } from "@/lib/input";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 async function save(fd: FormData) {
   "use server";
-  requireAdmin();
+  await requireAdmin();
   const id = Number(fd.get("id")); const status = String(fd.get("status"));
   if (!(status in STATUSES)) return;
   const cur = await db.order.findUniqueOrThrow({ where: { id } });
@@ -25,7 +26,7 @@ async function save(fd: FormData) {
 }
 async function resolveFlag(fd: FormData) {
   "use server";
-  requireAdmin();
+  await requireAdmin();
   const id = Number(fd.get("id"));
   const o = await db.order.findUniqueOrThrow({ where: { id } });
   if (o.flag && !o.flag.startsWith(HANDLED)) await db.order.update({ where: { id }, data: { flag: HANDLED + o.flag } });
@@ -33,14 +34,14 @@ async function resolveFlag(fd: FormData) {
 }
 async function checkPayment(fd: FormData) {
   "use server";
-  requireAdmin();
+  await requireAdmin();
   const id = Number(fd.get("id")); const r = await syncPayment(id);
   revalidatePath(`/admin/orders/${id}`); redirect(`/admin/orders/${id}?pay=${r}`);
 }
 
 export default async function AdminOrder({ params, searchParams }: { params: { id: string }; searchParams: { pay?: string } }) {
-  requireAdmin();
-  const o = await db.order.findUnique({ where: { id: Number(params.id) }, include: { items: true } });
+  await requireAdmin();
+  const o = await db.order.findUnique({ where: { id: parseId(params.id) ?? 0 }, include: { items: true } });
   if (!o) notFound();
   return (
     <>

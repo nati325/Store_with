@@ -1,3 +1,4 @@
+import ConfirmButton from "@/components/ConfirmButton";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -7,18 +8,18 @@ export const dynamic = "force-dynamic";
 const clean = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
 async function create(fd: FormData) {
   "use server";
-  requireAdmin();
+  await requireAdmin();
   const slug = clean(String(fd.get("slug") ?? "")), tag = clean(String(fd.get("tag") ?? "")), title = String(fd.get("title") ?? "").trim();
   if (!slug || !tag || !title) redirect("/admin/collections?error=" + encodeURIComponent("נא למלא כותרת, מזהה ותגית"));
   if (await db.collection.findUnique({ where: { slug } })) redirect("/admin/collections?error=" + encodeURIComponent("המזהה כבר קיים"));
   await db.collection.create({ data: { slug, tag, title, intro: String(fd.get("intro") ?? "").trim().slice(0, 300) } });
   revalidatePath("/admin/collections"); redirect("/admin/collections");
 }
-async function toggle(fd: FormData) { "use server"; requireAdmin(); const id = Number(fd.get("id")); const c = await db.collection.findUnique({ where: { id } }); if (c) await db.collection.update({ where: { id }, data: { active: !c.active } }); revalidatePath("/admin/collections"); }
-async function remove(fd: FormData) { "use server"; requireAdmin(); await db.collection.delete({ where: { id: Number(fd.get("id")) } }); revalidatePath("/admin/collections"); }
+async function toggle(fd: FormData) { "use server"; await requireAdmin(); const id = Number(fd.get("id")); const c = await db.collection.findUnique({ where: { id } }); if (c) await db.collection.update({ where: { id }, data: { active: !c.active } }); revalidatePath("/admin/collections"); }
+async function remove(fd: FormData) { "use server"; await requireAdmin(); await db.collection.delete({ where: { id: Number(fd.get("id")) } }); revalidatePath("/admin/collections"); }
 
 export default async function Collections({ searchParams }: { searchParams: { error?: string } }) {
-  requireAdmin();
+  await requireAdmin();
   const list = await db.collection.findMany({ orderBy: { id: "desc" } });
   return (
     <>
@@ -29,7 +30,7 @@ export default async function Collections({ searchParams }: { searchParams: { er
         <div className="ocard" key={c.id} style={{ gridTemplateColumns: "1fr auto auto" }}>
           <div><b>{c.title}</b> <span className="status" data-s={c.active ? "PAID" : "CANCELLED"}>{c.active ? "פעילה" : "מושבתת"}</span><div className="muted">/collections/{c.slug} · תגית: {c.tag}</div></div>
           <form action={toggle}><input type="hidden" name="id" value={c.id} /><button className="btn secondary small">{c.active ? "השבתה" : "הפעלה"}</button></form>
-          <form action={remove}><input type="hidden" name="id" value={c.id} /><button className="btn secondary small">מחיקה</button></form>
+          <form action={remove}><input type="hidden" name="id" value={c.id} /><ConfirmButton message={`למחוק את הקולקציה "${c.title}"?`}>מחיקה</ConfirmButton></form>
         </div>
       ))}
       <h2 style={{ marginTop: 32 }}>קולקציה חדשה</h2>

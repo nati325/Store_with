@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { isAdmin } from "@/lib/admin";
+import { logout } from "./logout";
 export const metadata = { title: "ניהול", robots: { index: false } };
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="wrap admin" style={{ paddingBottom: 64 }}>
       <nav className="admin-nav no-print" aria-label="ניהול">
@@ -10,6 +12,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <Link href="/admin/collections">קולקציות</Link>
         <Link href="/admin/messages">פניות</Link>
         <Link href="/admin/social">המלצות</Link>
+        {(await isAdmin()) && <form action={logout}><button className="btn secondary small">יציאה</button></form>}
       </nav>
       {children}
     </div>

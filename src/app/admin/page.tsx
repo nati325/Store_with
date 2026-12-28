@@ -7,7 +7,7 @@ import { formatILS } from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
 export default async function Dashboard() {
-  requireAdmin();
+  await requireAdmin();
   const [byStatus, revenue, msgs, recent, outOfStock] = await Promise.all([
     db.order.groupBy({ by: ["status"], _count: true }),
     db.order.aggregate({ where: { paidAt: { not: null } }, _sum: { paidAmount: true } }),

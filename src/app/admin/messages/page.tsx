@@ -3,10 +3,10 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin";
 
 export const dynamic = "force-dynamic";
-async function toggle(fd: FormData) { "use server"; requireAdmin(); const id = Number(fd.get("id")); const m = await db.contactMessage.findUnique({ where: { id } }); if (m) await db.contactMessage.update({ where: { id }, data: { status: m.status === "NEW" ? "DONE" : "NEW" } }); revalidatePath("/admin/messages"); }
+async function toggle(fd: FormData) { "use server"; await requireAdmin(); const id = Number(fd.get("id")); const m = await db.contactMessage.findUnique({ where: { id } }); if (m) await db.contactMessage.update({ where: { id }, data: { status: m.status === "NEW" ? "DONE" : "NEW" } }); revalidatePath("/admin/messages"); }
 
 export default async function Messages() {
-  requireAdmin();
+  await requireAdmin();
   const list = await db.contactMessage.findMany({ orderBy: [{ status: "asc" }, { createdAt: "desc" }], take: 300 });
   return (
     <>

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { trapTab } from "@/lib/focusTrap";
 import { CATEGORIES } from "@/lib/catalog";
 
 type Col = { slug: string; title: string };
@@ -13,12 +14,13 @@ export default function MobileMenu({ collections = [] }: { collections?: Col[] }
   const path = usePathname();
   const closeRef = useRef<HTMLButtonElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
   useEffect(() => setOpen(false), [path]);
   useEffect(() => {
     if (!open) return;
     closeRef.current?.focus();
     document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); btnRef.current?.focus(); } };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); btnRef.current?.focus(); } trapTab(e, drawerRef.current); };
     document.addEventListener("keydown", onKey);
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
   }, [open]);
@@ -29,7 +31,7 @@ export default function MobileMenu({ collections = [] }: { collections?: Col[] }
         <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 6.5h18M3 12h18M3 17.5h18" /></svg>
       </button>
       {open && <div className="drawer-backdrop" onClick={close} aria-hidden="true" />}
-      <div id="drawer" className={`drawer${open ? " open" : ""}`} role="dialog" aria-modal="true" aria-label="תפריט" hidden={!open}>
+      <div id="drawer" ref={drawerRef} className={`drawer${open ? " open" : ""}`} role="dialog" aria-modal="true" aria-label="תפריט" hidden={!open}>
         <div className="drawer-top">
           <Link href="/contact" onClick={close} className="drawer-account">צור קשר</Link>
           <button ref={closeRef} type="button" className="icon-btn" aria-label="סגירת התפריט" onClick={close}>
