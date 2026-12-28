@@ -15,7 +15,7 @@ export default function Logo() {
   return (
     <span className="wordmark">
       <span className="wm-name">{site.name}</span>
-      <span className="wm-sub" aria-hidden="true">{process.env.SITE_NAME_LATIN || "SHORESH"}</span>
+      <span className="wm-sub" aria-hidden="true" translate="no">{process.env.SITE_NAME_LATIN || "SHORESH"}</span>
     </span>
   );
 }

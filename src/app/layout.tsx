@@ -43,7 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <MobileMenu collections={collections} />
                 <NavLinks />
               </div>
-              <Link href="/" className="logo" aria-label={`${site.name}, דף הבית`}><Logo /></Link>
+              <Link href="/" className="logo"><Logo /><span className="sr-only">, דף הבית</span></Link>
               <div className="bar-tools">
                 <Link href="/shop?focus=search" className="tool-link hide-sm">חיפוש</Link>
                 <CartLink />

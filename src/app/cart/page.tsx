@@ -18,7 +18,7 @@ function requestIdFor(sig: string): string {
 type Policy = { fee: number; freeOver: number; arrival?: string | null; card?: boolean };
 
 export default function CartPage() {
-  const { lines, setQty, remove } = useCart();
+  const { lines, ready, setQty, remove } = useCart();
   const [quote, setQuote] = useState<Quote | null>(null);
   const [err, setErr] = useState(""); const [errField, setErrField] = useState("");
   const [busy, setBusy] = useState(false);
@@ -55,6 +55,8 @@ export default function CartPage() {
     window.location.href = j.redirect;
   }
 
+  // עד שהסל נטען שומרים על גובה מסך, כדי שהתוכן והתחתית לא יקפצו
+  if (!ready) return (<div className="wrap cart" style={{ minHeight: "100vh" }}><h1>הסל שלך</h1></div>);
   if (!lines.length) {
     return (<div className="wrap empty"><h1>הסל ריק</h1><p className="muted">עוד לא בחרת תכשיט.</p><Link className="btn" href="/shop">לחנות</Link></div>);
   }

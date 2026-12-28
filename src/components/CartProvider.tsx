@@ -5,6 +5,7 @@ export type CartLine = { productId: number; slug: string; name: string; variant:
 export const lineKey = (l: { productId: number; variant: string }) => `${l.productId}|${l.variant}`;
 type Ctx = {
   lines: CartLine[];
+  ready: boolean; // הסל נטען מהדפדפן
   count: number;
   add: (l: CartLine) => void;
   setQty: (key: string, qty: number) => void;
@@ -26,6 +27,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const value: Ctx = {
     lines,
+    ready,
     count: lines.reduce((s, l) => s + l.qty, 0),
     add: (l) => setLines((cur) => {
       const ex = cur.find((x) => lineKey(x) === lineKey(l));

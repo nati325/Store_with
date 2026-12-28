@@ -1,3 +1,4 @@
+import { CUSTOM_ALT, HOME_DEFAULTS } from "@/lib/home";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import ProductCard from "@/components/ProductCard";
@@ -19,20 +20,25 @@ const MATS = [
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [products, testimonials] = await Promise.all([
+  const [products, testimonials, content] = await Promise.all([
     db.product.findMany({ where: { active: true }, orderBy: [{ featured: "desc" }, { id: "asc" }] }),
     db.testimonial.findMany({ where: { approved: true }, orderBy: { id: "desc" }, take: 3 }),
+    db.homeContent.findUnique({ where: { id: 1 }, select: { title: true, subtitle: true, alt: true, updatedAt: true } }),
   ]);
+  const withImage = content ? await db.homeContent.count({ where: { id: 1, image: { not: null } } }) : 0;
+  const title = content?.title || HOME_DEFAULTS.title;
 
   return (
     <>
-      <section className="hero" aria-labelledby="hero-h">
+      <section className={`hero${withImage ? " custom" : ""}${content ? " edited" : ""}${title.length > 30 ? " long" : ""}`} aria-labelledby="hero-h">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="hero-img" src="/images/hero.webp" srcSet="/images/hero-1400.webp 1400w, /images/hero.webp 2349w" sizes="(max-width: 700px) 700px, 100vw" alt="ידיים עם צמידי חרוזים, על רציף עץ מעל המים" width={2349} height={1568} fetchPriority="high" />
+        {withImage
+          ? <img className="hero-img" src={`/api/home-image?v=${content!.updatedAt.getTime()}`} alt={content!.alt || CUSTOM_ALT} fetchPriority="high" />
+          : <img className="hero-img" src="/images/hero.webp" srcSet="/images/hero-1400.webp 1400w, /images/hero.webp 2349w" sizes="(max-width: 700px) 700px, 100vw" alt={content?.alt || HOME_DEFAULTS.alt} width={2349} height={1568} fetchPriority="high" />}
         <div className="wrap hero-inner">
           <div className="hero-copy">
-            <h1 id="hero-h">תכשיטים לגברים מחומרים אמיתיים</h1>
-            <p className="lead">שרשראות, צמידים, תליונים וטבעות שמתאימים לבוקר, לעבודה ולסוף שבוע.</p>
+            <h1 id="hero-h">{title}</h1>
+            <p className="lead">{content?.subtitle || HOME_DEFAULTS.subtitle}</p>
             <div className="hero-cta">
               <Link className="btn light" href="/shop">לצפייה בתכשיטים</Link>
               <Link className="btn ghost" href="/size-guide">איך בוחרים מידה?</Link>

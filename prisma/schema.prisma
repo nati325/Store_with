@@ -139,3 +139,13 @@ model LoginAttempt {
   id        Int      @id @default(autoincrement())
   createdAt DateTime @default(now())
 }
+
+/// טקסטים ותמונה של פתיחת דף הבית (שורה אחת). ריק = ברירת המחדל שבקוד
+model HomeContent {
+  id        Int      @id
+  title     String   @default("")
+  subtitle  String   @default("")
+  alt       String   @default("")
+  image     Bytes?
+  updatedAt DateTime @updatedAt
+}

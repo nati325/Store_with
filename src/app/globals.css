@@ -632,3 +632,17 @@ dialog.added::backdrop { background: rgba(20,20,18,.45); }
   .prow > div { grid-column: 1 / -1; }
   .prow form .btn, .prow > a.btn { width: 100%; }
 }
+/* פתיחה שנערכה בניהול: גדלה לפי הטקסט, ועל תמונה שהועלתה הטקסט יושב על רקע כהה */
+.hero-preview { max-width: 100%; width: 320px; height: auto; }
+.hero.edited { height: auto; max-height: none; min-height: min(calc(100svh - 118px), 760px); display: flex; }
+.hero.edited .hero-inner { height: auto; width: 100%; padding-top: 32px; padding-bottom: 32px; }
+.hero.edited .hero-copy { min-width: 0; overflow-wrap: anywhere; }
+.hero.long .hero-copy h1 { font-size: clamp(2rem, 3.4vw, 3rem); }
+.hero.custom .hero-copy { background: rgba(14, 16, 14, .68); padding: 22px; }
+/* מסגרת פוקוס בהירה על רקע כהה (ניגודיות 3:1 לפחות) */
+.hero :focus-visible, .page-hero :focus-visible, .foot :focus-visible, .announce :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+/* מסכים רחבים: הצללה רכה שצמודה לטקסט הפתיחה, כדי שיישאר קריא גם מעל אזורים בהירים בתמונה */
+@media (min-width: 761px) {
+  .hero:not(.custom) .hero-copy { position: relative; isolation: isolate; }
+  .hero:not(.custom) .hero-copy::before { content: ""; position: absolute; inset: -60px -70px; z-index: -1; background: rgba(10, 12, 10, .56); filter: blur(34px); pointer-events: none; }
+}

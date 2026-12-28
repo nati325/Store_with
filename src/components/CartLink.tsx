@@ -5,8 +5,8 @@ import { useCart } from "./CartProvider";
 export default function CartLink() {
   const { count } = useCart();
   return (
-    <Link href="/cart" className="tool-link" aria-label={count > 0 ? `סל קניות, ${count} פריטים` : "סל קניות"}>
-      סל <span className="cart-num" aria-hidden="true">{count}</span>
+    <Link href="/cart" className="tool-link">
+      סל <span className="cart-num">{count}</span><span className="sr-only">{count === 1 ? " פריט בקניות" : " פריטים בקניות"}</span>
     </Link>
   );
 }
