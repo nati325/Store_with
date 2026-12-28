@@ -579,3 +579,6 @@ dialog.added::backdrop { background: rgba(20,20,18,.45); }
 .viewer.open { bottom: auto; }
 .viewer .viewer-stage { flex: none; width: 100%; aspect-ratio: 1; max-height: 80vh; }
 .viewer.open { padding-bottom: 8px; }
+/* תצוגת הסיבוב הפתוחה מחליפה את הגלריה בזרימה הרגילה, ולא מכסה את מה שמתחתיה */
+.viewer.open { position: static; padding-bottom: 0; }
+.pdp-stage:has(.viewer.open) > :not(.viewer) { display: none; }
