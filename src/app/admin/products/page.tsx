@@ -34,7 +34,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: { 
         })}
       </ul>
       <h2 style={{ marginTop: 32 }}>מוצר חדש</h2>
-      <form action={createProduct} className="panel admin-form"><ProductFields collections={collections} /><p><SubmitButton className="btn">הוספה</SubmitButton></p></form>
+      <form action={createProduct} className="panel admin-form" key={products.length}>{/* מתאפס אחרי הוספה */}<ProductFields collections={collections} /><p><SubmitButton className="btn">הוספה</SubmitButton></p></form>
     </>
   );
 }
