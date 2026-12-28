@@ -109,6 +109,7 @@ export function verifyResult(r: any, o: { number: string; total: number }): Veri
 }
 
 export const FLAG_DOUBLE = "חיוב כפול: התקבלו שני תשלומים. יש לבדוק ולזכות אחד.";
+export const FLAG_MANUAL = "ההזמנה סומנה כשולמה ידנית, והתקבל גם תשלום בכרטיס. בדקו אם זה אותו תשלום לפני זיכוי.";
 export const FLAG_CANCELLED = "התקבל תשלום על הזמנה מבוטלת. יש לזכות את הלקוח או לשחזר את ההזמנה.";
 
 /** שומר דף תשלום חדש בלי לדרוס את הקודמים (לקוח יכול לשלם גם בלשונית ישנה). */
@@ -118,8 +119,10 @@ export async function addPaymentPage(orderId: number, lowProfileId: string) {
 
 export const orderByPaymentPage = (id: string) => db.order.findFirst({ where: { OR: [{ lowProfileId: id }, { payIds: { contains: id + "," } }] }, select: { id: true } });
 
+export const HANDLED = "טופל: ";
+
 async function flagOrder(o: { id: number; number: string }, flag: string) {
-  const r = await db.order.updateMany({ where: { id: o.id, NOT: { flag: { contains: flag } } }, data: { flag } });
+  const r = await db.order.updateMany({ where: { id: o.id, NOT: { OR: [{ flag }, { flag: HANDLED + flag }] } }, data: { flag } });
   if (r.count) await sendMail({ to: process.env.ADMIN_EMAIL || "", subject: `דורש טיפול: הזמנה ${o.number}`, text: `${flag}\n${siteUrl()}/admin/orders/${o.id}` });
 }
 
@@ -156,8 +159,8 @@ async function recordPayment(o: { id: number; number: string; token: string; ema
   ]);
   if (first.count === 0) {
     const cur = await db.order.findUnique({ where: { id: o.id }, select: { paidLpId: true } });
-    // paidLpId ריק = סומן ידנית בניהול; גם אז תשלום נוסף בכרטיס דורש בדיקה
-    if (cur && cur.paidLpId !== lpId) await flagOrder(o, FLAG_DOUBLE);
+    // paidLpId ריק = סומן ידנית בניהול
+    if (cur && cur.paidLpId !== lpId) await flagOrder(o, cur.paidLpId ? FLAG_DOUBLE : FLAG_MANUAL);
     return;
   }
   if (toPaid.count === 0) {

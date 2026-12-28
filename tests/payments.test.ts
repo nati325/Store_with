@@ -123,3 +123,17 @@ test("שתי שורות של 20 מאותו מוצר ומידה נדחות", asyn
   assert.equal((await send({ customerName: "בדיקה", email: "pay-test@example.com", phone: "0500000000", address: "א", city: "ב", lines: two })).status, 400);
   assert.equal((await priceLines([{ productId, qty: 20, variant: "" }])).ok, true);
 });
+
+test("סימון ידני ואז תשלום בכרטיס לא נרשם כחיוב כפול; דגל שטופל לא חוזר", async () => {
+  const a = lpId();
+  const o = await order([a]);
+  await db.order.update({ where: { id: o.id }, data: { status: "PAID", paidAt: new Date(), paidAmount: 10000 } });
+  pages.set(a, { paid: true, amount: 10000, order: o.number });
+  await hook(a);
+  const flag = (await get(o.id)).flag;
+  assert.match(flag, /ידנית/); assert.doesNotMatch(flag, /חיוב כפול/);
+  await db.order.update({ where: { id: o.id }, data: { flag: "טופל: " + flag } });
+  await hook(a);
+  assert.match((await get(o.id)).flag, /^טופל/);
+  assert.equal(mails(o, "דורש טיפול"), 1);
+});

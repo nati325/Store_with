@@ -14,9 +14,9 @@ export default function AddToCart(p: Props) {
   const [qtyText, setQtyText] = useState("1");
   const qty = Math.min(20, Math.max(1, parseInt(qtyText, 10) || 1));
   const setQty = (n: number) => setQtyText(String(n));
-  const [added, setAdded] = useState(false);
+  const [added, setAdded] = useState<{ capped: boolean } | null>(null);
   const [err, setErr] = useState("");
-  const { add } = useCart();
+  const { add, lines } = useCart();
   const kind = SIZE_KINDS[p.sizeKind];
 
   const [fit, setFit] = useState("");
@@ -39,7 +39,8 @@ export default function AddToCart(p: Props) {
   function addToCart() {
     if (p.sizes.length && !size) { setErr(`נא לבחור ${kind?.label ?? "מידה"}`); document.getElementById("size-group")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     add({ productId: p.productId, slug: p.slug, name: p.name, variant: size, qty, imageUrl: p.imageUrl });
-    setQty(qty); setAdded(true);
+    const inCart = lines.find((l) => l.productId === p.productId && l.variant === size)?.qty ?? 0;
+    setQty(qty); setAdded({ capped: inCart + qty > 20 });
   }
 
   return (
@@ -73,7 +74,7 @@ export default function AddToCart(p: Props) {
       {p.whatsapp && (
         <a className="btn secondary block" href={`https://wa.me/${p.whatsapp}?text=${encodeURIComponent(`שלום, יש לי שאלה על "${p.name}"${size ? ` במידה ${size}` : ""}.`)}`} target="_blank" rel="noopener noreferrer">שאלה בוואטסאפ</a>
       )}
-      {added && <AddedDialog name={p.name} variant={size} onClose={() => setAdded(false)} />}
+      {added && <AddedDialog name={p.name} variant={size} capped={added.capped} onClose={() => setAdded(null)} />}
       <div className={`buybar${showBar ? " show" : ""}`} aria-hidden={!showBar}>
         <div className="buybar-info"><b>{formatILS(p.price)}</b><span>{p.name}</span></div>
         <button type="button" className="btn" disabled={!p.inStock} onClick={addToCart} tabIndex={showBar ? 0 : -1}>{p.inStock ? "הוספה לסל" : "אזל"}</button>

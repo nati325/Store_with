@@ -33,7 +33,7 @@ export default async function OrderPage({ params, searchParams }: { params: { nu
       {searchParams.err === "pay" && <p className="error" role="alert">לא הצלחנו לפתוח את דף התשלום. נסו שוב או פנו אלינו.</p>}
       {!paid && o.status === "PENDING_PAYMENT" && (cc ? (
         <form action={retryPayment}><input type="hidden" name="number" value={o.number} /><input type="hidden" name="token" value={o.token} /><button className="btn">לתשלום מאובטח</button></form>
-      ) : <p className="notice">נחזור אליך לתיאום התשלום בהקדם.</p>)}
+      ) : <p className="notice">נחזור אליכם לתיאום התשלום בהקדם.</p>)}
       {o.trackingNumber && <p className="notice">מספר מעקב למשלוח: <b dir="ltr">{o.trackingNumber}</b></p>}
       {paid && o.invoiceUrl && <p><a className="btn secondary small" href={o.invoiceUrl} target="_blank" rel="noopener noreferrer">צפייה בחשבונית</a></p>}
       <div className="panel">

@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/admin";
 import { formatILS } from "@/lib/pricing";
 import { STATUSES } from "@/lib/statuses";
 import { orderLink, sendOrderUpdate } from "@/lib/orderMail";
-import { cardcomConfig, syncPayment } from "@/lib/cardcom";
+import { cardcomConfig, HANDLED, syncPayment } from "@/lib/cardcom";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +21,14 @@ async function save(fd: FormData) {
     ...(status === "PAID" && !cur.paidAt ? { paidAt: new Date(), paidAmount: cur.total } : {}),
   } });
   if (fd.get("notify") === "on") await sendOrderUpdate(updated);
+  revalidatePath(`/admin/orders/${id}`);
+}
+async function resolveFlag(fd: FormData) {
+  "use server";
+  requireAdmin();
+  const id = Number(fd.get("id"));
+  const o = await db.order.findUniqueOrThrow({ where: { id } });
+  if (o.flag && !o.flag.startsWith(HANDLED)) await db.order.update({ where: { id }, data: { flag: HANDLED + o.flag } });
   revalidatePath(`/admin/orders/${id}`);
 }
 async function checkPayment(fd: FormData) {
@@ -45,7 +53,9 @@ export default async function AdminOrder({ params, searchParams }: { params: { i
         </div>
       </div>
       <p className="muted">נוצרה ב-{o.createdAt.toLocaleString("he-IL")}{o.paidAt && ` · שולמה ב-${o.paidAt.toLocaleString("he-IL")}`}</p>
-      {o.flag && <p className="error" role="alert">{o.flag}</p>}
+      {o.flag && (o.flag.startsWith(HANDLED)
+        ? <p className="muted">{o.flag}</p>
+        : <form action={resolveFlag}><input type="hidden" name="id" value={o.id} /><p className="error" role="alert">{o.flag}</p><button className="btn secondary small">סימון כטופל</button></form>)}
       <div className="two-col">
         <div className="panel"><h2 className="h3">משלוח אל</h2>
           <p><b>{o.customerName}</b><br />{o.address}, {o.city}<br /><a href={`tel:${o.phone}`}>{o.phone}</a> · <a href={`mailto:${o.email}`}>{o.email}</a></p>

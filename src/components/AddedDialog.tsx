@@ -5,7 +5,7 @@ import { useCart } from "./CartProvider";
 import { formatILS } from "@/lib/pricing";
 
 /** אישור "נוסף לסל". dialog מודאלי: הפוקוס נשאר בפנים, Escape סוגר, והפוקוס חוזר לכפתור. */
-export default function AddedDialog({ name, variant, onClose }: { name: string; variant: string; onClose: () => void }) {
+export default function AddedDialog({ name, variant, capped, onClose }: { name: string; variant: string; capped: boolean; onClose: () => void }) {
   const { lines, count } = useCart();
   const ref = useRef<HTMLDialogElement>(null);
   const [toFree, setToFree] = useState<number | null>(null);
@@ -36,7 +36,8 @@ export default function AddedDialog({ name, variant, onClose }: { name: string; 
   return (
     <dialog ref={ref} className="added" aria-labelledby="added-h" onKeyDown={trap} onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => { if (e.target === ref.current) onClose(); }}>
       <div className="added-box">
-        <h2 id="added-h">נוסף לסל</h2>
+        <h2 id="added-h">{capped ? "הסל עודכן" : "נוסף לסל"}</h2>
+        {capped && <p className="error">אפשר להזמין עד 20 מאותו פריט. בסל יש עכשיו 20.</p>}
         <p>{name}{variant && ` · מידה ${variant}`}</p>
         <p className="muted" role="status">
           {count === 1 ? "פריט אחד" : `${count} פריטים`} בסל{toFree === null ? "" : toFree > 0 ? ` · עוד ${formatILS(toFree)} למשלוח חינם` : " · המשלוח חינם"}

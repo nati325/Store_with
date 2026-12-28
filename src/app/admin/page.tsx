@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin";
 import { STATUSES } from "@/lib/statuses";
+import { HANDLED } from "@/lib/cardcom";
 import { formatILS } from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,7 @@ export default async function Dashboard() {
     db.order.findMany({ orderBy: { createdAt: "desc" }, take: 6 }),
     db.product.count({ where: { active: true, inStock: false } }),
   ]);
-  const recentFlags = await db.order.findMany({ where: { NOT: { flag: "" }, status: { not: "DELIVERED" } }, select: { id: true, number: true, flag: true }, take: 10 });
+  const recentFlags = await db.order.findMany({ where: { NOT: [{ flag: "" }, { flag: { startsWith: HANDLED } }] }, select: { id: true, number: true, flag: true }, take: 10 });
   const count = (s: string) => byStatus.find((x) => x.status === s)?._count ?? 0;
   return (
     <>
