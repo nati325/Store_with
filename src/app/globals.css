@@ -599,3 +599,5 @@ dialog.added::backdrop { background: rgba(20,20,18,.45); }
   .shop .count { margin: 8px 0; }
   .shop .count .clear-filter { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }
 }
+.filter form.toolbar > a.ul { display: flex; align-items: center; min-height: 44px; }
+@media (max-width: 960px) { .shop-bar .sort select { min-height: 44px; } }

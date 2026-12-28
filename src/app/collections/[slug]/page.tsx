@@ -6,7 +6,7 @@ import ProductCard from "@/components/ProductCard";
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: { slug: string } }) {
   const c = await db.collection.findUnique({ where: { slug: params.slug } });
-  return c && c.active ? { title: c.title, description: c.intro.slice(0, 160) } : {};
+  return c && c.active ? { title: c.title, description: c.intro.slice(0, 160) } : { title: "הדף לא נמצא" };
 }
 export default async function CollectionPage({ params }: { params: { slug: string } }) {
   const c = await db.collection.findUnique({ where: { slug: params.slug } });

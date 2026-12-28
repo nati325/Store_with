@@ -28,6 +28,7 @@ function fields(fd: FormData) {
     inStock: fd.get("inStock") === "on", featured: fd.get("featured") === "on", active: fd.get("active") === "on",
   };
 }
+const fieldsError = (fd: FormData) => (SPEC_FIELDS.some((f) => parseSpec(String(fd.get(f.key) ?? "")) === undefined) ? SPEC_ERROR : "נא למלא שם, מזהה ומחיר תקינים");
 async function imagesFrom(fd: FormData) {
   const files = fd.getAll("images").filter((f): f is File => f instanceof File && f.size > 0);
   return Promise.all(files.map(readImage));
@@ -36,7 +37,7 @@ async function imagesFrom(fd: FormData) {
 export async function createProduct(fd: FormData) {
   await requireAdmin();
   const d = fields(fd);
-  if (!d) redirect("/admin/products?error=" + encodeURIComponent("נא למלא שם, מזהה ומחיר תקינים. " + SPEC_ERROR));
+  if (!d) redirect("/admin/products?error=" + encodeURIComponent(fieldsError(fd)));
   if (await db.product.findUnique({ where: { slug: d.slug } })) redirect("/admin/products?error=" + encodeURIComponent("המזהה כבר קיים"));
   let images: Awaited<ReturnType<typeof imagesFrom>> = [];
   try { images = await imagesFrom(fd); } catch (e) { redirect("/admin/products?error=" + encodeURIComponent((e as Error).message)); }
@@ -52,7 +53,7 @@ export async function updateProduct(fd: FormData) {
   await requireAdmin();
   const id = Number(fd.get("id")); const back = `/admin/products/${id}`;
   const d = fields(fd);
-  if (!d) redirect(back + "?error=" + encodeURIComponent("נא למלא שם, מזהה ומחיר תקינים. " + SPEC_ERROR));
+  if (!d) redirect(back + "?error=" + encodeURIComponent(fieldsError(fd)));
   if (await db.product.findFirst({ where: { slug: d.slug, NOT: { id } } })) redirect(back + "?error=" + encodeURIComponent("המזהה כבר קיים במוצר אחר"));
   const old = await db.product.findUnique({ where: { id }, include: { images: { select: { id: true }, orderBy: { id: "asc" } } } });
   if (!old) redirect("/admin/products");

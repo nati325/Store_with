@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: { slug: string } }) {
   const p = await db.product.findUnique({ where: { slug: params.slug } });
-  if (!p || !p.active) return {};
+  if (!p || !p.active) return { title: "הדף לא נמצא" };
   return { title: p.name, description: (p.description || `${p.name} מ${p.material}`).slice(0, 160), openGraph: p.imageUrl ? { images: [p.imageUrl] } : undefined };
 }
 
