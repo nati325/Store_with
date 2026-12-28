@@ -1,14 +1,16 @@
+import { isAvailable } from "@/lib/stock";
 import Link from "next/link";
 import { formatILS } from "@/lib/pricing";
 import { cardSrcSet, detailImage } from "@/lib/images";
 import ProductArt from "./ProductArt";
 
-type P = { id: number; slug: string; name: string; imageUrl: string; price: number; compareAtPrice: number; inStock: boolean; sizes: string; material?: string };
+type P = { id: number; slug: string; name: string; imageUrl: string; price: number; compareAtPrice: number; inStock: boolean; sizes: string; soldOutSizes: string; material?: string };
 
 const SIZES = "(max-width: 960px) 46vw, 340px";
 
 export default function ProductCard({ p }: { p: P }) {
   const sale = p.compareAtPrice > p.price;
+  const inStock = isAvailable(p);
   const alt = detailImage(p.imageUrl);
   return (
     <div className="pcard">
@@ -18,8 +20,8 @@ export default function ProductCard({ p }: { p: P }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {alt && <img className="art-alt" src={alt} srcSet={cardSrcSet(alt)} sizes={SIZES} alt="" loading="lazy" />}
         </Link>
-        {!p.inStock && <span className="tag">אזל</span>}
-        {p.inStock && sale && <span className="tag sale">מבצע</span>}
+        {!inStock && <span className="tag">אזל</span>}
+        {inStock && sale && <span className="tag sale">מבצע</span>}
       </div>
       <Link href={`/products/${p.slug}`} className="pcard-link">
         <h3 className="pname">{p.name}</h3>

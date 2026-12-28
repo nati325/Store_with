@@ -1,3 +1,6 @@
+import { cookies } from "next/headers";
+import Flash from "@/components/Flash";
+import { FLASH } from "@/lib/flash";
 import Link from "next/link";
 import { isAdmin } from "@/lib/admin";
 import { logout } from "./logout";
@@ -6,14 +9,20 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="wrap admin" style={{ paddingBottom: 64 }}>
       <nav className="admin-nav no-print" aria-label="ניהול">
-        <Link href="/admin">סקירה</Link>
-        <Link href="/admin/orders">הזמנות</Link>
-        <Link href="/admin/products">מוצרים</Link>
-        <Link href="/admin/collections">קולקציות</Link>
-        <Link href="/admin/messages">פניות</Link>
-        <Link href="/admin/social">המלצות</Link>
+        {(await isAdmin()) && (
+          <>
+            <Link href="/admin">סקירה</Link>
+            <Link href="/admin/orders">הזמנות</Link>
+            <Link href="/admin/products">מוצרים</Link>
+            <Link href="/admin/collections">קולקציות</Link>
+            <Link href="/admin/messages">פניות</Link>
+            <Link href="/admin/social">המלצות</Link>
+          </>
+        )}
+        <Link href="/">לחנות</Link>
         {(await isAdmin()) && <form action={logout}><button className="btn secondary small">יציאה</button></form>}
       </nav>
+      <Flash value={cookies().get(FLASH)?.value} />
       {children}
     </div>
   );

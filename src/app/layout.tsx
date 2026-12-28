@@ -1,3 +1,4 @@
+import StoreOnly from "@/components/StoreOnly";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import Script from "next/script";
@@ -34,6 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <CartProvider>
           <a href="#main" className="skip">דילוג לתוכן</a>
+          <StoreOnly>
           <div className="announce" role="note">{ship.freeOver > 0 ? `משלוח חינם בהזמנה מעל ${formatILS(ship.freeOver)}` : "משלוח עד הבית לכל הארץ"}</div>
           <header className="top">
             <div className="wrap bar">
@@ -49,7 +51,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
             <NavLinks strip />
           </header>
+          </StoreOnly>
           <main id="main">{children}</main>
+          <StoreOnly>
           <footer className="foot">
             <div className="wrap foot-grid">
               <div>
@@ -88,6 +92,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </div>
             </div>
           </footer>
+          </StoreOnly>
           {site.plausibleDomain && <Script defer data-domain={site.plausibleDomain} src="https://plausible.io/js/script.js" strategy="afterInteractive" />}
         </CartProvider>
       </body>

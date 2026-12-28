@@ -1,3 +1,4 @@
+import { availableSizes, isAvailable, type Stocked } from "./stock";
 /** סינון בחנות. החומר נגזר מטקסט החומר של המוצר. */
 export const MATERIALS = [
   { key: "stone", label: "אבן", re: /אבן|אוניקס|עין הנמר/ },
@@ -14,13 +15,13 @@ export const PRICES = [
 ] as const;
 
 export type Filters = { m?: string; size?: string; price?: string; stock?: string };
-type Item = { material: string; sizes: string; price: number; inStock: boolean };
+type Item = Stocked & { material: string; price: number };
 
 export function matches(p: Item, f: Filters): boolean {
   const m = MATERIALS.find((x) => x.key === f.m);
   if (m && !m.re.test(p.material)) return false;
-  if (f.size && !p.sizes.split(",").map((s) => s.trim()).includes(f.size)) return false;
+  if (f.size && !availableSizes(p).includes(f.size)) return false;
   const pr = PRICES.find((x) => x.key === f.price);
   if (pr && (p.price < pr.min || p.price > pr.max)) return false;
-  return !(f.stock && !p.inStock);
+  return !(f.stock && !isAvailable(p));
 }

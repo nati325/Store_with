@@ -601,3 +601,34 @@ dialog.added::backdrop { background: rgba(20,20,18,.45); }
 }
 .filter form.toolbar > a.ul { display: flex; align-items: center; min-height: 44px; }
 @media (max-width: 960px) { .shop-bar .sort select { min-height: 44px; } }
+/* ניהול */
+.size-opt.gone span { opacity: .5; text-decoration: line-through; flex-direction: column; }
+.size-opt.gone small { display: block; font-size: .65rem; }
+.flash p { position: fixed; inset-inline: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 60; max-width: 520px; margin: 0 auto; padding: 14px 18px; background: var(--ink); color: var(--cream); text-align: center; }
+.prows { list-style: none; margin: 0; padding: 0; }
+.prow { grid-template-columns: 1fr auto auto; }
+.checks-box { border: 1px solid var(--line); padding: 8px 12px; margin: 12px 0; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.admin { overflow-wrap: anywhere; }
+.admin .check-row { min-height: 44px; }
+.admin button, .admin .btn, .admin .btn.small, .admin select, .admin input:not([type="checkbox"]):not([type="radio"]) { min-height: 44px; }
+.admin a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+.admin a.stat, .admin a.ocard { display: grid; }
+.admin .btn { display: inline-flex; align-items: center; justify-content: center; }
+.admin .btn.block { display: flex; }
+@media (max-width: 760px) {
+  .admin .ocard { grid-template-columns: minmax(0, 1fr) !important; gap: 8px; }
+  .admin .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin .stat { padding: 10px 12px; }
+  .admin .stat b { font-size: 1.4rem; }
+  .admin .stat.todo { grid-column: 1 / -1; }
+  .admin .row, .admin .two-col { grid-template-columns: minmax(0, 1fr); }
+  .admin .admin-nav { flex-wrap: wrap; overflow: visible; }
+  .admin table.plain { display: table; white-space: normal; }
+  .admin table.plain th, .admin table.plain td { padding: 8px 4px; }
+  .admin input, .admin select, .admin textarea, .admin fieldset { min-width: 0; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .admin .ocard.prow { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .prow > div { grid-column: 1 / -1; }
+  .prow form .btn, .prow > a.btn { width: 100%; }
+}

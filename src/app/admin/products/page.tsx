@@ -2,27 +2,38 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin";
 import { formatILS } from "@/lib/pricing";
+import { isAvailable, soldSizes } from "@/lib/stock";
 import ProductFields from "@/components/ProductForm";
-import { createProduct } from "./actions";
+import { createProduct, toggleStock } from "./actions";
 
 export const dynamic = "force-dynamic";
 export default async function AdminProducts({ searchParams }: { searchParams: { error?: string } }) {
   await requireAdmin();
-  const products = await db.product.findMany({ orderBy: { id: "asc" } });
+  const [products, collections] = await Promise.all([
+    db.product.findMany({ orderBy: { id: "asc" } }),
+    db.collection.findMany({ orderBy: { id: "asc" }, select: { title: true, tag: true } }),
+  ]);
   return (
     <>
       <h1>מוצרים</h1>
       {searchParams.error && <p className="error" role="alert">{searchParams.error}</p>}
-      <table className="plain panel">
-        <thead><tr><th scope="col">שם</th><th scope="col">קטגוריה</th><th scope="col">מחיר</th><th scope="col">מצב</th><th scope="col"><span className="sr-only">פעולות</span></th></tr></thead>
-        <tbody>{products.map((p) => (
-          <tr key={p.id}><td>{p.name}<div className="muted" dir="ltr" style={{ textAlign: "end" }}>{p.slug}</div></td><td>{p.category}</td><td>{formatILS(p.price)}</td>
-            <td><span className="status" data-s={!p.active ? "CANCELLED" : p.inStock ? "PAID" : "PENDING_PAYMENT"}>{!p.active ? "מושבת" : p.inStock ? "במלאי" : "אזל"}</span></td>
-            <td><Link className="btn secondary small" href={`/admin/products/${p.id}`}>עריכה</Link></td></tr>
-        ))}</tbody>
-      </table>
+      <ul className="prows">
+        {products.map((p) => {
+          const ok = isAvailable(p), sold = soldSizes(p);
+          return (
+            <li className="ocard prow" key={p.id}>
+              <div>
+                <b>{p.name}</b> <span className="status" data-s={!p.active ? "CANCELLED" : ok ? "PAID" : "PENDING_PAYMENT"}>{!p.active ? "מושבת" : ok ? "במלאי" : "אזל"}</span>
+                <div className="muted">{p.category} · {formatILS(p.price)} · <span dir="ltr">{p.slug}</span>{sold.length > 0 && ` · מידות שאזלו: ${sold.join(", ")}`}</div>
+              </div>
+              <form action={toggleStock}><input type="hidden" name="id" value={p.id} /><button className="btn secondary small" aria-label={`${ok ? "סימון כאזל" : "החזרה למלאי"}: ${p.name}`}>{ok ? "סימון כאזל" : "החזרה למלאי"}</button></form>
+              <Link className="btn secondary small" href={`/admin/products/${p.id}`} aria-label={`עריכה: ${p.name}`}>עריכה</Link>
+            </li>
+          );
+        })}
+      </ul>
       <h2 style={{ marginTop: 32 }}>מוצר חדש</h2>
-      <form action={createProduct} className="panel admin-form"><ProductFields /><p><button className="btn">הוספה</button></p></form>
+      <form action={createProduct} className="panel admin-form"><ProductFields collections={collections} /><p><button className="btn">הוספה</button></p></form>
     </>
   );
 }

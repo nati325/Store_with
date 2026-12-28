@@ -1,3 +1,4 @@
+import { TODO_WHERE } from "@/lib/todo";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin";
@@ -16,18 +17,20 @@ export default async function Dashboard() {
     db.product.count({ where: { active: true, inStock: false } }),
   ]);
   const recentFlags = await db.order.findMany({ where: { NOT: [{ flag: "" }, { flag: { startsWith: HANDLED } }] }, select: { id: true, number: true, flag: true }, take: 10 });
+  const todo = await db.order.count({ where: TODO_WHERE });
   const count = (s: string) => byStatus.find((x) => x.status === s)?._count ?? 0;
   return (
     <>
       <h1>סקירה</h1>
-      {recentFlags.map((o) => (<p className="error" key={o.id}><Link href={`/admin/orders/${o.id}`} className="ul">הזמנה {o.number}</Link>: {o.flag}</p>))}
       <div className="stats">
+        <Link href="/admin/orders" className="stat todo"><span className="muted">הזמנות לטיפול</span><b>{todo}</b></Link>
         <Link href="/admin/orders?status=PAID" className="stat"><span className="muted">שולמו, לשליחה</span><b>{count("PAID")}</b></Link>
         <Link href="/admin/orders?status=PENDING_PAYMENT" className="stat"><span className="muted">ממתינות לתשלום</span><b>{count("PENDING_PAYMENT")}</b></Link>
         <Link href="/admin/messages" className="stat"><span className="muted">פניות חדשות</span><b>{msgs}</b></Link>
         <div className="stat"><span className="muted">הכנסות (שולמו)</span><b>{formatILS(revenue._sum.paidAmount ?? 0)}</b></div>
         <Link href="/admin/products" className="stat"><span className="muted">מוצרים שאזלו</span><b>{outOfStock}</b></Link>
       </div>
+      {recentFlags.map((o) => (<p className="error" key={o.id}><Link href={`/admin/orders/${o.id}`} className="ul">הזמנה {o.number}</Link>: {o.flag}</p>))}
       <h2 style={{ marginTop: 32 }}>הזמנות אחרונות</h2>
       {recent.map((o) => (
         <Link key={o.id} href={`/admin/orders/${o.id}`} className="ocard" style={{ gridTemplateColumns: "1fr 1fr auto" }}>

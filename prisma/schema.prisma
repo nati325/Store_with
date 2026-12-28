@@ -26,6 +26,7 @@ model Product {
   sizeKind       String      @default("") // bracelet | necklace | ring | "" (ללא מידה)
   sizes          String      @default("") // מופרד בפסיק, למשל "S,M,L" או "45,50,55"
   inStock        Boolean     @default(true)
+  soldOutSizes   String      @default("") // מידות שאזלו, מופרדות בפסיק
   featured       Boolean     @default(false)
   tags           String      @default("") // לקולקציות
   active         Boolean     @default(true)

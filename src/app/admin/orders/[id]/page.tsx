@@ -1,3 +1,4 @@
+import { flash } from "@/lib/flash";
 import { parseId } from "@/lib/input";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -22,6 +23,7 @@ async function save(fd: FormData) {
     ...(status === "PAID" && !cur.paidAt ? { paidAt: new Date(), paidAmount: cur.total } : {}),
   } });
   if (fd.get("notify") === "on") await sendOrderUpdate(updated);
+  flash();
   revalidatePath(`/admin/orders/${id}`);
 }
 async function resolveFlag(fd: FormData) {
@@ -30,6 +32,7 @@ async function resolveFlag(fd: FormData) {
   const id = Number(fd.get("id"));
   const o = await db.order.findUniqueOrThrow({ where: { id } });
   if (o.flag && !o.flag.startsWith(HANDLED)) await db.order.update({ where: { id }, data: { flag: HANDLED + o.flag } });
+  flash("סומן כטופל");
   revalidatePath(`/admin/orders/${id}`);
 }
 async function checkPayment(fd: FormData) {

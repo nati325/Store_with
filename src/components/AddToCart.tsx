@@ -7,10 +7,11 @@ import { formatILS } from "@/lib/pricing";
 import { SIZE_KINDS } from "@/lib/sizes";
 import { WRIST_KEY, braceletFor } from "@/lib/wrist";
 
-type Props = { productId: number; slug: string; name: string; imageUrl: string; price: number; sizes: string[]; sizeKind: string; inStock: boolean; whatsapp?: string; spec?: string };
+type Props = { productId: number; slug: string; name: string; imageUrl: string; price: number; sizes: string[]; sizeKind: string; inStock: boolean; whatsapp?: string; spec?: string; soldOut?: string[] };
 
 export default function AddToCart(p: Props) {
-  const [size, setSize] = useState(p.sizes.length === 1 ? p.sizes[0] : "");
+  const gone = (s: string) => !!p.soldOut?.includes(s);
+  const [size, setSize] = useState(p.sizes.length === 1 && !gone(p.sizes[0]) ? p.sizes[0] : "");
   const [qtyText, setQtyText] = useState("1");
   const qty = Math.min(20, Math.max(1, parseInt(qtyText, 10) || 1));
   const setQty = (n: number) => setQtyText(String(n));
@@ -50,13 +51,13 @@ export default function AddToCart(p: Props) {
           <legend>{kind?.label ?? "מידה"}{kind?.unit ? ` (${kind.unit})` : ""}</legend>
           <div className="size-opts">
             {p.sizes.map((s) => (
-              <label key={s} className="size-opt">
-                <input type="radio" name="size" value={s} checked={size === s} onChange={() => { setSize(s); setErr(""); }} />
-                <span>{s}</span>
+              <label key={s} className={`size-opt${gone(s) ? " gone" : ""}`}>
+                <input type="radio" name="size" value={s} checked={size === s} onChange={() => { setSize(s); setErr(""); }} disabled={gone(s)} />
+                <span>{s}{gone(s) && <small>אזל</small>}</span>
               </label>
             ))}
           </div>
-          {fit && p.sizes.includes(fit) && <p className="hint fit-hint">לפי המדידה שלכם: מידה {fit}</p>}
+          {fit && p.sizes.includes(fit) && <p className="hint fit-hint">לפי המדידה שלכם: מידה {fit}{gone(fit) && ", שכרגע אזלה"}</p>}
           {err ? <p id="size-err" className="error" role="alert">{err}</p> : <p id="size-hint" className="hint">{kind?.hint} · <Link href="/size-guide">מדריך מידות</Link></p>}
         </fieldset>
       )}

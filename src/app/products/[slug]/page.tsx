@@ -1,3 +1,4 @@
+import { isAvailable, soldSizes } from "@/lib/stock";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { db } from "@/lib/db";
@@ -31,6 +32,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
   const arrival = estimateArrival();
   const ship = shippingPolicy();
   const sale = p.compareAtPrice > p.price;
+  const inStock = isAvailable(p);
   const kind3d = beadKind(p.imageUrl);
   return (
     <div className="wrap">
@@ -43,10 +45,10 @@ export default async function ProductPage({ params }: { params: { slug: string }
             {sale && <s aria-label={`במקום ${formatILS(p.compareAtPrice)}`}>{formatILS(p.compareAtPrice)}</s>}
             <b>{formatILS(p.price)}</b> <span className="muted">כולל מע״מ</span>
           </p>
-          <p className={p.inStock ? "stock in" : "stock"}>{p.inStock ? "במלאי" : "אזל מהמלאי"}</p>
-          <AddToCart productId={p.id} slug={p.slug} name={p.name} imageUrl={p.imageUrl} price={p.price} sizes={parseSizes(p.sizes)} sizeKind={p.sizeKind} inStock={p.inStock} whatsapp={site.whatsapp} spec={specRow(p)} />
+          <p className={inStock ? "stock in" : "stock"}>{inStock ? "במלאי" : "אזל מהמלאי"}</p>
+          <AddToCart productId={p.id} slug={p.slug} name={p.name} imageUrl={p.imageUrl} price={p.price} sizes={parseSizes(p.sizes)} sizeKind={p.sizeKind} inStock={inStock} soldOut={soldSizes(p)} whatsapp={site.whatsapp} spec={specRow(p)} />
           {p.description && <p className="pdp-desc">{p.description}</p>}
-          {arrival && p.inStock && <p className="arrival">הזמנה היום צפויה להגיע עד <b>{fmtDate(arrival)}</b> ({shippingDays()} ימי עסקים, הערכה)</p>}
+          {arrival && inStock && <p className="arrival">הזמנה היום צפויה להגיע עד <b>{fmtDate(arrival)}</b> ({shippingDays()} ימי עסקים, הערכה)</p>}
           <Trust compact />
           <div className="acc">
             {p.material && <details open><summary>חומרים</summary><p>{p.material}. אבן, עץ ועור הם חומרים טבעיים, ולכן כל פריט שונה מעט בגוון ובדוגמה.</p></details>}

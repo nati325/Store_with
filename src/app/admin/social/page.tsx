@@ -1,3 +1,4 @@
+import { flash } from "@/lib/flash";
 import ConfirmButton from "@/components/ConfirmButton";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -12,6 +13,7 @@ async function addTestimonial(fd: FormData) {
   const s = (k: string, n: number) => String(fd.get(k) ?? "").trim().slice(0, n);
   if (!s("name", 80) || !s("text", 600)) redirect("/admin/social?error=" + encodeURIComponent("נא למלא שם וטקסט"));
   await db.testimonial.create({ data: { name: s("name", 80), role: s("role", 80), company: s("company", 80), text: s("text", 600), approved: fd.get("approved") === "on" } });
+  flash("ההמלצה נוספה");
   revalidatePath("/admin/social"); revalidatePath("/");
 }
 async function toggleTestimonial(fd: FormData) {
@@ -19,12 +21,14 @@ async function toggleTestimonial(fd: FormData) {
   await requireAdmin();
   const id = Number(fd.get("id")); const t = await db.testimonial.findUnique({ where: { id } });
   if (t) await db.testimonial.update({ where: { id }, data: { approved: !t.approved } });
+  if (t) flash(t.approved ? "ההמלצה הוסתרה" : "ההמלצה מוצגת באתר");
   revalidatePath("/admin/social"); revalidatePath("/");
 }
 async function delTestimonial(fd: FormData) {
   "use server";
   await requireAdmin();
   await db.testimonial.delete({ where: { id: Number(fd.get("id")) } });
+  flash("ההמלצה נמחקה");
   revalidatePath("/admin/social"); revalidatePath("/");
 }
 export default async function Social({ searchParams }: { searchParams: { error?: string } }) {

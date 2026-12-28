@@ -1,3 +1,4 @@
+import { isAvailable } from "@/lib/stock";
 import Link from "next/link";
 import { Suspense } from "react";
 import { db } from "@/lib/db";
@@ -34,7 +35,7 @@ export default async function Shop({ searchParams: raw }: { searchParams: Record
     const m = new Map(sold.map((s) => [s.productId, s._sum.qty ?? 0]));
     products.sort((a, b) => (m.get(b.id) ?? 0) - (m.get(a.id) ?? 0));
   }
-  products.sort((a, b) => Number(b.inStock) - Number(a.inStock));
+  products.sort((a, b) => Number(isAvailable(b)) - Number(isAvailable(a)));
   const keep = new URLSearchParams(Object.entries({ c: cat?.slug, sort }).filter((e): e is [string, string] => !!e[1])).toString();
   const clearHref = keep ? `/shop?${keep}` : "/shop";
   const title = cat ? cat.name : sort === "new" ? "חדש באתר" : sort === "best" ? "הנמכרים ביותר" : "כל התכשיטים";

@@ -1,9 +1,10 @@
+import { flash } from "@/lib/flash";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin";
 
 export const dynamic = "force-dynamic";
-async function toggle(fd: FormData) { "use server"; await requireAdmin(); const id = Number(fd.get("id")); const m = await db.contactMessage.findUnique({ where: { id } }); if (m) await db.contactMessage.update({ where: { id }, data: { status: m.status === "NEW" ? "DONE" : "NEW" } }); revalidatePath("/admin/messages"); }
+async function toggle(fd: FormData) { "use server"; await requireAdmin(); const id = Number(fd.get("id")); const m = await db.contactMessage.findUnique({ where: { id } }); if (m) await db.contactMessage.update({ where: { id }, data: { status: m.status === "NEW" ? "DONE" : "NEW" } }); if (m) flash(m.status === "NEW" ? "הפנייה סומנה כטופלה" : "הפנייה חזרה לחדשה"); revalidatePath("/admin/messages"); }
 
 export default async function Messages() {
   await requireAdmin();

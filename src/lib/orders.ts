@@ -1,3 +1,4 @@
+import { isAvailable, soldSizes } from "./stock";
 import { db } from "./db";
 import { shippingFor } from "./pricing";
 import { parseSizes } from "./sizes";
@@ -16,7 +17,8 @@ export async function priceLines(input: InLine[]) {
     if (!p) return { productId: l.productId, slug: "", name: "מוצר לא זמין", variant, qty, unitPrice: 0, lineTotal: 0, error: "המוצר אינו זמין" };
     const sizes = parseSizes(p.sizes);
     let error: string | undefined;
-    if (!p.inStock) error = "אזל מהמלאי";
+    if (!isAvailable(p)) error = "אזל מהמלאי";
+    else if (soldSizes(p).includes(variant)) error = `מידה ${variant} אזלה`;
     else if (!(qty >= 1 && qty <= MAX_QTY)) error = `כמות בין 1 ל-${MAX_QTY}`;
     else if (sizes.length && !sizes.includes(variant)) error = "נא לבחור מידה";
     return { productId: p.id, slug: p.slug, name: p.name, variant: sizes.length ? variant : "", qty, unitPrice: p.price, lineTotal: p.price * qty, error };

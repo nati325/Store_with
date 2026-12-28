@@ -1,3 +1,4 @@
+import { flash } from "@/lib/flash";
 import ConfirmButton from "@/components/ConfirmButton";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -13,10 +14,10 @@ async function create(fd: FormData) {
   if (!slug || !tag || !title) redirect("/admin/collections?error=" + encodeURIComponent("נא למלא כותרת, מזהה ותגית"));
   if (await db.collection.findUnique({ where: { slug } })) redirect("/admin/collections?error=" + encodeURIComponent("המזהה כבר קיים"));
   await db.collection.create({ data: { slug, tag, title, intro: String(fd.get("intro") ?? "").trim().slice(0, 300) } });
-  revalidatePath("/admin/collections"); redirect("/admin/collections");
+  flash("הקולקציה נוספה"); revalidatePath("/admin/collections"); redirect("/admin/collections");
 }
-async function toggle(fd: FormData) { "use server"; await requireAdmin(); const id = Number(fd.get("id")); const c = await db.collection.findUnique({ where: { id } }); if (c) await db.collection.update({ where: { id }, data: { active: !c.active } }); revalidatePath("/admin/collections"); }
-async function remove(fd: FormData) { "use server"; await requireAdmin(); await db.collection.delete({ where: { id: Number(fd.get("id")) } }); revalidatePath("/admin/collections"); }
+async function toggle(fd: FormData) { "use server"; await requireAdmin(); const id = Number(fd.get("id")); const c = await db.collection.findUnique({ where: { id } }); if (c) await db.collection.update({ where: { id }, data: { active: !c.active } }); if (c) flash(c.active ? "הקולקציה הושבתה" : "הקולקציה הופעלה"); revalidatePath("/admin/collections"); }
+async function remove(fd: FormData) { "use server"; await requireAdmin(); await db.collection.delete({ where: { id: Number(fd.get("id")) } }); flash("הקולקציה נמחקה"); revalidatePath("/admin/collections"); }
 
 export default async function Collections({ searchParams }: { searchParams: { error?: string } }) {
   await requireAdmin();
