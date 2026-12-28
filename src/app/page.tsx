@@ -34,7 +34,11 @@ export default async function Home() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {withImage
           ? <img className="hero-img" src={`/api/home-image?v=${content!.updatedAt.getTime()}`} alt={content!.alt || CUSTOM_ALT} fetchPriority="high" />
-          : <img className="hero-img" src="/images/hero.webp" srcSet="/images/hero-1400.webp 1400w, /images/hero.webp 2349w" sizes="(max-width: 700px) 700px, 100vw" alt={content?.alt || HOME_DEFAULTS.alt} width={2349} height={1568} fetchPriority="high" />}
+          : <picture>
+              {/* טלפון לאורך: חיתוך מרכזי צר, כדי לא להוריד את התמונה הרחבה */}
+              <source media="(max-width: 480px)" srcSet="/images/hero-phone.webp" />
+              <img className="hero-img" src="/images/hero.webp" srcSet="/images/hero-1400.webp 1400w, /images/hero.webp 2349w" sizes="(max-width: 700px) 700px, 100vw" alt={content?.alt || HOME_DEFAULTS.alt} width={2349} height={1568} fetchPriority="high" />
+            </picture>}
         <div className="wrap hero-inner">
           <div className="hero-copy">
             <h1 id="hero-h">{title}</h1>

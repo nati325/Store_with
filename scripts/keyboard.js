@@ -16,13 +16,16 @@ function probe() {
   const st = getComputedStyle(box);
   let color = null;
   if (st.outlineStyle !== "none" && parseFloat(st.outlineWidth) >= 1) color = rgb(st.outlineColor);
-  else if (st.boxShadow !== "none") color = rgb(st.borderTopColor);
   let bg = [246, 244, 239];
   for (let n = box.parentElement; n; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length === 3 || c[3] > 0.5) { bg = c; break; } }
   if (box.closest(".hero")) bg = [14, 16, 14];
   const ratio = color ? (Math.max(lum(color), lum(bg)) + 0.05) / (Math.min(lum(color), lum(bg)) + 0.05) : 0;
   const r = box.getBoundingClientRect();
-  return { name: (el.getAttribute("aria-label") || el.innerText || el.getAttribute("name") || el.tagName).trim().slice(0, 30).replace(/\s+/g, " "), top: r.top + scrollY, right: r.right, height: r.height, fixed: !!el.closest("header, .buybar, .skip, dialog"), ratio };
+  // מוסתר: במרכז הפקד נמצא משהו אחר (למשל פס קבוע)
+  // בודקים את מרכז החלק הנראה (פקד גבוה יכול להמשיך מתחת למסך)
+  const hit = document.elementFromPoint(r.left + r.width / 2, (Math.max(r.top, 0) + Math.min(r.bottom, innerHeight - 1)) / 2);
+  const hidden = !hit || !(box === hit || box.contains(hit) || hit.contains(box) || el.closest("label")?.contains(hit));
+  return { name: (el.getAttribute("aria-label") || el.innerText || el.getAttribute("name") || el.tagName).trim().slice(0, 30).replace(/\s+/g, " "), top: r.top + scrollY, left: r.left, right: r.right, hidden, height: r.height, fixed: !!el.closest("header, .buybar, .skip, dialog"), ratio };
 }
 
 (async () => {
@@ -35,14 +38,15 @@ function probe() {
     const bad = new Set();
     const tab = async () => {
       await page.keyboard.press("Tab"); steps++;
-      await page.waitForTimeout(20);
+      await page.waitForTimeout(150); // הגלילה אל הפקד מסתיימת
       const f = await page.evaluate(probe);
       if (!f) return f;
       if (f.ratio < 3) bad.add(`${f.name} (${f.ratio.toFixed(1)})`);
+      if (f.hidden) bad.add(`${f.name} (מוסתר)`);
       // סדר: אין קפיצה אחורה למעלה, ובאותה שורה מימין לשמאל
       if (prev && !prev.fixed && !f.fixed) {
         const sameRow = Math.abs(f.top - prev.top) < Math.min(f.height, prev.height) / 2;
-        const twoColumns = Math.abs(f.right - prev.right) > 80; // מעבר בין טורים
+        const twoColumns = f.left >= prev.right - 2 || f.right <= prev.left + 2; // טורים נפרדים
         if (!twoColumns && (f.top < prev.top - Math.max(f.height, prev.height) && !sameRow)) fail(`${width} סדר: "${f.name}" אחרי "${prev.name}" (למעלה)`);
         if (sameRow && f.right > prev.right + 2) fail(`${width} סדר: "${f.name}" מימין ל-"${prev.name}"`);
       }
@@ -77,9 +81,17 @@ function probe() {
       nav(); await until(".menu-btn", "תפריט"); await page.keyboard.press("Enter"); await page.waitForTimeout(200); await page.keyboard.press("Escape"); await page.waitForTimeout(200);
       if (!(await page.evaluate(() => document.activeElement.matches(".menu-btn")))) fail(`${width} תפריט: הפוקוס לא חזר`);
     }
+    // שאר הדפים: מעבר על כל הפקדים, מסגרת נראית ולא מוסתרת
+    for (const u of ["/shop", "/size-guide", "/contact", "/products/lava-bracelet"]) {
+      await page.goto(B + u, { waitUntil: "networkidle" }); nav();
+      for (let i = 0; i < 120; i++) { if (!(await tab()) && i > 3) break; }
+    }
     if (bad.size) fail(`${width} מסגרת פוקוס חלשה: ${[...bad].join(", ")}`);
     await page.context().close();
   }
+  // ניקוי ההזמנות שהבדיקה יצרה
+  const { PrismaClient } = require("@prisma/client"); const db = new PrismaClient();
+  await db.order.deleteMany({ where: { email: "keys@example.com" } }); await db.$disconnect();
   console.log(failed ? `${failed} ממצאים` : "ללא ממצאים");
   await browser.close();
   process.exit(failed ? 1 : 0);

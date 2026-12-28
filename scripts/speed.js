@@ -1,5 +1,5 @@
 /**
- * מדידת מהירות במעבדה: טלפון 390×844, מטמון קר, RTT 150ms, ‏1.6Mbps, מעבד מואט פי 4, חציון של 3.
+ * מדידת מהירות במעבדה: טלפון 390×844 (DPR 3), מטמון קר, RTT 150ms, ‏1.6Mbps, מעבד מואט פי 4, חציון של 3.
  * הרצה מול build ייצור:  NODE_PATH=$(npm root -g) node scripts/speed.js [http://localhost:3000]
  */
 const { chromium } = require("playwright");
@@ -7,7 +7,7 @@ const B = process.argv[2] || "http://localhost:3000";
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 
 async function open(browser, cart) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   if (cart) await ctx.addInitScript((c) => localStorage.setItem("shoresh-cart", c), cart);
   await ctx.addInitScript(() => {
     window.__m = { lcp: 0, cls: 0, events: [] };

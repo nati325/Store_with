@@ -30,7 +30,7 @@ const AXE = path.join(__dirname, "../node_modules/axe-core/axe.min.js");
     await page.locator(".buy > button.btn").first().click(); await scan("שגיאת מידה");
     await page.locator(".size-opt span").nth(1).click(); await page.locator(".buy > button.btn").first().click(); await page.waitForSelector("dialog.added"); await scan("נוסף לסל");
     await go("/cart", "סל");
-    await page.locator('button[form="checkout"]').click(); await scan("סל עם שגיאה");
+    await page.$eval("#checkout", (f) => (f.noValidate = true)); await page.locator('button[form="checkout"]').click(); await page.locator("#form-err").waitFor(); await scan("סל עם שגיאה");
     for (const [k, v] of Object.entries({ customerName: "בדיקת נגישות", phone: "0500000000", email: "axe@example.com", address: "א 1", city: "חיפה" })) await page.fill("#" + k, v);
     await page.locator('button[form="checkout"]').click(); await page.waitForURL("**/order/**"); await scan("/order/[number]");
 
@@ -45,6 +45,9 @@ const AXE = path.join(__dirname, "../node_modules/axe-core/axe.min.js");
     await page.getByRole("button", { name: "יציאה" }).click();
     await page.context().close();
   }
+  // ניקוי ההזמנות שהבדיקה יצרה
+  const { PrismaClient } = require("@prisma/client"); const db = new PrismaClient();
+  await db.order.deleteMany({ where: { email: "axe@example.com" } }); await db.$disconnect();
   console.log(`\n${scans} סריקות, ${violations} ממצאים`);
   console.log("לבדיקה ידנית (incomplete):");
   for (const [id, where] of incomplete) console.log(` ${id}: ${where.size} מקומות, אלמנטים: ${[...new Set([...where].map((w) => w.split(": ").slice(1).join(": ")))].join(" ; ")}`);

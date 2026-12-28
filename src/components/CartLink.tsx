@@ -6,7 +6,7 @@ export default function CartLink() {
   const { count } = useCart();
   return (
     <Link href="/cart" className="tool-link">
-      סל <span className="cart-num">{count}</span><span className="sr-only">{count === 1 ? " פריט בקניות" : " פריטים בקניות"}</span>
+      סל <span className="cart-num">{count}</span><span className="sr-only">{count === 1 ? " פריט בסל" : " פריטים בסל"}</span>
     </Link>
   );
 }
