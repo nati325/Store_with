@@ -573,3 +573,4 @@ dialog.added::backdrop { background: rgba(20,20,18,.45); }
 .added-box p { margin: 0; }
 .added-box .btn { text-align: center; }
 @media (max-width: 760px) { dialog.added { margin: auto auto 0; width: 100%; max-width: 100%; padding-bottom: env(safe-area-inset-bottom); } }
+.added-box .btn.secondary { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
