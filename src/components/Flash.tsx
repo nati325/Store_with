@@ -1,9 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 /** אזור status קבוע שההודעה נכנסת אליו אחרי הטעינה, כדי שקורא מסך יקריא אותה. */
 export default function Flash({ value }: { value?: string }) {
   const [text, setText] = useState("");
+  const failed = useSearchParams().has("error");
+  useEffect(() => { if (failed) setText(""); }, [failed]);
   useEffect(() => {
     if (!value) return;
     document.cookie = "admin_flash=; path=/admin; max-age=0";

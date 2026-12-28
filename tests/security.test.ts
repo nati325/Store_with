@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { db } from "../src/lib/db";
 import { attemptLogin, endSession, validSession } from "../src/lib/session";
 import { parseId, parseLines } from "../src/lib/input";
+import { priceLines } from "../src/lib/orders";
 import { POST as cart } from "../src/app/api/cart/route";
 import { POST as orders } from "../src/app/api/orders/route";
 import { POST as contact } from "../src/app/api/contact/route";
@@ -58,4 +59,23 @@ test("בקשות זבל מכתובות אחרות לא חוסמות לקוח א�
   const send = (ip: string) => contact(new Request("http://x", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": ip }, body: '{"name":""}' }));
   for (let i = 0; i < 300; i++) await send(`10.1.${i % 250}.${i}`);
   assert.equal((await send("10.9.9.9")).status, 400);
+});
+
+test("שורת סל עם מידה שאזלה נדחית בשרת", async () => {
+  const p = await db.product.create({ data: { slug: `zz-size-${Date.now()}`, name: "בדיקת מידה", price: 1000, sizes: "S,M", soldOutSizes: "M" } });
+  try {
+    const line = (variant: string) => ({ productId: p.id, qty: 1, variant });
+    assert.equal((await priceLines([line("S")])).ok, true);
+    for (const v of ["M", " M "]) {
+      const r = await priceLines([line(v)]);
+      assert.equal(r.ok, false);
+      assert.equal(r.lines[0].error, "מידה M אזלה");
+    }
+    const res = await orders(new Request("http://x", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": `z${Math.random()}` }, body: JSON.stringify({ customerName: "א", email: "a@b.co", phone: "0500000000", address: "א", city: "ב", lines: [line("M")] }) }));
+    assert.equal(res.status, 400);
+    await db.product.update({ where: { id: p.id }, data: { soldOutSizes: "S,M" } });
+    assert.equal((await priceLines([line("S")])).ok, false);
+  } finally {
+    await db.product.delete({ where: { id: p.id } });
+  }
 });

@@ -53,7 +53,7 @@ export default async function Social({ searchParams }: { searchParams: { error?:
           
         </div>
         <label htmlFor="t-text">טקסט ההמלצה *</label><textarea id="t-text" name="text" rows={3} required />
-        <label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" name="approved" style={{ width: "auto" }} /> הלקוח אישר פרסום, להציג באתר</label>
+        <label className="check-row"><input type="checkbox" name="approved" /> הלקוח אישר פרסום, להציג באתר</label>
         <p><button className="btn">הוספת המלצה</button></p>
       </form>
     </>

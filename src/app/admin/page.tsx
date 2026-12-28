@@ -1,3 +1,4 @@
+import { isAvailable } from "@/lib/stock";
 import { TODO_WHERE } from "@/lib/todo";
 import Link from "next/link";
 import { db } from "@/lib/db";
@@ -14,7 +15,7 @@ export default async function Dashboard() {
     db.order.aggregate({ where: { paidAt: { not: null } }, _sum: { paidAmount: true } }),
     db.contactMessage.count({ where: { status: "NEW" } }),
     db.order.findMany({ orderBy: { createdAt: "desc" }, take: 6 }),
-    db.product.count({ where: { active: true, inStock: false } }),
+    db.product.findMany({ where: { active: true }, select: { inStock: true, sizes: true, soldOutSizes: true } }).then((l) => l.filter((p) => !isAvailable(p)).length),
   ]);
   const recentFlags = await db.order.findMany({ where: { NOT: [{ flag: "" }, { flag: { startsWith: HANDLED } }] }, select: { id: true, number: true, flag: true }, take: 10 });
   const todo = await db.order.count({ where: TODO_WHERE });
