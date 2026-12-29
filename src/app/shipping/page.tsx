@@ -11,7 +11,7 @@ export default function Shipping() {
     <div className="wrap narrow page">
       <h1>משלוחים והחלפות</h1>
       <h2>משלוח</h2>
-      <p>משלוח עולה {formatILS(ship.fee)}{ship.freeOver > 0 ? `, ובהזמנה מעל ${formatILS(ship.freeOver)} הוא חינם` : ""}. זמן ההגעה המשוער הוא {shippingDays()} ימי עסקים (ראשון עד חמישי, בלי חגים). התאריך המשוער מופיע בעמוד המוצר ובסל.</p>
+      <p>משלוח עולה {formatILS(ship.fee)}{ship.freeOver > 0 ? `, ובהזמנה מעל ${formatILS(ship.freeOver)} הוא חינם` : ""}. זמן ההגעה המשוער הוא {shippingDays()} ימי עסקים (ראשון עד חמישי, בלי חגים וערבי חג). התאריך המשוער מופיע בעמוד המוצר ובסל.</p>
       <h2>החלפת מידה</h2>
       <p>המידה לא התאימה? <Link href="/contact" className="ul">כתבו לנו</Link> עם מספר ההזמנה ונעזור בהחלפה.</p>
       <h2>ביטול והחזרה</h2>

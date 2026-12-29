@@ -17,7 +17,7 @@ export default function Trust({ compact = false }: { compact?: boolean }) {
   const items = [
     { icon: ICON.truck, title: ship.freeOver > 0 ? `משלוח חינם מעל ${formatILS(ship.freeOver)}` : "משלוח עד הבית", text: `${shippingDays()} ימי עסקים` },
     { icon: ICON.back, title: "ביטול עד 14 יום", text: "לפי חוק הגנת הצרכן", href: "/terms" },
-    { icon: ICON.size, title: "המידה לא התאימה?", text: "פונים אלינו להחלפה", href: "/size-guide" },
+    { icon: ICON.size, title: "המידה לא התאימה?", text: "כתבו לנו ונחליף", href: "/size-guide" },
     card ? { icon: ICON.lock, title: "תשלום מאובטח", text: "בדף של חברת הסליקה" } : { icon: ICON.lock, title: "תשלום בתיאום", text: "נחזור אליכם אחרי ההזמנה" },
   ];
   if (compact) return (

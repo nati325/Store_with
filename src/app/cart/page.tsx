@@ -56,9 +56,9 @@ export default function CartPage() {
   }
 
   // עד שהסל נטען שומרים על גובה מסך, כדי שהתוכן והתחתית לא יקפצו
-  if (!ready) return (<div className="wrap cart" style={{ minHeight: "100vh" }}><h1>הסל שלך</h1></div>);
+  if (!ready) return (<div className="wrap cart" style={{ minHeight: "100vh" }}><h1>הסל</h1></div>);
   if (!lines.length) {
-    return (<div className="wrap empty"><h1>הסל ריק</h1><p className="muted">עוד לא בחרת תכשיט.</p><Link className="btn" href="/shop">לחנות</Link></div>);
+    return (<div className="wrap empty"><h1>הסל ריק</h1><p className="muted">עוד לא בחרתם תכשיט.</p><Link className="btn" href="/shop">לחנות</Link></div>);
   }
   const toFree = policy && policy.freeOver > 0 && quote ? Math.max(0, policy.freeOver - quote.subtotal) : 0;
   const field = (name: string, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
@@ -66,7 +66,7 @@ export default function CartPage() {
   );
   return (
     <div className="wrap cart">
-      <h1>הסל שלך</h1>
+      <h1>הסל</h1>
       <div className="cart-grid">
         <div>
           <ul className="lines" aria-label="פריטים בסל">
@@ -119,6 +119,7 @@ export default function CartPage() {
           {err && <p id="form-err" className="error" role="alert">{err}</p>}
           <button className="btn block" form="checkout" disabled={busy || !quote?.ok}>{busy ? (policy?.card ? "מעבירים לתשלום…" : "שולחים…") : policy?.card ? "לתשלום מאובטח" : "שליחת הזמנה"}</button>
           {policy && <p className="muted small" style={{ marginTop: 10 }}>{policy.card ? "התשלום בדף מאובטח של חברת הסליקה. פרטי הכרטיס לא עוברים דרכנו." : "לא משלמים עכשיו. אחרי שליחת ההזמנה נחזור אליכם לתיאום התשלום."}</p>}
+          <p className="muted small">הפרטים משמשים לטיפול בהזמנה ולמשלוח. <Link href="/privacy" className="ul">מדיניות הפרטיות</Link></p>
           <ul className="sum-trust">
             <li>ביטול עסקה עד 14 יום, לפי <Link href="/terms" className="ul">התקנון</Link></li>
             <li>המידה לא התאימה? <Link href="/contact" className="ul">כתבו לנו</Link></li>

@@ -51,7 +51,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
           {arrival && inStock && <p className="arrival">הזמנה היום צפויה להגיע עד <b>{fmtDate(arrival)}</b> ({shippingDays()} ימי עסקים, הערכה)</p>}
           <Trust compact />
           <div className="acc">
-            {p.material && <details open><summary>חומרים</summary><p>{p.material}. אבן, עץ ועור הם חומרים טבעיים, ולכן כל פריט שונה מעט בגוון ובדוגמה.</p></details>}
+            {p.material && <details open><summary>חומרים</summary><p>{p.material}.{/אבן|עץ|עור|קוקוס|עין הנמר|אוניקס/.test(p.material) && " חומרים טבעיים משתנים מעט בגוון ובדוגמה, ולכן כל פריט שונה קצת."}</p></details>}
             {p.care && <details><summary>טיפול</summary><p>{p.care}</p></details>}
             <details><summary>משלוח והחזרות</summary>
               <p>{ship.freeOver > 0 ? `משלוח ${formatILS(ship.fee)}, וחינם בהזמנה מעל ${formatILS(ship.freeOver)}. ` : `משלוח ${formatILS(ship.fee)}. `}ביטול עסקה עד 14 יום מקבלת המוצר, לפי <Link href="/terms" className="ul">התקנון</Link>.</p>

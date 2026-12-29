@@ -24,7 +24,7 @@ async function main() {
     await db.product.upsert({ where: { slug: p.slug }, update: data, create: data });
   }
   if (!(await db.collection.findUnique({ where: { slug: "gift-for-dad" } }))) {
-    await db.collection.create({ data: { slug: "gift-for-dad", title: "מתנה לאבא", intro: "תכשיטים פשוטים שקל לאהוב", tag: "gift" } });
+    await db.collection.create({ data: { slug: "gift-for-dad", title: "מתנה לאבא", intro: "מתנות שאבא באמת יענוד", tag: "gift" } });
   }
   console.log("seeded", products.length, "products");
 }

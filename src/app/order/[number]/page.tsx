@@ -10,7 +10,7 @@ import ClearCart from "@/components/ClearCart";
 import { retryPayment } from "./actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "ההזמנה שלך", robots: { index: false } };
+export const metadata = { title: "ההזמנה שלכם", robots: { index: false } };
 
 export default async function OrderPage({ params, searchParams }: { params: { number: string }; searchParams: { t?: string; paid?: string; err?: string } }) {
   const include = { items: { include: { product: { select: { slug: true } } } } };
@@ -30,7 +30,7 @@ export default async function OrderPage({ params, searchParams }: { params: { nu
       <p className="muted small">שמרו את הקישור לדף הזה: כאן אפשר לראות את מצב ההזמנה.</p>
       {!paid && searchParams.paid === "0" && <p className="error" role="alert">התשלום לא הושלם. אפשר לנסות שוב.</p>}
       {!paid && searchParams.paid === "1" && <p className="notice" role="status">מאמתים את התשלום מול חברת האשראי. אם לא התעדכן תוך דקה, רעננו את הדף.</p>}
-      {searchParams.err === "pay" && <p className="error" role="alert">לא הצלחנו לפתוח את דף התשלום. נסו שוב או פנו אלינו.</p>}
+      {searchParams.err === "pay" && <p className="error" role="alert">לא הצלחנו לפתוח את דף התשלום. נסו שוב או כתבו לנו.</p>}
       {!paid && o.status === "PENDING_PAYMENT" && (cc ? (
         <form action={retryPayment}><input type="hidden" name="number" value={o.number} /><input type="hidden" name="token" value={o.token} /><button className="btn">לתשלום מאובטח</button></form>
       ) : <p className="notice">נחזור אליכם לתיאום התשלום בהקדם.</p>)}

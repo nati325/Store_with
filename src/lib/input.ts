@@ -24,3 +24,11 @@ export function parseLines(raw: unknown): InLine[] | null {
 
 /** Postgres לא מקבל תו NUL בטקסט. */
 export const hasNul = (body: object) => Object.values(body).some((v) => typeof v === "string" && v.includes("\u0000"));
+
+/** טלפון ישראלי (נייד, קווי או ‎+972), או מספר בינלאומי אחר שמתחיל ב-+. */
+export function validPhone(v: string): boolean {
+  if (!/^[0-9+\-\s().]{9,20}$/.test(v)) return false;
+  const n = v.replace(/[\-\s().]/g, "").replace(/^(\+|00)972-?0?/, "0");
+  if (n.startsWith("+")) return /^\+[1-9]\d{7,14}$/.test(n);
+  return /^(0[57]\d{8}|0[23489]\d{7})$/.test(n);
+}

@@ -66,14 +66,14 @@ export default async function Home() {
 
       <section className="section" aria-labelledby="feat-h">
         <div className="wrap">
-          <div className="sec-head"><h2 id="feat-h">הפריטים שנכנסים לשגרה</h2><Link href="/shop" className="arrow-link">לכל התכשיטים</Link></div>
+          <div className="sec-head"><h2 id="feat-h">אלה שעונדים כל יום</h2><Link href="/shop" className="arrow-link">לכל התכשיטים</Link></div>
           <div className="grid">{products.slice(0, 4).map((p) => (<ProductCard key={p.id} p={p} />))}</div>
         </div>
       </section>
 
       <section className="section mats" aria-labelledby="mat-h">
         <div className="wrap">
-          <h2 id="mat-h">חומרים שמרגישים כמו חומרים</h2>
+          <h2 id="mat-h">אבן, עץ, עור וחבל. מרגישים את זה ביד</h2>
           <p className="mats-lead">כל פריט נבחר לפי המגע, המשקל והאופן שבו הוא מתיישן עם השימוש.</p>
           <ul>
             {MATS.map((m) => (

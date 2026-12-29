@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { priceLines } from "@/lib/orders";
-import { hasNul, parseLines } from "@/lib/input";
+import { hasNul, parseLines, validPhone } from "@/lib/input";
 import { allow, clientIp } from "@/lib/ratelimit";
 import { sendMail, siteUrl } from "@/lib/mail";
 import { formatILS } from "@/lib/pricing";
-import { newToken, orderLink } from "@/lib/orderMail";
+import { newToken, orderLink, mailFooter } from "@/lib/orderMail";
 import { addPaymentPage, cardcomConfig, createPayment } from "@/lib/cardcom";
 
 const REQUIRED = ["customerName", "email", "phone", "address", "city"] as const;
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   if (!input || hasNul(body)) return NextResponse.json({ error: "בקשה לא תקינה" }, { status: 400 });
   for (const f of REQUIRED) if (typeof body[f] !== "string" || !body[f].trim()) return NextResponse.json({ error: "נא למלא את כל שדות החובה", field: f }, { status: 400 });
   if (!/^\S+@\S+\.\S+$/.test(body.email)) return NextResponse.json({ error: "כתובת אימייל לא תקינה", field: "email" }, { status: 400 });
-  if (!/^[0-9+\-\s()]{9,20}$/.test(body.phone)) return NextResponse.json({ error: "מספר טלפון לא תקין", field: "phone" }, { status: 400 });
+  if (!validPhone(body.phone)) return NextResponse.json({ error: "מספר טלפון לא תקין", field: "phone" }, { status: 400 });
 
   // שליחה חוזרת של אותה בקשה (התשובה אבדה ברשת) מחזירה את ההזמנה שכבר נוצרה
   const requestId = typeof body.requestId === "string" && /^[a-z0-9-]{16,64}$/.test(body.requestId) ? body.requestId : null;
@@ -68,7 +68,7 @@ export async function POST(req: Request) {
   // בלי סליקה מוגדרת: ההזמנה נשמרת כממתינה לתשלום, ומתאמים תשלום ידנית
   const items = order.items.map((i) => `- ${i.name}${i.variant ? ` (${i.variant})` : ""} × ${i.qty}`).join("\n");
   await Promise.all([
-    sendMail({ to: order.email, subject: `קיבלנו את ההזמנה ${order.number}`, text: `שלום ${order.customerName},\n\nקיבלנו את ההזמנה ונחזור אליך לתיאום תשלום.\n\n${items}\n\nסה״כ: ${formatILS(order.total)}\n${orderLink(order)}` }),
+    sendMail({ to: order.email, subject: `קיבלנו את ההזמנה ${order.number}`, text: `שלום ${order.customerName},\n\nקיבלנו את ההזמנה ונחזור אליכם לתיאום תשלום.\n\n${items}\n\nסה״כ: ${formatILS(order.total)}\n${orderLink(order)}${mailFooter()}` }),
     sendMail({ to: process.env.ADMIN_EMAIL || "", subject: `הזמנה חדשה (ממתינה לתשלום): ${order.number}`, text: `${order.customerName} ${order.phone}\n${items}\nסה״כ: ${formatILS(order.total)}\n${siteUrl()}/admin/orders/${order.id}` }),
   ]);
   return NextResponse.json({ redirect: orderPage, number: order.number, token: order.token });

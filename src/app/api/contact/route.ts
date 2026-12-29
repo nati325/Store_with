@@ -1,3 +1,4 @@
+import { validPhone } from "@/lib/input";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { hasNul } from "@/lib/input";
@@ -11,6 +12,7 @@ export async function POST(req: Request) {
   if (typeof b.website === "string" && b.website) return NextResponse.json({ ok: true });
   const s = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
   const d = { name: s(b.name, 120), email: s(b.email, 160), phone: s(b.phone, 30), message: s(b.message, 2000), product: s(b.product, 160) };
+  if (d.phone && !validPhone(d.phone)) return NextResponse.json({ error: "מספר טלפון לא תקין", field: "phone" }, { status: 400 });
   if (!d.name || !d.message) return NextResponse.json({ error: "נא למלא שם והודעה", field: !d.name ? "name" : "message" }, { status: 400 });
   if (!/^\S+@\S+\.\S+$/.test(d.email)) return NextResponse.json({ error: "כתובת אימייל לא תקינה", field: "email" }, { status: 400 });
   await db.contactMessage.create({ data: d });
