@@ -12,7 +12,7 @@ const AXE = path.join(__dirname, "../node_modules/axe-core/axe.min.js");
   const browser = await chromium.launch();
   let violations = 0, scans = 0; const incomplete = new Map();
   for (const width of [390, 1280]) {
-    const page = await (await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: "reduce" })).newPage();
+    const page = await (await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": `10.${Date.now() % 250}.${width % 250}.1` }, viewport: { width, height: 900 }, reducedMotion: "reduce" })).newPage();
     const scan = async (label) => {
       await page.waitForTimeout(250);
       await page.addScriptTag({ path: AXE });

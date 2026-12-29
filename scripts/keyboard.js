@@ -33,7 +33,7 @@ function probe() {
   let failed = 0;
   const fail = (m) => { failed++; console.log("FAIL", m); };
   for (const width of [390, 1280]) {
-    const page = await (await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: "reduce" })).newPage();
+    const page = await (await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": `10.${Date.now() % 250}.${width % 250}.1` }, viewport: { width, height: 844 }, reducedMotion: "reduce" })).newPage();
     let prev = null, steps = 0;
     const bad = new Set();
     const tab = async () => {

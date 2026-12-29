@@ -642,9 +642,9 @@ dialog.added::backdrop { background: rgba(20,20,18,.45); }
 .hero :focus-visible, .page-hero :focus-visible, .foot :focus-visible, .announce :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 /* הצללה רכה שצמודה לטקסט הפתיחה, כדי שיישאר קריא גם מעל אזורים בהירים בתמונה */
 .hero:not(.custom) .hero-copy { position: relative; isolation: isolate; }
-.hero:not(.custom) .hero-copy::before { content: ""; position: absolute; inset: -60px -70px; z-index: -1; background: rgba(10, 12, 10, .56); filter: blur(34px); pointer-events: none; }
+.hero:not(.custom) .hero-copy::before { content: ""; position: absolute; inset: -60px -70px; z-index: -1; background: rgba(10, 12, 10, .64); filter: blur(34px); pointer-events: none; }
 @media (max-width: 360px) { .hero .hero-copy h1, .hero.long .hero-copy h1 { font-size: 2rem; } }
 /* פס הקנייה הקבוע בטלפון לא מסתיר את הפקד שבפוקוס */
-@media (max-width: 760px) { html:has(.buybar) { scroll-padding-bottom: 96px; } body:has(.buybar) .foot { padding-bottom: 80px; } }
+@media (max-width: 960px) { html:has(.buybar) { scroll-padding-bottom: 96px; } body:has(.buybar) .foot { padding-bottom: 80px; } }
 /* וגם הכותרת הדביקה לא מסתירה אותו */
 html { scroll-padding-top: 116px; }
