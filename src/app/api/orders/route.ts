@@ -46,6 +46,7 @@ export async function POST(req: Request) {
   }
 
   const str = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+  const gift = body.gift === "on" && !!(await db.promoConfig.findUnique({ where: { id: 1 }, select: { giftWrap: true } }))?.giftWrap;
   const number = "SH-" + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 1296).toString(36).toUpperCase().padStart(2, "0");
   const create = () => db.order.create({
     data: {
@@ -55,6 +56,7 @@ export async function POST(req: Request) {
       address: str(body.address, 200), city: str(body.city, 80), notes: str(body.notes, 500),
       subtotal: priced.subtotal, shipping: priced.shipping, total: priced.total,
       discount: priced.discount,
+      gift, giftNote: gift ? str(body.giftNote, 200) : "",
       discountLabel: priced.applied === "bundle" ? BUNDLE_NAME : priced.applied === "coupon" ? `קוד ${code}` : "",
       ...(priced.applied === "coupon" ? { couponCode: code, couponKey: code } : {}),
       items: { create: priced.lines.map((l) => ({ productId: l.productId, name: l.name, variant: l.variant, qty: l.qty, unitPrice: l.unitPrice })) },
@@ -85,7 +87,7 @@ export async function POST(req: Request) {
   const items = order.items.map((i) => `- ${i.name}${i.variant ? ` (${i.variant})` : ""} × ${i.qty}`).join("\n");
   await Promise.all([
     sendMail({ to: order.email, subject: `קיבלנו את ההזמנה ${order.number}`, text: `שלום ${order.customerName},\n\nקיבלנו את ההזמנה ונחזור אליכם לתיאום תשלום.\n\n${items}\n\n${order.discount ? `הנחה: ${formatILS(order.discount)}-\n` : ""}סה״כ: ${formatILS(order.total)}\n${orderLink(order)}${mailFooter()}` }),
-    sendMail({ to: process.env.ADMIN_EMAIL || "", subject: `הזמנה חדשה (ממתינה לתשלום): ${order.number}`, text: `${order.customerName} ${order.phone}\n${items}\nסה״כ: ${formatILS(order.total)}\n${siteUrl()}/admin/orders/${order.id}` }),
+    sendMail({ to: process.env.ADMIN_EMAIL || "", subject: `הזמנה חדשה (ממתינה לתשלום): ${order.number}`, text: `${order.customerName} ${order.phone}\n${order.gift ? `אריזת מתנה. ברכה: ${order.giftNote || "ללא"}\n` : ""}${items}\nסה״כ: ${formatILS(order.total)}\n${siteUrl()}/admin/orders/${order.id}` }),
   ]);
   return NextResponse.json({ redirect: orderPage, number: order.number, token: order.token });
 }

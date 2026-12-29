@@ -64,6 +64,8 @@ model Order {
   discount       Int         @default(0) // הנחת קוד, מהמוצרים בלבד
   couponCode     String      @default("")
   discountLabel  String      @default("")
+  gift           Boolean     @default(false) // אריזת מתנה, ותעודת משלוח בלי מחירים
+  giftNote       String      @default("")
   couponKey      String?     @unique // תופס את הקוד: הזמנה אחת לכל קוד
   lowProfileId   String      @default("")
   payIds         String      @default("") // כל דפי התשלום שנפתחו להזמנה, מופרדים בפסיק
@@ -162,6 +164,7 @@ model PromoConfig {
   percent Int     @default(10)
   days    Int     @default(14)
   bundle  Boolean @default(false) // 3 במחיר 2 על צמידים
+  giftWrap Boolean @default(false) // אריזת מתנה ללא תוספת
 }
 
 /// נרשמים לדיוור, עם ההסכמה שנתנו

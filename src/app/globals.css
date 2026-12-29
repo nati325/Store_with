@@ -728,3 +728,4 @@ body:has(.drawer.open) dialog.promo { visibility: hidden; }
   .promo p, .promo .check-row { font-size: .82rem; margin-bottom: 6px; }
   .promo input[type="email"] { margin-bottom: 6px; min-height: 40px; }
 }
+.bundle-hint { border: 1px dashed var(--ink); padding: 8px 12px; font-size: .92rem; }

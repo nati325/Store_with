@@ -4,7 +4,7 @@ import { site } from "./site";
 import { cardcomConfig } from "./cardcom";
 import { consentText } from "./promoText";
 
-export const getPromo = async () => (await db.promoConfig.findUnique({ where: { id: 1 } })) ?? { id: 1, enabled: false, percent: 10, days: 14, bundle: false };
+export const getPromo = async () => (await db.promoConfig.findUnique({ where: { id: 1 } })) ?? { id: 1, enabled: false, percent: 10, days: 14, bundle: false, giftWrap: false };
 
 export const normalizeCode = (v: unknown) => (typeof v === "string" ? v.trim().toUpperCase().slice(0, 20) : "");
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";

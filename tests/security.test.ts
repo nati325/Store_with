@@ -119,3 +119,22 @@ test("הרשמה חוזרת לא מחזירה לדיוור מי שהוסר, וק
     assert.ok(again.unsubscribedAt && again.expiresAt > new Date());
   } finally { await db.subscriber.deleteMany({ where: { email: mail } }); }
 });
+
+test("אריזת מתנה נשמרת רק כשהיא מוצעת", async () => {
+  const p = await db.product.findFirstOrThrow({ where: { active: true, inStock: true, sizes: "" } });
+  const mail = `gift-${Date.now()}@example.com`;
+  const before = await db.promoConfig.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });
+  const post = (n: number) => orders(new Request("http://x/api/orders", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": `10.8.0.${n}` }, body: JSON.stringify({ lines: [{ productId: p.id, qty: 1 }], customerName: "בדיקה", email: mail, phone: "0509999999", address: "א 1", city: "חיפה", gift: "on", giftNote: "מזל טוב".repeat(50) }) }));
+  try {
+    for (const [n, on] of [[1, false], [2, true]] as const) {
+      await db.promoConfig.update({ where: { id: 1 }, data: { giftWrap: on } });
+      assert.equal((await post(n)).status, 200);
+      const o = await db.order.findFirstOrThrow({ where: { email: mail }, orderBy: { id: "desc" } });
+      assert.equal(o.gift, on);
+      assert.equal(o.giftNote.length, on ? 200 : 0);
+    }
+  } finally {
+    await db.order.deleteMany({ where: { email: mail } });
+    await db.promoConfig.update({ where: { id: 1 }, data: { giftWrap: before.giftWrap } });
+  }
+});

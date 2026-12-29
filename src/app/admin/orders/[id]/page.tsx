@@ -60,6 +60,7 @@ export default async function AdminOrder({ params, searchParams }: { params: { i
       {o.flag && (o.flag.startsWith(HANDLED)
         ? <p className="muted">{o.flag}</p>
         : <form action={resolveFlag}><input type="hidden" name="id" value={o.id} /><p className="error" role="alert">{o.flag}</p><button className="btn secondary small">סימון כטופל</button></form>)}
+      {o.gift && <p className="notice">אריזת מתנה{o.giftNote && <>. ברכה: {o.giftNote}</>}</p>}
       <div className="two-col">
         <div className="panel"><h2 className="h3">משלוח אל</h2>
           <p><b>{o.customerName}</b><br />{o.address}, {o.city}<br /><a href={`tel:${o.phone}`}>{o.phone}</a> · <a href={`mailto:${o.email}`}>{o.email}</a></p>

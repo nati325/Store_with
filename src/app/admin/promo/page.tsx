@@ -13,7 +13,7 @@ async function save(fd: FormData) {
   await requireAdmin();
   const percent = Number(fd.get("percent")), days = Number(fd.get("days"));
   if (!Number.isInteger(percent) || percent < 1 || percent > 50 || !Number.isInteger(days) || days < 1 || days > 90) redirect("/admin/promo?error=1");
-  const data = { enabled: fd.get("enabled") === "on", bundle: fd.get("bundle") === "on", percent, days };
+  const data = { enabled: fd.get("enabled") === "on", bundle: fd.get("bundle") === "on", giftWrap: fd.get("giftWrap") === "on", percent, days };
   await db.promoConfig.upsert({ where: { id: 1 }, update: data, create: { id: 1, ...data } });
   flash("נשמר");
   revalidatePath("/", "layout");
@@ -42,6 +42,8 @@ export default async function Promo({ searchParams }: { searchParams: { error?: 
         </div>
         <label className="check-row"><input type="checkbox" name="bundle" defaultChecked={p.bundle} /> 3 במחיר 2 על צמידים (הזול חינם, בלי כפל עם קוד)</label>
         <p className="muted small">לפני הפעלה: לוודא שהרווח מחזיק עד שליש הנחה, ולעדכן את התקנון. כשמופעל, המבצע מופיע בפס העליון ובדף המוצר.</p>
+        <label className="check-row"><input type="checkbox" name="giftWrap" defaultChecked={p.giftWrap} /> להציע אריזת מתנה ללא תוספת</label>
+        <p className="muted small">להפעיל רק אם באמת יש אריזה. בהזמנת מתנה תעודת המשלוח מודפסת בלי מחירים. את החשבונית יש לשלוח לקונה במייל, לא בחבילה.</p>
         <p><button className="btn">שמירה</button></p>
       </form>
       <h2>נרשמים ({total})</h2>

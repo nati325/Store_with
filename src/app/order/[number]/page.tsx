@@ -36,6 +36,7 @@ export default async function OrderPage({ params, searchParams }: { params: { nu
       ) : <p className="notice">נחזור אליכם לתיאום התשלום בהקדם.</p>)}
       {o.trackingNumber && <p className="notice">מספר מעקב למשלוח: <b dir="ltr">{o.trackingNumber}</b></p>}
       {paid && o.invoiceUrl && <p><a className="btn secondary small" href={o.invoiceUrl} target="_blank" rel="noopener noreferrer">צפייה בחשבונית</a></p>}
+      {o.gift && <p className="notice">אריזת מתנה{o.giftNote && <>. ברכה: {o.giftNote}</>}</p>}
       <div className="panel">
         <table className="plain">
           <caption className="sr-only">פריטים בהזמנה</caption>

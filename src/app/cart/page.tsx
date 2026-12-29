@@ -15,7 +15,7 @@ function requestIdFor(sig: string): string {
   return id;
 }
 
-type Policy = { fee: number; freeOver: number; arrival?: string | null; card?: boolean };
+type Policy = { fee: number; freeOver: number; arrival?: string | null; card?: boolean; gift?: boolean };
 
 export default function CartPage() {
   const { lines, ready, setQty, remove } = useCart();
@@ -24,6 +24,7 @@ export default function CartPage() {
   const [busy, setBusy] = useState(false);
   const [policy, setPolicy] = useState<Policy | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const [gift, setGift] = useState(false);
   const [coupon, setCoupon] = useState(""); // מה שמוקלד
   const [applied, setApplied] = useState(""); // מה שנבדק מול השרת
   const [quoted, setQuoted] = useState(""); // הקוד שלפיו חושב הסיכום שמוצג
@@ -111,6 +112,12 @@ export default function CartPage() {
               {field("city", "עיר *", { autoComplete: "address-level2", required: true })}
             </div>
             <label htmlFor="notes">הערות למשלוח (קומה, קוד כניסה)</label><textarea id="notes" name="notes" rows={2} />
+            {policy?.gift && (
+              <>
+                <label className="check-row"><input type="checkbox" name="gift" checked={gift} onChange={(e) => setGift(e.target.checked)} /> <span>זו מתנה: לארוז כמתנה, ללא תוספת. תעודת המשלוח תהיה בלי מחירים.</span></label>
+                {gift && (<><label htmlFor="giftNote">ברכה לצרף (לא חובה, עד 200 תווים)</label><textarea id="giftNote" name="giftNote" rows={2} maxLength={200} /></>)}
+              </>
+            )}
           </form>
         </div>
         <aside className="panel summary" aria-labelledby="sum-h">

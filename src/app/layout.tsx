@@ -42,9 +42,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     ...(promo?.bundle ? [{ text: BUNDLE_NAME, href: "/shop?c=bead-bracelets" }] : []),
     ...(promo?.enabled ? [{ text: `${promo.percent}% הנחה להזמנה ראשונה בהרשמה`, promo: true }] : []),
     { text: ship.freeOver > 0 ? `משלוח חינם בהזמנה מעל ${formatILS(ship.freeOver)}` : "משלוח עד הבית לכל הארץ", href: "/shipping" },
-    { text: "המידה לא התאימה? כתבו לנו ונחליף", href: "/contact" },
     ...(arrival ? [{ text: `הזמנה היום: צפוי להגיע עד ${fmtDate(arrival)}` }] : []),
-  ].slice(0, 4);
+    ...(promo?.giftWrap ? [{ text: "קונים במתנה? אריזה ללא תוספת" }] : []),
+    { text: "המידה לא התאימה? כתבו לנו ונחליף", href: "/contact" },
+  ].slice(0, 5);
   return (
     <html lang="he" dir="rtl" className={`${sans.variable}`}>
       <body>

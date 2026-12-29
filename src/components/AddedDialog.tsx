@@ -11,6 +11,7 @@ export default function AddedDialog({ name, variant, amount, capped, onClose }: 
   // כמה חסר למשלוח חינם, והחלק שמולא לפני ההוספה ואחריה. null כשאין משלוח חינם
   const [free, setFree] = useState<{ left: number; from: number; to: number } | null>(null);
 
+  const [bundle, setBundle] = useState(""); // רמז למבצע, לפי החישוב בשרת
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null;
     const d = ref.current;
@@ -30,6 +31,7 @@ export default function AddedDialog({ name, variant, amount, capped, onClose }: 
     ]).then(([q, s]) => {
       if (typeof q.subtotal !== "number") return; // שגיאת שרת: לא טוענים שום דבר על משלוח
       // כל עוד חסר כסף החוט לא נראה מלא
+      setBundle(q.oneShort ? "עוד צמיד אחד, והזול מהשלושה חינם" : q.applied === "bundle" ? "מבצע 3 במחיר 2 הופעל בסל" : "");
       const part = (sum: number) => Math.min(sum < s.freeOver ? 0.95 : 1, Math.max(0, sum / s.freeOver));
       setFree(s.freeOver > 0 ? { left: Math.max(0, s.freeOver - q.subtotal), from: part(q.subtotal - amount), to: part(q.subtotal) } : null);
     }).catch(() => {});
@@ -54,6 +56,7 @@ export default function AddedDialog({ name, variant, amount, capped, onClose }: 
           {count === 1 ? "פריט אחד" : `${count} פריטים`} בסל{free === null ? "" : free.left > 0 ? ` · עוד ${formatILS(free.left)} למשלוח חינם` : " · המשלוח חינם"}
           {free && <span className="ship-cord" aria-hidden="true" style={{ "--from": free.from, "--to": free.to } as React.CSSProperties}><i /></span>}
         </p>
+        {bundle && <p className="bundle-hint" role="status">{bundle} {bundle.startsWith("עוד") && <Link href="/shop?c=bead-bracelets" className="ul">לצמידים</Link>}</p>}
         <Link href="/cart" className="btn block">לסל</Link>
         <button type="button" className="btn secondary block" onClick={onClose}>להמשיך לקנות</button>
       </div>
