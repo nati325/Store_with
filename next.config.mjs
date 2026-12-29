@@ -6,5 +6,7 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
 ];
-const nextConfig = { poweredByHeader: false, headers: async () => [{ source: "/:path*", headers: securityHeaders }], experimental: { serverActions: { bodySizeLimit: "4mb" } } };
+const nextConfig = { poweredByHeader: false, headers: async () => [{ source: "/:path*", headers: securityHeaders }], experimental: { serverActions: { bodySizeLimit: "4mb" } },
+  // מנגנון הקטנת התמונות של Next כבוי: תמונת הפתיחה לטלפון נוצרת פעם אחת בשמירה בניהול
+  images: { unoptimized: true } };
 export default nextConfig;

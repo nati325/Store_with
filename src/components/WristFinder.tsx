@@ -34,16 +34,9 @@ export default function WristFinder() {
   return (
     <div className="finder" ref={root}>
       <svg className="finder-art" viewBox="-160 -160 320 320" aria-hidden="true">
-        <defs>
-          <radialGradient id="bead" cx="35%" cy="30%" r="75%">
-            <stop offset="0" stopColor="#6d665d" />
-            <stop offset=".55" stopColor="#2c2925" />
-            <stop offset="1" stopColor="#100f0e" />
-          </radialGradient>
-        </defs>
         {Array.from({ length: beads }, (_, i) => {
           const a = (i / beads) * Math.PI * 2;
-          return <circle key={i} cx={(Math.cos(a) * r).toFixed(1)} cy={(Math.sin(a) * r).toFixed(1)} r={((Math.PI * r) / beads).toFixed(1)} fill="url(#bead)" />;
+          return <circle key={i} cx={(Math.cos(a) * r).toFixed(1)} cy={(Math.sin(a) * r).toFixed(1)} r={((Math.PI * r) / beads).toFixed(1)} fill="var(--ink)" />;
         })}
         <text textAnchor="middle" y="14" className="finder-size">{size}</text>
       </svg>

@@ -38,14 +38,14 @@ export default async function ProductPage({ params }: { params: { slug: string }
     <div className="wrap">
       <div className="crumbs"><Link href="/">ראשי</Link><span aria-hidden="true">/</span><Link href={`/shop?c=${categorySlug(p.category)}`}>{p.category}</Link><span aria-hidden="true">/</span><span aria-current="page">{p.name}</span></div>
       <div className="pdp">
-        <div className="pdp-media"><div className="pdp-stage"><ProductGallery imageUrl={p.imageUrl} name={p.name} extra={p.images.map((i) => `/api/img/${i.id}`)} />{kind3d && <Bracelet3D key={p.id} kind={kind3d} />}</div></div>
+        <div className="pdp-media"><div className="pdp-stage"><ProductGallery key={p.id} imageUrl={p.imageUrl} name={p.name} extra={p.images.map((i) => `/api/img/${i.id}`)}>{kind3d && <Bracelet3D key={p.id} kind={kind3d} />}</ProductGallery></div></div>
         <div className="pdp-info">
           <h1 className="pdp-title">{p.name}</h1>
           <p className="pdp-price">
             {sale && <s aria-label={`במקום ${formatILS(p.compareAtPrice)}`}>{formatILS(p.compareAtPrice)}</s>}
             <b>{formatILS(p.price)}</b> <span className="muted">כולל מע״מ</span>
           </p>
-          <p className={inStock ? "stock in" : "stock"}>{inStock ? "במלאי" : "אזל מהמלאי"}</p>
+          {!inStock && <p className="stock">אזל מהמלאי</p>}
           <AddToCart productId={p.id} slug={p.slug} name={p.name} imageUrl={p.imageUrl} price={p.price} sizes={parseSizes(p.sizes)} sizeKind={p.sizeKind} inStock={inStock} soldOut={soldSizes(p)} whatsapp={site.whatsapp} spec={specRow(p)} />
           {p.description && <p className="pdp-desc">{p.description}</p>}
           {arrival && inStock && <p className="arrival">הזמנה היום צפויה להגיע עד <b>{fmtDate(arrival)}</b> ({shippingDays()} ימי עסקים, הערכה)</p>}

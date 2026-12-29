@@ -147,5 +147,6 @@ model HomeContent {
   subtitle  String   @default("")
   alt       String   @default("")
   image     Bytes?
+  imagePhone Bytes?
   updatedAt DateTime @updatedAt
 }

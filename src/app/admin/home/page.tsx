@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -14,13 +15,15 @@ async function saveHome(fd: FormData) {
   "use server";
   await requireAdmin();
   const s = (k: keyof typeof HOME_LIMITS) => String(fd.get(k) ?? "").replace(/\u0000/g, "").trim().slice(0, HOME_LIMITS[k]);
-  const data: { title: string; subtitle: string; alt: string; image?: Buffer } = { title: s("title"), subtitle: s("subtitle"), alt: s("alt") };
+  const data: { title: string; subtitle: string; alt: string; image?: Buffer; imagePhone?: Buffer } = { title: s("title"), subtitle: s("subtitle"), alt: s("alt") };
   const file = fd.get("image");
   if (file instanceof File && file.size > 0) {
     const buf = Buffer.from(await file.arrayBuffer());
     const size = jpegSize(buf);
     if (!size || buf.length > HERO_MAX_BYTES || Math.max(size.width, size.height) > HERO_MAX_SIDE) redirect("/admin/home?error=" + encodeURIComponent("התמונה לא תקינה או גדולה מדי. בחרו קובץ JPG, PNG או WebP עד 8MB"));
     data.image = buf;
+    try { data.imagePhone = await sharp(buf).resize({ width: 750, withoutEnlargement: true }).jpeg({ quality: 65 }).toBuffer(); }
+    catch { redirect("/admin/home?error=" + encodeURIComponent("לא הצלחנו לקרוא את התמונה. נסו קובץ אחר")); }
   }
   await db.homeContent.upsert({ where: { id: 1 }, create: { id: 1, ...data }, update: data });
   flash();

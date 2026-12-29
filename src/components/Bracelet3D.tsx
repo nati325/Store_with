@@ -36,8 +36,8 @@ export default function Bracelet3D({ kind }: { kind: BeadKind }) {
             <div ref={host} className="viewer-stage" tabIndex={0} role="group" aria-label="הדמיה של הצמיד. מסובבים בגרירה או במקשי החצים" onKeyDown={onKey} />
             <p className="hint">גוררים כדי לסובב. זו הדמיה, והחרוזים האמיתיים משתנים מעט.</p>
           </>)}
-      <button type="button" className="viewer-btn" aria-expanded={open} aria-label={open ? "סגירת תצוגת הסיבוב" : "360°, לסובב את הצמיד"} onClick={() => { setOpen(!open); setFailed(false); }}>
-        {open ? "✕" : "↻ 360°"}
+      <button type="button" className="viewer-btn" aria-expanded={open} aria-label={open ? "סגירת תצוגת הסיבוב" : undefined} onClick={() => { setOpen(!open); setFailed(false); }}>
+        {open ? "✕" : <>סיבוב <bdi dir="ltr">360°</bdi></>}
       </button>
     </div>
   );

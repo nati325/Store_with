@@ -18,7 +18,6 @@ function probe() {
   if (st.outlineStyle !== "none" && parseFloat(st.outlineWidth) >= 1) color = rgb(st.outlineColor);
   let bg = [246, 244, 239];
   for (let n = box.parentElement; n; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length === 3 || c[3] > 0.5) { bg = c; break; } }
-  if (box.closest(".hero")) bg = [14, 16, 14];
   const ratio = color ? (Math.max(lum(color), lum(bg)) + 0.05) / (Math.min(lum(color), lum(bg)) + 0.05) : 0;
   const r = box.getBoundingClientRect();
   // מוסתר: במרכז הפקד נמצא משהו אחר (למשל פס קבוע)

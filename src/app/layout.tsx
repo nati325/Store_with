@@ -15,7 +15,7 @@ import { shippingPolicy, formatILS } from "@/lib/pricing";
 import { db } from "@/lib/db";
 import { cardcomConfig } from "@/lib/cardcom";
 
-const serif = Frank_Ruhl_Libre({ subsets: ["hebrew", "latin"], variable: "--font-serif", weight: ["300", "400", "500"], display: "swap" });
+const serif = Frank_Ruhl_Libre({ subsets: ["hebrew", "latin"], variable: "--font-serif", weight: ["400"], display: "swap" });
 const sans = Assistant({ subsets: ["hebrew", "latin"], variable: "--font-sans", weight: ["300", "400", "600", "700"], display: "swap" });
 
 export const metadata: Metadata = {
@@ -41,9 +41,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <div className="wrap bar">
               <div className="bar-start">
                 <MobileMenu collections={collections} />
-                <NavLinks />
               </div>
               <Link href="/" className="logo"><Logo /><span className="sr-only">, דף הבית</span></Link>
+              <NavLinks />
               <div className="bar-tools">
                 <Link href="/shop?focus=search" className="tool-link hide-sm">חיפוש</Link>
                 <CartLink />

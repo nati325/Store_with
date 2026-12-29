@@ -30,28 +30,40 @@ export default async function Home() {
 
   return (
     <>
-      <section className={`hero${withImage ? " custom" : ""}${content ? " edited" : ""}${title.length > 30 ? " long" : ""}`} aria-labelledby="hero-h">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {withImage
-          ? <img className="hero-img" src={`/api/home-image?v=${content!.updatedAt.getTime()}`} alt={content!.alt || CUSTOM_ALT} fetchPriority="high" />
-          : <picture>
-              {/* טלפון לאורך: חיתוך מרכזי צר, כדי לא להוריד את התמונה הרחבה */}
-              <source media="(max-width: 480px)" srcSet="/images/hero-phone.webp" />
-              <img className="hero-img" src="/images/hero.webp" srcSet="/images/hero-1400.webp 1400w, /images/hero.webp 2349w" sizes="(max-width: 700px) 700px, 100vw" alt={content?.alt || HOME_DEFAULTS.alt} width={2349} height={1568} fetchPriority="high" />
-            </picture>}
+      <section className={`hero${title.length > 30 ? " long" : ""}`} aria-labelledby="hero-h">
+        <div className="hero-media">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {withImage
+            ? <picture>
+                {/* טלפון: גרסה מוקטנת של התמונה שהועלתה, כדי שתופיע מהר */}
+                <source media="(max-width: 760px)" srcSet={`/api/home-image?v=${content!.updatedAt.getTime()}&s=phone`} />
+                <img className="hero-img" src={`/api/home-image?v=${content!.updatedAt.getTime()}`} alt={content!.alt || CUSTOM_ALT} fetchPriority="high" />
+              </picture>
+            : <picture>
+                {/* טלפון לאורך: חיתוך מרכזי צר, כדי לא להוריד את התמונה הרחבה */}
+                <source media="(max-width: 480px)" srcSet="/images/hero-phone.webp" />
+                <img className="hero-img" src="/images/hero.webp" srcSet="/images/hero-1400.webp 1400w, /images/hero.webp 2349w" sizes="(max-width: 760px) 700px, 1100px" alt={content?.alt || HOME_DEFAULTS.alt} width={2349} height={1568} fetchPriority="high" />
+              </picture>}
+        </div>
         <div className="wrap hero-inner">
           <div className="hero-copy">
             <h1 id="hero-h">{title}</h1>
             <p className="lead">{content?.subtitle || HOME_DEFAULTS.subtitle}</p>
             <div className="hero-cta">
-              <Link className="btn light" href="/shop">לצפייה בתכשיטים</Link>
-              <Link className="btn ghost" href="/size-guide">איך בוחרים מידה?</Link>
+              <Link className="btn" href="/shop">לצפייה בתכשיטים</Link>
+              <Link className="arrow-link" href="/size-guide">איך בוחרים מידה?</Link>
             </div>
           </div>
         </div>
       </section>
 
-      <div className="trust-band"><div className="wrap"><Trust /></div></div>
+      <section className="section" aria-labelledby="feat-h">
+        <div className="wrap">
+          <div className="sec-head"><h2 id="feat-h">אלה שעונדים כל יום</h2><Link href="/shop" className="arrow-link">לכל התכשיטים</Link></div>
+          <div className="grid">{products.slice(0, 4).map((p) => (<ProductCard key={p.id} p={p} />))}</div>
+          <Trust line />
+        </div>
+      </section>
 
       <section className="cats" aria-labelledby="cats-h">
         <h2 id="cats-h" className="sr-only">לפי סוג</h2>
@@ -64,26 +76,20 @@ export default async function Home() {
         ))}
       </section>
 
-      <section className="section" aria-labelledby="feat-h">
-        <div className="wrap">
-          <div className="sec-head"><h2 id="feat-h">אלה שעונדים כל יום</h2><Link href="/shop" className="arrow-link">לכל התכשיטים</Link></div>
-          <div className="grid">{products.slice(0, 4).map((p) => (<ProductCard key={p.id} p={p} />))}</div>
-        </div>
-      </section>
-
       <section className="section mats" aria-labelledby="mat-h">
-        <div className="wrap">
-          <h2 id="mat-h">אבן, עץ, עור וחבל. מרגישים את זה ביד</h2>
-          <p className="mats-lead">כל פריט נבחר לפי המגע, המשקל והאופן שבו הוא מתיישן עם השימוש.</p>
+        <div className="wrap mats-grid">
+          <div>
+            <h2 id="mat-h">אבן, עץ, עור וחבל. מרגישים את זה ביד</h2>
+            <p className="mats-lead">כל פריט נבחר לפי המגע, המשקל והאופן שבו הוא מתיישן עם השימוש.</p>
+          </div>
           <ul>
             {MATS.map((m) => (
               <li key={m.name}>
                 <Link href={`/shop?m=${m.key}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/images/products/${m.img}-detail.webp`} alt={`תקריב: ${m.name}`} loading="lazy" width={1000} height={1250} />
-                  <b>{m.name}</b>
+                  <img src={`/images/products/${m.img}-detail-480.webp`} alt="" loading="lazy" width={80} height={80} />
+                  <span><b>{m.name}</b><span>{m.text}</span></span>
                 </Link>
-                <p>{m.text}</p>
               </li>
             ))}
           </ul>

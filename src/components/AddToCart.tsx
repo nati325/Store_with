@@ -5,7 +5,7 @@ import AddedDialog from "./AddedDialog";
 import { useCart } from "./CartProvider";
 import { formatILS } from "@/lib/pricing";
 import { SIZE_KINDS } from "@/lib/sizes";
-import { WRIST_KEY, braceletFor } from "@/lib/wrist";
+import { WRIST_KEY, BRACELET_SIZES, braceletFor } from "@/lib/wrist";
 
 type Props = { productId: number; slug: string; name: string; imageUrl: string; price: number; sizes: string[]; sizeKind: string; inStock: boolean; whatsapp?: string; spec?: string; soldOut?: string[] };
 
@@ -19,6 +19,7 @@ export default function AddToCart(p: Props) {
   const [err, setErr] = useState("");
   const { add, lines } = useCart();
   const kind = SIZE_KINDS[p.sizeKind];
+  const lengthOf = (s: string) => (p.sizeKind === "bracelet" ? BRACELET_SIZES.find((b) => b.size === s)?.length : undefined);
 
   const [fit, setFit] = useState("");
   useEffect(() => {
@@ -53,12 +54,13 @@ export default function AddToCart(p: Props) {
             {p.sizes.map((s) => (
               <label key={s} className={`size-opt${gone(s) ? " gone" : ""}`}>
                 <input type="radio" name="size" value={s} checked={size === s} onChange={() => { setSize(s); setErr(""); }} disabled={gone(s)} />
-                <span>{s}{gone(s) && <small>אזל</small>}</span>
+                <span>{s}{lengthOf(s) && <small>{lengthOf(s)} ס״מ</small>}{gone(s) && <small>אזל</small>}</span>
               </label>
             ))}
           </div>
           {fit && p.sizes.includes(fit) && <p className="hint fit-hint">לפי המדידה שלכם: מידה {fit}{gone(fit) && ", שכרגע אזלה"}</p>}
           {err ? <p id="size-err" className="error" role="alert">{err}</p> : <p id="size-hint" className="hint">{kind?.hint} · <Link href="/size-guide">מדריך מידות</Link></p>}
+          <p className="hint">לא בטוחים במידה? <Link href="/contact">כתבו לנו</Link> ונחליף</p>
         </fieldset>
       )}
       {p.spec && <p className="hint spec-row">{p.spec}</p>}

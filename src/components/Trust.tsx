@@ -11,7 +11,7 @@ const ICON = {
 };
 
 /** שורת אמון: רק הבטחות שמופיעות בתקנון ובהגדרות המשלוח. */
-export default function Trust({ compact = false }: { compact?: boolean }) {
+export default function Trust({ compact = false, line = false }: { compact?: boolean; line?: boolean }) {
   const ship = shippingPolicy();
   const card = !!cardcomConfig();
   const items = [
@@ -20,6 +20,9 @@ export default function Trust({ compact = false }: { compact?: boolean }) {
     { icon: ICON.size, title: "המידה לא התאימה?", text: "כתבו לנו ונחליף", href: "/size-guide" },
     card ? { icon: ICON.lock, title: "תשלום מאובטח", text: "בדף של חברת הסליקה" } : { icon: ICON.lock, title: "תשלום בתיאום", text: "נחזור אליכם אחרי ההזמנה" },
   ];
+  if (line) return (
+    <p className="trust-line">{items[0].title} · {items[0].text} · <Link href="/terms" className="ul">{items[1].title}</Link></p>
+  );
   if (compact) return (
     <ul className="trust-lines">
       <li>{ship.fee > 0 ? `משלוח ${formatILS(ship.fee)}` : "משלוח חינם"}{ship.fee > 0 && ship.freeOver > 0 ? `, חינם מעל ${formatILS(ship.freeOver)}` : ""} · {shippingDays()} ימי עסקים</li>
