@@ -2,7 +2,7 @@ import StoreOnly from "@/components/StoreOnly";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import Script from "next/script";
-import { Frank_Ruhl_Libre, Assistant } from "next/font/google";
+import { Heebo } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
 import CartLink from "@/components/CartLink";
@@ -15,8 +15,7 @@ import { shippingPolicy, formatILS } from "@/lib/pricing";
 import { db } from "@/lib/db";
 import { cardcomConfig } from "@/lib/cardcom";
 
-const serif = Frank_Ruhl_Libre({ subsets: ["hebrew", "latin"], variable: "--font-serif", weight: ["400"], display: "swap" });
-const sans = Assistant({ subsets: ["hebrew", "latin"], variable: "--font-sans", weight: ["300", "400", "600", "700"], display: "swap" });
+const sans = Heebo({ subsets: ["hebrew", "latin"], variable: "--font-sans", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
@@ -31,7 +30,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const ship = shippingPolicy();
   const collections = await db.collection.findMany({ where: { active: true }, select: { slug: true, title: true }, orderBy: { id: "asc" } }).catch(() => []);
   return (
-    <html lang="he" dir="rtl" className={`${serif.variable} ${sans.variable}`}>
+    <html lang="he" dir="rtl" className={`${sans.variable}`}>
       <body>
         <CartProvider>
           <a href="#main" className="skip">דילוג לתוכן</a>

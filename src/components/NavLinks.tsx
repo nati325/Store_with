@@ -8,7 +8,9 @@ const LINKS = [{ href: "/shop", label: "חנות" }, ...CATEGORIES.map((c) => ({
 
 function Links({ current, strip }: { current: string; strip: boolean }) {
   return (
-    <nav className={strip ? "cat-strip" : "main-nav"} aria-label={strip ? "קטגוריות" : "ראשי"}>
+    <nav className={strip ? "cat-strip" : "main-nav"} aria-label={strip ? "קטגוריות" : "ראשי"}
+      // בפס הנגלל: קישור שמקבל פוקוס נגלל כולו אל התצוגה
+      onFocus={strip ? (e) => (e.target as HTMLElement).scrollIntoView({ block: "nearest", inline: "center" }) : undefined}>
       {(strip ? LINKS.slice(0, -1) : LINKS).map((l) => (<Link key={l.href} href={l.href} aria-current={l.href === current ? "page" : undefined}>{l.label}</Link>))}
     </nav>
   );
