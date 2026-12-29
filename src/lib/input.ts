@@ -32,3 +32,7 @@ export function validPhone(v: string): boolean {
   if (n.startsWith("+")) return /^\+[1-9]\d{7,14}$/.test(n);
   return /^(0[57]\d{8}|0[23489]\d{7})$/.test(n);
 }
+
+export function readCookie(req: Request, name: string): string | undefined {
+  return req.headers.get("cookie")?.split(";").map((c) => c.trim()).find((c) => c.startsWith(name + "="))?.slice(name.length + 1);
+}

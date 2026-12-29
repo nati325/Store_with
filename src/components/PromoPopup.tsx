@@ -1,29 +1,23 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import AuthForm from "./AuthForm";
 import { usePathname } from "next/navigation";
 
 const KEY = "shoresh-promo";
-export const COUPON_KEY = "shoresh-coupon";
 const DELAY = 10; // שניות שבהן הדף גלוי
 const SHOW_ON = /^\/($|shop|collections\/|products\/)/;
 let waited = 0; // נספר לאורך כל הגלישה, גם אחרי מעבר בין דפים
 
 const hidden = () => {
-  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); return !!s && (s.joined || Date.now() - s.t < 30 * 86400000); } catch { return false; }
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); return !!s && Date.now() - s.t < 30 * 86400000; } catch { return false; }
 };
-const remember = (joined: boolean) => {
-  try { const was = JSON.parse(localStorage.getItem(KEY) || "null")?.joined; localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), joined: joined || !!was })); } catch {}
-};
+const remember = () => { try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now() })); } catch {} };
 
-type Done = { code: string; percent: number; until: string };
-
-export default function PromoPopup({ percent, days, consent, bundle }: { percent: number; days: number; consent: string; bundle: boolean }) {
+export default function PromoPopup({ percent, bundle, signedIn, google, consent }: { percent: number; bundle: boolean; signedIn: boolean; google: boolean; consent: string }) {
   const path = usePathname();
   const [open, setOpen] = useState<"" | "auto" | "asked">("");
-  const [done, setDone] = useState<Done | null>(null);
-  const [err, setErr] = useState(""); const [errField, setErrField] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -33,6 +27,7 @@ export default function PromoPopup({ percent, days, consent, bundle }: { percent
   }, []);
   useEffect(() => {
     if (!SHOW_ON.test(path)) { setOpen((o) => (o === "auto" ? "" : o)); return; }
+    if (signedIn) return; // אחרי הרשמה החלון נשאר עם הודעת ההצלחה
     const t = setInterval(() => {
       if (document.visibilityState !== "visible") return;
       if (hidden()) return clearInterval(t);
@@ -43,7 +38,7 @@ export default function PromoPopup({ percent, days, consent, bundle }: { percent
       setOpen("auto");
     }, 1000);
     return () => clearInterval(t);
-  }, [path]);
+  }, [path, signedIn]);
 
   useEffect(() => {
     const d = ref.current;
@@ -61,21 +56,9 @@ export default function PromoPopup({ percent, days, consent, bundle }: { percent
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function close() {
-    remember(false); // מי שנרשם נשאר רשום
+    remember();
     ref.current?.close();
-    setOpen(""); setErr(""); setErrField("");
-  }
-
-  async function submit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault(); setErr(""); setErrField(""); setBusy(true);
-    const f = new FormData(e.currentTarget);
-    try {
-      const res = await fetch("/api/subscribe", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: f.get("email"), consent: f.get("consent") === "on", website: f.get("website") }) });
-      const j = await res.json().catch(() => ({}));
-      if (!res.ok || !j.code) { setErr(j.error ?? "שגיאה בשליחה. נסו שוב."); setErrField(j.field ?? ""); }
-      else { setDone(j); remember(true); try { localStorage.setItem(COUPON_KEY, j.code); } catch {} }
-    } catch { setErr("אין חיבור לאינטרנט. נסו שוב."); }
-    setBusy(false);
+    setOpen("");
   }
 
   if (!open) return null;
@@ -84,24 +67,16 @@ export default function PromoPopup({ percent, days, consent, bundle }: { percent
       <button type="button" className="promo-x" aria-label="סגירה" onClick={close}>✕</button>
       {done ? (
         <div role="status">
-          <h2 id="promo-h">נרשמתם. הקוד שלכם:</h2>
-          <p className="promo-code" dir="ltr">{done.code}</p>
-          <p>{done.percent}% הנחה, בתוקף עד {done.until}. הקוד יופיע אוטומטית בסל, בהזמנה עם אותה כתובת אימייל.</p>
+          <h2 id="promo-h">נרשמתם</h2>
+          <p>{percent}% הנחה על ההזמנה הראשונה יופיעו בסל אוטומטית{bundle && " (בלי כפל מבצעים)"}.</p>
           <button type="button" className="btn block" onClick={close} autoFocus>להמשיך לקנות</button>
         </div>
       ) : (
         <>
           <h2 id="promo-h">{percent}% הנחה על ההזמנה הראשונה</h2>
-          <p>נרשמים לעדכונים במייל ומקבלים קוד אישי.</p>
-          <form onSubmit={submit} noValidate>
-            <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
-            <label htmlFor="promo-email">אימייל</label>
-            <input id="promo-email" name="email" type="email" autoComplete="email" required aria-invalid={errField === "email" || undefined} aria-describedby={err ? "promo-err" : undefined} />
-            <label className="check-row"><input type="checkbox" name="consent" aria-invalid={errField === "consent" || undefined} aria-describedby={err ? "promo-err" : undefined} /> <span>{consent}</span></label>
-            {err && <p id="promo-err" className="error" role="alert">{err}</p>}
-            <button className="btn block" disabled={busy}>{busy ? "שולחים…" : "לקבלת הקוד"}</button>
-          </form>
-          <p className="promo-terms">ההנחה על המוצרים (לא על המשלוח), חד פעמית, בתוקף {days} ימים{bundle && ", בלי כפל מבצעים"}. <Link href="/privacy" className="ul" onClick={close}>פרטיות</Link></p>
+          <p>נרשמים, וההנחה מחכה בסל.</p>
+          <AuthForm google={google} consent={consent} onDone={() => setDone(true)} />
+          <p className="promo-terms">ההנחה על המוצרים (לא על המשלוח), להזמנה ראשונה{bundle && ", בלי כפל מבצעים"}. <Link href="/privacy" className="ul" onClick={close}>פרטיות</Link></p>
           <button type="button" className="linkbtn promo-later" onClick={close}>לא עכשיו</button>
         </>
       )}

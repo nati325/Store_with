@@ -8,7 +8,7 @@ import { CATEGORIES } from "@/lib/catalog";
 type Col = { slug: string; title: string };
 
 /** תפריט צד (מגירה), בכל גדלי המסך. */
-export default function MobileMenu({ collections = [] }: { collections?: Col[] }) {
+export default function MobileMenu({ collections = [], signedIn = false }: { collections?: Col[]; signedIn?: boolean }) {
   const [open, setOpen] = useState(false);
   const [shopOpen, setShopOpen] = useState(true);
   const path = usePathname();
@@ -33,7 +33,7 @@ export default function MobileMenu({ collections = [] }: { collections?: Col[] }
       {open && <div className="drawer-backdrop" onClick={close} aria-hidden="true" />}
       <div id="drawer" ref={drawerRef} className={`drawer${open ? " open" : ""}`} role="dialog" aria-modal="true" aria-label="תפריט" hidden={!open}>
         <div className="drawer-top">
-          <Link href="/contact" onClick={close} className="drawer-account">צור קשר</Link>
+          <Link href="/account" onClick={close} className="drawer-account">{signedIn ? "החשבון שלי" : "התחברות והרשמה"}</Link>
           <button ref={closeRef} type="button" className="icon-btn" aria-label="סגירת התפריט" onClick={close}>
             <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
@@ -56,6 +56,7 @@ export default function MobileMenu({ collections = [] }: { collections?: Col[] }
           <Link href="/shipping" onClick={close}>משלוחים והחלפות</Link>
           <Link href="/size-guide" onClick={close}>מדריך מידות</Link>
           <Link href="/about" onClick={close}>אודות</Link>
+          <Link href="/contact" onClick={close}>צור קשר</Link>
         </nav>
       </div>
     </>

@@ -23,7 +23,7 @@ const AXE = path.join(__dirname, "../node_modules/axe-core/axe.min.js");
     };
     const go = async (u, label = u) => { await page.goto(B + u, { waitUntil: "networkidle" }); await scan(label); };
 
-    for (const u of ["/", "/shop", "/products/lava-bracelet", "/collections/gift-for-dad", "/contact", "/size-guide", "/shipping", "/about", "/terms", "/privacy", "/accessibility", "/nope"]) await go(u);
+    for (const u of ["/", "/shop", "/products/lava-bracelet", "/collections/gift-for-dad", "/contact", "/size-guide", "/shipping", "/about", "/account", "/terms", "/privacy", "/accessibility", "/nope"]) await go(u);
     await page.goto(B + "/", { waitUntil: "networkidle" }); if (await page.locator(".menu-btn").isVisible()) { await page.locator(".menu-btn").click(); await scan("תפריט פתוח"); }
     await page.goto(B + "/shop", { waitUntil: "networkidle" }); await page.locator(".filter summary").click(); await scan("סינון פתוח");
     await page.goto(B + "/products/lava-bracelet", { waitUntil: "networkidle" });

@@ -80,44 +80,62 @@ test("שורת סל עם מידה שאזלה נדחית בשרת", async () => {
   }
 });
 
-test("קוד הנחה: אישי, להזמנה ראשונה, פעם אחת, וההנחה מחושבת בשרת", async () => {
-  const { subscribe } = await import("../src/lib/promo");
-  const mail = `promo-${Date.now()}@example.com`, phone = "05" + String(Date.now()).slice(-8);
-  await db.promoConfig.upsert({ where: { id: 1 }, update: { percent: 10 }, create: { id: 1, percent: 10 } });
-  const s = await subscribe(mail);
-  assert.equal((await subscribe(mail.toUpperCase())).code, s.code);
-  const p = await db.product.findFirstOrThrow({ where: { active: true, inStock: true, sizes: "" } });
-  let n = 0;
-  const post = async (over: Record<string, string>) => {
-    const res = await orders(new Request("http://x/api/orders", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": `10.9.0.${++n}` }, body: JSON.stringify({ lines: [{ productId: p.id, qty: 1 }], customerName: "בדיקה", email: mail, phone, address: "א 1", city: "חיפה", coupon: s.code.toLowerCase(), ...over }) }));
-    return { status: res.status, body: await res.json() };
-  };
+test("חשבון לקוח: סיסמה מוצפנת, כניסה, ו-Google שלא מאפשר השתלטות", async () => {
+  const a = await import("../src/lib/account");
+  const mail = `acc-${Date.now()}@example.com`;
   try {
-    assert.equal((await post({ email: "other@example.com" })).body.field, "coupon");
-    assert.equal((await post({ coupon: "SH-NOPE" })).body.field, "coupon");
-    const both = await Promise.all([post({}), post({})]);
-    assert.deepEqual(both.map((r) => r.status).sort(), [200, 400]);
-    const o = await db.order.findFirstOrThrow({ where: { email: mail } });
-    assert.equal(o.discount, Math.round(o.subtotal / 10));
-    assert.equal(o.total, o.subtotal - o.discount + o.shipping);
-    assert.equal((await post({})).status, 400);
-    await db.order.update({ where: { id: o.id }, data: { status: "CANCELLED" } });
-    assert.equal((await post({})).status, 200);
-  } finally {
-    await db.order.deleteMany({ where: { email: mail } });
-    await db.subscriber.deleteMany({ where: { email: mail } });
-  }
+    const c = await a.register(mail.toUpperCase(), "password123");
+    assert.ok(c && c.email === mail && !c.passwordHash.includes("password123"));
+    assert.equal(await a.register(mail, "password123"), null);
+    assert.ok(await a.passwordLogin(mail, "password123"));
+    assert.equal(await a.passwordLogin(mail, "wrong-password"), null);
+    assert.equal(await a.passwordLogin("nobody@example.com", "password123"), null);
+    const t = await a.createSession(c!.id);
+    assert.equal((await a.customerByToken(t))?.id, c!.id);
+    const g = await a.googleSignIn({ sub: "g-" + Date.now(), email: mail });
+    assert.equal(g.id, c!.id);
+    assert.equal(await a.customerByToken(t), null); // הכניסה של מי שפתח בסיסמה נותקה
+    assert.equal(await a.passwordLogin(mail, "password123"), null);
+    const jwt = (o: object) => "x." + Buffer.from(JSON.stringify(o)).toString("base64url") + ".y";
+    const good = { aud: "id", iss: "https://accounts.google.com", exp: Date.now() / 1000 + 60, email_verified: true, sub: "1", email: "A@B.co" };
+    assert.equal(a.googleClaims(jwt(good), "id")?.email, "a@b.co");
+    for (const bad of [{ aud: "other" }, { iss: "https://evil" }, { exp: 1 }, { email_verified: false }]) assert.equal(a.googleClaims(jwt({ ...good, ...bad }), "id"), null);
+  } finally { await db.customer.deleteMany({ where: { email: mail } }); }
 });
 
-test("הרשמה חוזרת לא מחזירה לדיוור מי שהוסר, וקוד שפג מתחדש", async () => {
-  const { subscribe } = await import("../src/lib/promo");
-  const mail = `gone-${Date.now()}@example.com`;
+test("הנחת הרשמה: רק למחובר, להזמנה הראשונה, פעם אחת, בלי לחייב יותר ממה שהוצג", async () => {
+  const a = await import("../src/lib/account");
+  const mail = `member-${Date.now()}@example.com`, phone = "05" + String(Date.now()).slice(-8);
+  const before = await db.promoConfig.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });
+  await db.promoConfig.update({ where: { id: 1 }, data: { enabled: true, percent: 10, bundle: false } });
+  const c = await a.register(mail, "password123");
+  const cookie = `customer=${await a.createSession(c!.id)}`;
+  const p = await db.product.findFirstOrThrow({ where: { active: true, inStock: true, sizes: "" } });
+  let n = 0;
+  const post = async (over: Record<string, unknown> = {}, auth = cookie) => {
+    const res = await orders(new Request("http://x/api/orders", { method: "POST", headers: { "content-type": "application/json", cookie: auth, "x-forwarded-for": `10.7.0.${++n}` }, body: JSON.stringify({ lines: [{ productId: p.id, qty: 1 }], customerName: "בדיקה", email: mail, phone, address: "א 1", city: "חיפה", ...over }) }));
+    return { status: res.status, body: await res.json() };
+  };
+  const last = () => db.order.findFirstOrThrow({ where: { email: mail }, orderBy: { id: "desc" } });
   try {
-    await subscribe(mail);
-    await db.subscriber.update({ where: { email: mail }, data: { unsubscribedAt: new Date(), expiresAt: new Date(0) } });
-    const again = await subscribe(mail);
-    assert.ok(again.unsubscribedAt && again.expiresAt > new Date());
-  } finally { await db.subscriber.deleteMany({ where: { email: mail } }); }
+    assert.equal((await post({}, "")).status, 200);
+    assert.equal((await last()).discount, 0); // לא מחובר
+    await db.order.deleteMany({ where: { email: mail } });
+    const both = await Promise.all([post({ shownTotal: 1e9 }), post({ shownTotal: 1e9 })]);
+    assert.equal(both.filter((r) => r.status === 200).length >= 1, true);
+    const list = await db.order.findMany({ where: { email: mail } });
+    assert.equal(list.filter((o) => o.discount > 0).length, 1); // פעם אחת גם במקביל
+    const o = list.find((x) => x.discount > 0)!;
+    assert.equal(o.total, o.subtotal - o.discount + o.shipping);
+    const again = await post({ shownTotal: o.total });
+    assert.equal(again.status, 409); // הסל הציג הנחה שכבר נוצלה
+    assert.equal((await post()).status, 200);
+    assert.equal((await last()).discount, 0);
+  } finally {
+    await db.order.deleteMany({ where: { email: mail } });
+    await db.customer.deleteMany({ where: { email: mail } });
+    await db.promoConfig.update({ where: { id: 1 }, data: { enabled: before.enabled, percent: before.percent, bundle: before.bundle } });
+  }
 });
 
 test("אריזת מתנה נשמרת רק כשהיא מוצעת", async () => {

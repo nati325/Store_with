@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { priceLines } from "@/lib/orders";
 import { BUNDLE_NAME } from "@/lib/bundle";
-import { findCoupon, hasEarlierOrder, normalizeCode, releaseCoupon } from "@/lib/promo";
-import { hasNul, parseLines, validPhone } from "@/lib/input";
+import { couponKeyFor, memberPercent, releaseCoupon } from "@/lib/promo";
+import { customerByToken, CUSTOMER_COOKIE } from "@/lib/account";
+import { hasNul, parseLines, readCookie, validPhone } from "@/lib/input";
 import { allow, clientIp } from "@/lib/ratelimit";
 import { sendMail, siteUrl } from "@/lib/mail";
 import { formatILS } from "@/lib/pricing";
@@ -32,18 +33,15 @@ export async function POST(req: Request) {
   const before = await existing();
   if (before) return before;
 
-  const code = normalizeCode(body.coupon);
-  const badCoupon = (error: string) => NextResponse.json({ error, field: "coupon" }, { status: 400 });
-  const c = code ? await findCoupon(code) : null;
-  const priced = await priceLines(input, c && !("error" in c) ? c.percent : 0);
+  const customer = await customerByToken(readCookie(req, CUSTOMER_COOKIE));
+  const percent = await memberPercent(customer, body.email, body.phone);
+  const priced = await priceLines(input, percent);
   if (!priced.ok) return NextResponse.json({ error: "יש בסל פריטים שצריך לתקן (מידה, מלאי או כמות)" }, { status: 400 });
-  // כשהמבצע גדול מהקוד, הקוד לא משתתף בהזמנה ולכן גם לא חוסם אותה
-  if (c && priced.applied !== "bundle") {
-    if ("error" in c) return badCoupon(c.error!);
-    if (c.email !== body.email.trim().toLowerCase()) return badCoupon("הקוד אישי: צריך להזמין עם כתובת האימייל שאיתה נרשמתם");
-    if (await hasEarlierOrder(body.email, body.phone)) return badCoupon("ההנחה היא להזמנה הראשונה בלבד");
-    await releaseCoupon(code);
-  }
+  // לא מחייבים סכום אחר ממה שהלקוח ראה (למשל הנחת הרשמה שכבר נוצלה)
+  const changed = () => NextResponse.json({ error: "הסכום התעדכן: הנחת ההרשמה ניתנת להזמנה הראשונה בלבד. בדקו את הסיכום ושלחו שוב.", field: "total" }, { status: 409 });
+  if (typeof body.shownTotal === "number" && priced.total > body.shownTotal) return changed();
+  const key = customer && priced.applied === "member" ? couponKeyFor(customer.id) : null;
+  if (key) await releaseCoupon(key);
 
   const str = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
   const gift = body.gift === "on" && !!(await db.promoConfig.findUnique({ where: { id: 1 }, select: { giftWrap: true } }))?.giftWrap;
@@ -57,8 +55,8 @@ export async function POST(req: Request) {
       subtotal: priced.subtotal, shipping: priced.shipping, total: priced.total,
       discount: priced.discount,
       gift, giftNote: gift ? str(body.giftNote, 200) : "",
-      discountLabel: priced.applied === "bundle" ? BUNDLE_NAME : priced.applied === "coupon" ? `קוד ${code}` : "",
-      ...(priced.applied === "coupon" ? { couponCode: code, couponKey: code } : {}),
+      discountLabel: priced.applied === "bundle" ? BUNDLE_NAME : priced.applied === "member" ? `הנחת הרשמה ${percent}%` : "",
+      customerId: customer?.id, couponKey: key,
       items: { create: priced.lines.map((l) => ({ productId: l.productId, name: l.name, variant: l.variant, qty: l.qty, unitPrice: l.unitPrice })) },
     },
     include: { items: true },
@@ -68,7 +66,7 @@ export async function POST(req: Request) {
   catch (e) {
     const raced = (e as { code?: string }).code === "P2002" ? await existing() : null;
     if (raced) return raced;
-    if (code && (e as { code?: string; meta?: { target?: string[] } }).code === "P2002" && String((e as { meta?: { target?: string[] } }).meta?.target).includes("couponKey")) return badCoupon("הקוד כבר נוצל בהזמנה קודמת");
+    if (key && (e as { code?: string }).code === "P2002" && String((e as { meta?: { target?: string[] } }).meta?.target).includes("couponKey")) return changed();
     throw e;
   }
   const orderPage = `/order/${order.number}?t=${order.token}`;

@@ -62,11 +62,12 @@ model Order {
   shipping       Int
   total          Int
   discount       Int         @default(0) // הנחת קוד, מהמוצרים בלבד
-  couponCode     String      @default("")
+  customerId     Int?
+  customer       Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
   discountLabel  String      @default("")
   gift           Boolean     @default(false) // אריזת מתנה, ותעודת משלוח בלי מחירים
   giftNote       String      @default("")
-  couponKey      String?     @unique // תופס את הקוד: הזמנה אחת לכל קוד
+  couponKey      String?     @unique // תופס את הנחת ההרשמה: הזמנה אחת לכל חשבון
   lowProfileId   String      @default("")
   payIds         String      @default("") // כל דפי התשלום שנפתחו להזמנה, מופרדים בפסיק
   paidLpId       String      @default("") // דף התשלום שדרכו שולם
@@ -157,24 +158,41 @@ model HomeContent {
   updatedAt DateTime @updatedAt
 }
 
-/// הגדרת חלון ההרשמה עם ההנחה (שורה אחת). כבוי עד שבעל החנות מפעיל
+/// הנחת הרשמה ומבצעים (שורה אחת). כבוי עד שבעל החנות מפעיל
 model PromoConfig {
-  id      Int     @id
-  enabled Boolean @default(false)
-  percent Int     @default(10)
-  days    Int     @default(14)
-  bundle  Boolean @default(false) // 3 במחיר 2 על צמידים
+  id       Int     @id
+  enabled  Boolean @default(false) // חלון הרשמה והנחה להזמנה ראשונה
+  percent  Int     @default(10)
+  bundle   Boolean @default(false) // 3 במחיר 2 על צמידים
   giftWrap Boolean @default(false) // אריזת מתנה ללא תוספת
 }
 
-/// נרשמים לדיוור, עם ההסכמה שנתנו
+/// חשבון לקוח: אימייל וסיסמה, או Google
+model Customer {
+  id           Int               @id @default(autoincrement())
+  email        String            @unique
+  passwordHash String            @default("")
+  googleId     String?           @unique
+  createdAt    DateTime          @default(now())
+  sessions     CustomerSession[]
+  orders       Order[]
+}
+
+/// כניסות פעילות של לקוחות. נשמר רק גיבוב של המזהה שבעוגייה
+model CustomerSession {
+  id         String   @id
+  customerId Int
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+
+  @@index([customerId])
+}
+
+/// מי שסימן הסכמה לדיוור
 model Subscriber {
   id             Int       @id @default(autoincrement())
   email          String    @unique
-  code           String    @unique
   token          String    @unique // לקישור ההסרה
-  percent        Int
-  expiresAt      DateTime
   consentText    String
   consentAt      DateTime
   unsubscribedAt DateTime?

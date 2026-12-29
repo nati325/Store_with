@@ -13,6 +13,7 @@ import NavLinks from "@/components/NavLinks";
 import AnnounceBar, { type Note } from "@/components/AnnounceBar";
 import { BUNDLE_NAME } from "@/lib/bundle";
 import { estimateArrival, fmtDate } from "@/lib/delivery";
+import { currentCustomer, googleConfig } from "@/lib/account";
 import PromoPopup from "@/components/PromoPopup";
 import PromoLink from "@/components/PromoLink";
 import { consentText } from "@/lib/promoText";
@@ -36,11 +37,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const ship = shippingPolicy();
   const collections = await db.collection.findMany({ where: { active: true }, select: { slug: true, title: true }, orderBy: { id: "asc" } }).catch(() => []);
   const promo = await db.promoConfig.findUnique({ where: { id: 1 } }).catch(() => null);
+  const customer = await currentCustomer().catch(() => null);
   // רק הטבות שבאמת מופעלות ומחושבות בקופה
   const arrival = estimateArrival();
   const notes: Note[] = [
     ...(promo?.bundle ? [{ text: BUNDLE_NAME, href: "/shop?c=bead-bracelets" }] : []),
-    ...(promo?.enabled ? [{ text: `${promo.percent}% הנחה להזמנה ראשונה בהרשמה`, promo: true }] : []),
+    ...(promo?.enabled && !customer ? [{ text: `${promo.percent}% הנחה להזמנה ראשונה בהרשמה`, promo: true }] : []),
     { text: ship.freeOver > 0 ? `משלוח חינם בהזמנה מעל ${formatILS(ship.freeOver)}` : "משלוח עד הבית לכל הארץ", href: "/shipping" },
     ...(arrival ? [{ text: `הזמנה היום: צפוי להגיע עד ${fmtDate(arrival)}` }] : []),
     ...(promo?.giftWrap ? [{ text: "קונים במתנה? אריזה ללא תוספת" }] : []),
@@ -56,12 +58,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <header className="top">
             <div className="wrap bar">
               <div className="bar-start">
-                <MobileMenu collections={collections} />
+                <MobileMenu collections={collections} signedIn={!!customer} />
               </div>
               <Link href="/" className="logo"><Logo /><span className="sr-only">, דף הבית</span></Link>
               <NavLinks />
               <div className="bar-tools">
                 <Link href="/shop?focus=search" className="tool-link hide-sm">חיפוש</Link>
+                <Link href="/account" className="tool-link hide-sm">{customer ? "החשבון שלי" : "התחברות"}</Link>
                 <CartLink />
               </div>
             </div>
@@ -94,7 +97,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   <Link href="/#faq">שאלות נפוצות</Link>
                   <Link href="/size-guide">מדריך מידות</Link>
                   <Link href="/shipping">משלוחים והחלפות</Link>
-                  {promo?.enabled && <PromoLink percent={promo.percent} />}
+                  <Link href="/account">{customer ? "החשבון שלי" : "התחברות והרשמה"}</Link>
+                  {promo?.enabled && !customer && <PromoLink percent={promo.percent} />}
                 </div>
               </div>
             </div>
@@ -109,7 +113,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </div>
             </div>
           </footer>
-          {promo?.enabled && <PromoPopup percent={promo.percent} days={promo.days} consent={consentText(site.name)} bundle={promo.bundle} />}
+          {promo?.enabled && <PromoPopup percent={promo.percent} bundle={promo.bundle} signedIn={!!customer} google={!!googleConfig()} consent={consentText(site.name)} />}
           </StoreOnly>
           {site.plausibleDomain && <Script defer data-domain={site.plausibleDomain} src="https://plausible.io/js/script.js" strategy="afterInteractive" />}
         </CartProvider>

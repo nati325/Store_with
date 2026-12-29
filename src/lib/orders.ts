@@ -37,9 +37,9 @@ export async function priceLines(input: InLine[], percent = 0) {
   const eligible = promo?.bundle ? lines.flatMap((l) => { const p = products.find((x) => x.id === l.productId); return !l.error && p && inBundle(p) ? [{ price: l.unitPrice, qty: l.qty }] : []; }) : [];
   const bundle = bundleDiscount(eligible);
   const saleSkipped = !!promo?.bundle && lines.some((l) => { const p = products.find((x) => x.id === l.productId); return !!p && isBracelet(p) && !inBundle(p); });
-  // אין כפל מבצעים: נבחרת ההנחה הגדולה, וקוד שלא הופעל נשאר בתוקף
-  const coupon = discountFor(subtotal, percent);
-  const discount = Math.max(coupon, bundle.discount);
-  const applied: "bundle" | "coupon" | "" = !discount ? "" : bundle.discount >= coupon ? "bundle" : "coupon";
+  // אין כפל מבצעים: נבחרת ההנחה הגדולה, הנחת ההרשמה לא מצטברת למבצע
+  const member = discountFor(subtotal, percent);
+  const discount = Math.max(member, bundle.discount);
+  const applied: "bundle" | "member" | "" = !discount ? "" : bundle.discount >= member ? "bundle" : "member";
   return { lines, subtotal, shipping, discount, applied, oneShort: bundle.oneShort, saleSkipped, total: subtotal - discount + shipping, ok: lines.length > 0 && lines.every((l) => !l.error) };
 }
