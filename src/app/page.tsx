@@ -1,3 +1,5 @@
+import StoneStory from "@/components/StoneStory";
+import { formatILS } from "@/lib/pricing";
 import { CUSTOM_ALT, HOME_DEFAULTS } from "@/lib/home";
 import Link from "next/link";
 import { db } from "@/lib/db";
@@ -27,6 +29,7 @@ export default async function Home() {
   ]);
   const withImage = content ? await db.homeContent.count({ where: { id: 1, image: { not: null } } }) : 0;
   const title = content?.title || HOME_DEFAULTS.title;
+  const stone = products.find((p) => p.slug === "tigereye-bracelet");
 
   return (
     <>
@@ -42,7 +45,7 @@ export default async function Home() {
             : <picture>
                 {/* טלפון לאורך: חיתוך מרכזי צר, כדי לא להוריד את התמונה הרחבה */}
                 <source media="(max-width: 480px)" srcSet="/images/hero-phone.webp" />
-                <img className="hero-img" src="/images/hero.webp" srcSet="/images/hero-1400.webp 1400w, /images/hero.webp 2349w" sizes="(max-width: 760px) 700px, 1100px" alt={content?.alt || HOME_DEFAULTS.alt} width={2349} height={1568} fetchPriority="high" />
+                <img className="hero-img" src="/images/hero.webp" alt={content?.alt || HOME_DEFAULTS.alt} width={1024} height={1536} fetchPriority="high" />
               </picture>}
         </div>
         <div className="wrap hero-inner">
@@ -64,6 +67,15 @@ export default async function Home() {
           <Trust line />
         </div>
       </section>
+
+      {stone && (
+        <StoneStory>
+          <h2 id="story-h">{stone.name}</h2>
+          <p>{stone.material}</p>
+          <Link className="btn" href={`/products/${stone.slug}`}>לצפייה בצמיד · {formatILS(stone.price)}</Link>
+          <p className="stone-note">תמונה להמחשה בלבד</p>
+        </StoneStory>
+      )}
 
       <section className="cats" aria-labelledby="cats-h">
         <h2 id="cats-h" className="sr-only">לפי סוג</h2>
@@ -87,7 +99,7 @@ export default async function Home() {
               <li key={m.name}>
                 <Link href={`/shop?m=${m.key}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/images/products/${m.img}-detail-480.webp`} alt="" loading="lazy" width={80} height={80} />
+                  <img src={m.key === "stone" ? "/images/story/lava.webp" : `/images/products/${m.img}-detail-480.webp`} alt="" loading="lazy" width={80} height={80} />
                   <span><b>{m.name}</b><span>{m.text}</span></span>
                 </Link>
               </li>

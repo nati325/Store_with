@@ -107,7 +107,7 @@ header.top .wm-sub { display: none; }
 .hero { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); min-height: clamp(420px, calc(100svh - 110px), 720px); }
 .hero-media { grid-area: 1 / 2; position: relative; background: var(--panel); }
 .hero-media picture { display: contents; }
-.hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; }
+.hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 64%; }
 .hero-inner { grid-area: 1 / 1; display: flex; flex-direction: column; justify-content: center; padding-block: 32px; margin: 0; width: 100%; }
 .hero-copy { max-width: 34rem; min-width: 0; overflow-wrap: anywhere; }
 .hero-copy h1 { margin-bottom: 16px; }
@@ -119,7 +119,7 @@ header.top .wm-sub { display: none; }
 @media (max-width: 760px) {
   .hero { display: flex; flex-direction: column; min-height: 0; }
   .hero-media { height: min(45svh, 420px); flex: none; }
-  .hero-img { object-position: 52% 60%; }
+  .hero-img { object-position: 50% 55%; }
   .hero-inner { padding-block: 20px 8px; }
   .hero-copy h1 { margin-bottom: 8px; }
   .hero-copy .lead { font-size: 1rem; margin-bottom: 16px; }
@@ -672,3 +672,18 @@ html { scroll-padding-top: 116px; }
 @keyframes bar-in { from { transform: translateY(100%); } }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes cord-fill { from { transform: scaleX(var(--from)); } }
+/* מהאבן לצמיד */
+.stone { background: #1b1714; color: #f6f4ef; }
+.stone-stick { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 40px 20px; text-align: center; }
+.stone-frame { position: relative; width: min(100%, calc(100svh - 340px), 640px); min-width: 240px; aspect-ratio: 1; overflow: hidden; -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent); mask-image: radial-gradient(closest-side, #000 72%, transparent); }
+.stone-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.stone-frame img:not(:last-child) { opacity: 0; }
+.stone h2 { color: #fff; margin: 0; }
+.stone p { margin: 0; }
+.stone .btn { background: #f6f4ef; border-color: #f6f4ef; color: #1b1714; }
+.stone-note { font-size: .78rem; color: #b9b3a8; }
+.stone :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 600px) {
+  .stone { height: 260svh; }
+  .stone-stick { position: sticky; top: 0; height: 100svh; padding-block: 104px 16px; } /* הכותרת הדביקה מכסה את החלק העליון */
+}
