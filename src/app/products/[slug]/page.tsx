@@ -1,3 +1,4 @@
+import { BUNDLE_NAME, inBundle } from "@/lib/bundle";
 import { isAvailable, soldSizes } from "@/lib/stock";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -28,6 +29,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default async function ProductPage({ params }: { params: { slug: string } }) {
   const p = await db.product.findUnique({ where: { slug: params.slug }, include: { images: { select: { id: true }, orderBy: { id: "asc" } } } });
   if (!p || !p.active) notFound();
+  const bundleOn = (await db.promoConfig.findUnique({ where: { id: 1 }, select: { bundle: true } }))?.bundle;
   const related = (await db.product.findMany({ where: { active: true, category: p.category, NOT: { id: p.id } }, take: 4 }));
   const arrival = estimateArrival();
   const ship = shippingPolicy();
@@ -46,6 +48,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
             <b>{formatILS(p.price)}</b> <span className="muted">כולל מע״מ</span>
           </p>
           {!inStock && <p className="stock">אזל מהמלאי</p>}
+          {bundleOn && inStock && inBundle(p) && <p className="free-note">{BUNDLE_NAME}: הזול מהשלושה חינם</p>}
           <AddToCart productId={p.id} slug={p.slug} name={p.name} imageUrl={p.imageUrl} price={p.price} sizes={parseSizes(p.sizes)} sizeKind={p.sizeKind} inStock={inStock} soldOut={soldSizes(p)} whatsapp={site.whatsapp} spec={specRow(p)} />
           {p.description && <p className="pdp-desc">{p.description}</p>}
           {arrival && inStock && <p className="arrival">הזמנה היום צפויה להגיע עד <b>{fmtDate(arrival)}</b> ({shippingDays()} ימי עסקים, הערכה)</p>}

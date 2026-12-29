@@ -61,6 +61,10 @@ model Order {
   subtotal       Int
   shipping       Int
   total          Int
+  discount       Int         @default(0) // הנחת קוד, מהמוצרים בלבד
+  couponCode     String      @default("")
+  discountLabel  String      @default("")
+  couponKey      String?     @unique // תופס את הקוד: הזמנה אחת לכל קוד
   lowProfileId   String      @default("")
   payIds         String      @default("") // כל דפי התשלום שנפתחו להזמנה, מופרדים בפסיק
   paidLpId       String      @default("") // דף התשלום שדרכו שולם
@@ -149,4 +153,27 @@ model HomeContent {
   image     Bytes?
   imagePhone Bytes?
   updatedAt DateTime @updatedAt
+}
+
+/// הגדרת חלון ההרשמה עם ההנחה (שורה אחת). כבוי עד שבעל החנות מפעיל
+model PromoConfig {
+  id      Int     @id
+  enabled Boolean @default(false)
+  percent Int     @default(10)
+  days    Int     @default(14)
+  bundle  Boolean @default(false) // 3 במחיר 2 על צמידים
+}
+
+/// נרשמים לדיוור, עם ההסכמה שנתנו
+model Subscriber {
+  id             Int       @id @default(autoincrement())
+  email          String    @unique
+  code           String    @unique
+  token          String    @unique // לקישור ההסרה
+  percent        Int
+  expiresAt      DateTime
+  consentText    String
+  consentAt      DateTime
+  unsubscribedAt DateTime?
+  createdAt      DateTime  @default(now())
 }

@@ -68,6 +68,7 @@ export default async function AdminOrder({ params, searchParams }: { params: { i
         <div className="panel"><h2 className="h3">פריטים</h2>
           <table className="plain"><thead><tr><th scope="col">פריט</th><th scope="col">מידה</th><th scope="col">כמות</th><th scope="col">סה״כ</th></tr></thead>
             <tbody>{o.items.map((i) => (<tr key={i.id}><td>{i.name}</td><td>{i.variant || "—"}</td><td>{i.qty}</td><td>{formatILS(i.unitPrice * i.qty)}</td></tr>))}</tbody></table>
+          {o.discount > 0 && <div className="sum-row"><span>הנחה: {o.discountLabel}</span><span>{formatILS(-o.discount)}</span></div>}
           <div className="sum-row"><span>משלוח</span><span>{o.shipping ? formatILS(o.shipping) : "חינם"}</span></div>
           <div className="sum-row total"><span>סה״כ</span><span>{formatILS(o.total)}</span></div>
         </div>

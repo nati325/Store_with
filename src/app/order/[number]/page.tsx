@@ -42,6 +42,7 @@ export default async function OrderPage({ params, searchParams }: { params: { nu
           <thead><tr><th scope="col">פריט</th><th scope="col">כמות</th><th scope="col">מחיר</th></tr></thead>
           <tbody>{o.items.map((i) => (<tr key={i.id}><td>{i.name}{i.variant && <div className="muted">מידה: {i.variant}</div>}</td><td>{i.qty}</td><td>{formatILS(i.unitPrice * i.qty)}</td></tr>))}</tbody>
         </table>
+        {o.discount > 0 && <div className="sum-row"><span>הנחה: {o.discountLabel}</span><span>{formatILS(-o.discount)}</span></div>}
         <div className="sum-row"><span>משלוח</span><span>{o.shipping ? formatILS(o.shipping) : "חינם"}</span></div>
         <div className="sum-row total"><span>סה״כ</span><span>{formatILS(o.total)}</span></div>
         <p className="muted small">כולל מע״מ בסך {formatILS(vatPortion(o.total))}. משלוח אל: {o.address}, {o.city}.</p>

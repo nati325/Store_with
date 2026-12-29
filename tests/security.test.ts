@@ -79,3 +79,32 @@ test("שורת סל עם מידה שאזלה נדחית בשרת", async () => {
     await db.product.delete({ where: { id: p.id } });
   }
 });
+
+test("קוד הנחה: אישי, להזמנה ראשונה, פעם אחת, וההנחה מחושבת בשרת", async () => {
+  const { subscribe } = await import("../src/lib/promo");
+  const mail = `promo-${Date.now()}@example.com`, phone = "05" + String(Date.now()).slice(-8);
+  await db.promoConfig.upsert({ where: { id: 1 }, update: { percent: 10 }, create: { id: 1, percent: 10 } });
+  const s = await subscribe(mail);
+  assert.equal((await subscribe(mail.toUpperCase())).code, s.code);
+  const p = await db.product.findFirstOrThrow({ where: { active: true, inStock: true, sizes: "" } });
+  let n = 0;
+  const post = async (over: Record<string, string>) => {
+    const res = await orders(new Request("http://x/api/orders", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": `10.9.0.${++n}` }, body: JSON.stringify({ lines: [{ productId: p.id, qty: 1 }], customerName: "בדיקה", email: mail, phone, address: "א 1", city: "חיפה", coupon: s.code.toLowerCase(), ...over }) }));
+    return { status: res.status, body: await res.json() };
+  };
+  try {
+    assert.equal((await post({ email: "other@example.com" })).body.field, "coupon");
+    assert.equal((await post({ coupon: "SH-NOPE" })).body.field, "coupon");
+    const both = await Promise.all([post({}), post({})]);
+    assert.deepEqual(both.map((r) => r.status).sort(), [200, 400]);
+    const o = await db.order.findFirstOrThrow({ where: { email: mail } });
+    assert.equal(o.discount, Math.round(o.subtotal / 10));
+    assert.equal(o.total, o.subtotal - o.discount + o.shipping);
+    assert.equal((await post({})).status, 400);
+    await db.order.update({ where: { id: o.id }, data: { status: "CANCELLED" } });
+    assert.equal((await post({})).status, 200);
+  } finally {
+    await db.order.deleteMany({ where: { email: mail } });
+    await db.subscriber.deleteMany({ where: { email: mail } });
+  }
+});

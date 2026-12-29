@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { bundleDiscount, inBundle } from "./bundle";
 import assert from "node:assert/strict";
 import { allow } from "./ratelimit";
 import { csvCell, toCsv } from "./csv";
@@ -55,4 +56,18 @@ test("תאריך הגעה בימי עסקים (א׳-ה׳)", () => {
   assert.equal(parseMaxDays("2-4"), 4);
   assert.equal(addBusinessDays(thu, 1).getDay(), 0);
   assert.equal(estimateArrival(thu, "2-4")!.getDate(), 30); // א׳ 27, ב׳ 28, ג׳ 29, ד׳ 30
+});
+test("Cardcom: עם הנחה סכום השורות עדיין שווה לחיוב, בלי שורה שלילית", () => {
+  const lines = documentLines({ ...ord, discount: 3570 });
+  assert.equal(Math.round(lines.reduce((s, l) => s + l.TotalLineCost * 100, 0)), ord.total - 3570);
+  assert.ok(lines.every((l) => l.UnitCost > 0 && Math.round(l.UnitCost * l.Quantity * 100) === Math.round(l.TotalLineCost * 100)));
+});
+test("3 במחיר 2: הזול מכל שלושה חינם", () => {
+  assert.equal(bundleDiscount([{ price: 100, qty: 2 }]).discount, 0);
+  assert.ok(bundleDiscount([{ price: 100, qty: 2 }]).oneShort);
+  assert.equal(bundleDiscount([{ price: 300, qty: 1 }, { price: 100, qty: 1 }, { price: 200, qty: 1 }]).discount, 100);
+  assert.equal(bundleDiscount([{ price: 300, qty: 3 }, { price: 100, qty: 3 }]).discount, 200);
+  assert.ok(!inBundle({ category: "שרשראות", price: 1, compareAtPrice: 0 }));
+  assert.ok(!inBundle({ category: "צמידי עור וחבל", price: 90, compareAtPrice: 100 }));
+  assert.ok(inBundle({ category: "צמידי חרוזים", price: 90, compareAtPrice: 0 }));
 });

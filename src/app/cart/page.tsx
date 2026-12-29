@@ -5,7 +5,7 @@ import { useCart, lineKey } from "@/components/CartProvider";
 import ProductArt from "@/components/ProductArt";
 import { formatILS } from "@/lib/pricing";
 
-type Quote = { lines: { productId: number; variant: string; name: string; qty: number; unitPrice: number; lineTotal: number; error?: string }[]; subtotal: number; shipping: number; total: number; ok: boolean };
+type Quote = { lines: { productId: number; variant: string; name: string; qty: number; unitPrice: number; lineTotal: number; error?: string }[]; subtotal: number; shipping: number; total: number; ok: boolean; discount?: number; percent?: number; couponError?: string; applied?: string; oneShort?: boolean };
 const REQ_KEY = "shoresh-request";
 /** אותו טופס ואותו סל = אותו מזהה, כך ששליחה חוזרת לא יוצרת הזמנה נוספת. */
 function requestIdFor(sig: string): string {
@@ -24,14 +24,17 @@ export default function CartPage() {
   const [busy, setBusy] = useState(false);
   const [policy, setPolicy] = useState<Policy | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const [coupon, setCoupon] = useState(""); // מה שמוקלד
+  const [applied, setApplied] = useState(""); // מה שנבדק מול השרת
+  useEffect(() => { try { const c = localStorage.getItem("shoresh-coupon") || ""; setCoupon(c); setApplied(c); } catch {} }, []);
 
   useEffect(() => {
     if (!lines.length) { setQuote(null); return; }
     const t = setTimeout(() => {
-      fetch("/api/cart", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lines }) }).then((r) => r.json()).then(setQuote).catch(() => {});
+      fetch("/api/cart", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lines, coupon: applied }) }).then((r) => r.json()).then(setQuote).catch(() => {});
     }, 200);
     return () => clearTimeout(t);
-  }, [lines]);
+  }, [lines, applied]);
   useEffect(() => { fetch("/api/shipping").then((r) => r.json()).then(setPolicy).catch(() => {}); }, []);
   useEffect(() => {
     try {
@@ -43,14 +46,14 @@ export default function CartPage() {
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); setErr(""); setErrField(""); setBusy(true);
     const data = Object.fromEntries(new FormData(e.currentTarget).entries());
-    const failed = (msg: string, field = "") => { setBusy(false); setErr(msg); setErrField(field); if (field) (formRef.current?.elements.namedItem(field) as HTMLElement | null)?.focus(); };
+    const failed = (msg: string, field = "") => { setBusy(false); setErr(msg); setErrField(field); if (field) (field === "coupon" ? document.getElementById("coupon") : (formRef.current?.elements.namedItem(field) as HTMLElement | null))?.focus(); };
     let res: Response, j: { redirect?: string; error?: string; field?: string };
     try {
-      res = await fetch("/api/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...data, lines, requestId: requestIdFor(JSON.stringify([data, lines])) }) });
+      res = await fetch("/api/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...data, coupon: coupon.trim(), lines, requestId: requestIdFor(JSON.stringify([data, coupon.trim(), lines])) }) });
       j = await res.json().catch(() => ({}));
     } catch { return failed("אין חיבור לאינטרנט. הפרטים נשמרו כאן, נסו לשלוח שוב."); }
     if (!res.ok || !j.redirect) return failed(j.error ?? "שגיאה בשליחה. נסו שוב.", j.field);
-    try { sessionStorage.removeItem(REQ_KEY); } catch {}
+    try { sessionStorage.removeItem(REQ_KEY); if (coupon.trim()) localStorage.removeItem("shoresh-coupon"); } catch {}
     try { const keep: Record<string, string> = {}; for (const k of ["customerName", "email", "phone", "address", "city"]) keep[k] = String(data[k] ?? ""); localStorage.setItem("shoresh-contact", JSON.stringify(keep)); } catch {}
     window.location.href = j.redirect;
   }
@@ -110,11 +113,21 @@ export default function CartPage() {
         </div>
         <aside className="panel summary" aria-labelledby="sum-h">
           <h2 id="sum-h">סיכום</h2>
+          {quote?.oneShort && <p className="free-note">הוסיפו עוד צמיד אחד, והזול מהשלושה חינם</p>}
           {toFree > 0 && <p className="free-note">עוד {formatILS(toFree)} למשלוח חינם</p>}
           <div className="sum-row"><span>מוצרים</span><span>{quote ? formatILS(quote.subtotal) : "…"}</span></div>
+          {!!quote?.discount && <div className="sum-row"><span>{quote.applied === "bundle" ? "3 במחיר 2 על צמידים" : `הנחה ${quote.percent}%`}</span><span>{formatILS(-quote.discount)}</span></div>}
           <div className="sum-row"><span>משלוח</span><span>{quote ? (quote.shipping ? formatILS(quote.shipping) : "חינם") : "…"}</span></div>
           <div className="sum-row total"><span>לתשלום</span><span>{quote ? formatILS(quote.total) : "…"}</span></div>
           <p className="muted small">המחירים כוללים מע״מ.</p>
+          <div className="coupon">
+            <label htmlFor="coupon">קוד הנחה</label>
+            <div>
+              <input id="coupon" dir="ltr" autoComplete="off" autoCapitalize="characters" maxLength={20} value={coupon} onChange={(e) => setCoupon(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") setApplied(coupon.trim()); }} aria-invalid={errField === "coupon" || !!quote?.couponError || undefined} aria-describedby="coupon-msg" />
+              <button type="button" className="btn secondary small" onClick={() => setApplied(coupon.trim())}>הפעלה</button>
+            </div>
+            <p id="coupon-msg" role="status" className={quote?.couponError ? "error" : "muted small"}>{quote?.couponError ?? (!quote?.percent ? "" : quote.applied === "bundle" ? "אין כפל מבצעים: הופעלה ההנחה הגדולה יותר, והקוד נשמר לפעם אחרת." : "הקוד הופעל. הוא תקף עם האימייל שאיתו נרשמתם.")}</p>
+          </div>
           {policy?.arrival && <p className="arrival">צפוי להגיע עד <b>{policy.arrival}</b> (הערכה)</p>}
           {err && <p id="form-err" className="error" role="alert">{err}</p>}
           <button className="btn block" form="checkout" disabled={busy || !quote?.ok}>{busy ? (policy?.card ? "מעבירים לתשלום…" : "שולחים…") : policy?.card ? "לתשלום מאובטח" : "שליחת הזמנה"}</button>

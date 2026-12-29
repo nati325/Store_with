@@ -1,5 +1,7 @@
 import { isAvailable, soldSizes } from "./stock";
 import { db } from "./db";
+import { discountFor } from "./promo";
+import { bundleDiscount, inBundle } from "./bundle";
 import { shippingFor } from "./pricing";
 import { parseSizes } from "./sizes";
 
@@ -8,7 +10,7 @@ export type PricedLine = { productId: number; slug: string; name: string; varian
 export const MAX_QTY = 20;
 
 /** מחשב את העגלה בשרת: מחיר, מלאי, מידה תקינה וכמות. הלקוח לא קובע מחיר. */
-export async function priceLines(input: InLine[]) {
+export async function priceLines(input: InLine[], percent = 0) {
   const products = await db.product.findMany({ where: { id: { in: input.map((l) => l.productId) }, active: true } });
   const lines: PricedLine[] = input.map((l) => {
     const p = products.find((x) => x.id === l.productId);
@@ -30,5 +32,13 @@ export async function priceLines(input: InLine[]) {
   for (const l of lines) if (!l.error && totals.get(`${l.productId}|${l.variant}`)! > MAX_QTY) l.error = `כמות בין 1 ל-${MAX_QTY}`;
   const subtotal = lines.reduce((s, l) => s + (l.error ? 0 : l.lineTotal), 0);
   const shipping = shippingFor(subtotal);
-  return { lines, subtotal, shipping, total: subtotal + shipping, ok: lines.length > 0 && lines.every((l) => !l.error) };
+  // ההנחה לא משנה את סף המשלוח החינם
+  const promo = await db.promoConfig.findUnique({ where: { id: 1 }, select: { bundle: true } });
+  const eligible = promo?.bundle ? lines.flatMap((l) => { const p = products.find((x) => x.id === l.productId); return !l.error && p && inBundle(p) ? [{ price: l.unitPrice, qty: l.qty }] : []; }) : [];
+  const bundle = bundleDiscount(eligible);
+  // אין כפל מבצעים: נבחרת ההנחה הגדולה, וקוד שלא הופעל נשאר בתוקף
+  const coupon = discountFor(subtotal, percent);
+  const discount = Math.max(coupon, bundle.discount);
+  const applied: "bundle" | "coupon" | "" = !discount ? "" : bundle.discount >= coupon ? "bundle" : "coupon";
+  return { lines, subtotal, shipping, discount, applied, oneShort: bundle.oneShort, total: subtotal - discount + shipping, ok: lines.length > 0 && lines.every((l) => !l.error) };
 }

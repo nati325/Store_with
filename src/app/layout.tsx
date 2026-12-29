@@ -10,6 +10,12 @@ import { site, whatsappLink } from "@/lib/site";
 import Logo from "@/components/Logo";
 import MobileMenu from "@/components/MobileMenu";
 import NavLinks from "@/components/NavLinks";
+import AnnounceBar, { type Note } from "@/components/AnnounceBar";
+import { BUNDLE_NAME } from "@/lib/bundle";
+import { estimateArrival, fmtDate } from "@/lib/delivery";
+import PromoPopup from "@/components/PromoPopup";
+import PromoLink from "@/components/PromoLink";
+import { consentText } from "@/lib/promoText";
 import { CATEGORIES } from "@/lib/catalog";
 import { shippingPolicy, formatILS } from "@/lib/pricing";
 import { db } from "@/lib/db";
@@ -29,13 +35,23 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const wa = whatsappLink("שלום, יש לי שאלה על תכשיט");
   const ship = shippingPolicy();
   const collections = await db.collection.findMany({ where: { active: true }, select: { slug: true, title: true }, orderBy: { id: "asc" } }).catch(() => []);
+  const promo = await db.promoConfig.findUnique({ where: { id: 1 } }).catch(() => null);
+  // רק הטבות שבאמת מופעלות ומחושבות בקופה
+  const arrival = estimateArrival();
+  const notes: Note[] = [
+    ...(promo?.bundle ? [{ text: BUNDLE_NAME, href: "/shop?c=bead-bracelets" }] : []),
+    ...(promo?.enabled ? [{ text: `${promo.percent}% הנחה להזמנה ראשונה בהרשמה`, promo: true }] : []),
+    { text: ship.freeOver > 0 ? `משלוח חינם בהזמנה מעל ${formatILS(ship.freeOver)}` : "משלוח עד הבית לכל הארץ", href: "/shipping" },
+    { text: "המידה לא התאימה? כתבו לנו ונחליף", href: "/contact" },
+    ...(arrival ? [{ text: `הזמנה היום: צפוי להגיע עד ${fmtDate(arrival)}` }] : []),
+  ].slice(0, 4);
   return (
     <html lang="he" dir="rtl" className={`${sans.variable}`}>
       <body>
         <CartProvider>
           <a href="#main" className="skip">דילוג לתוכן</a>
           <StoreOnly>
-          <div className="announce" role="note">{ship.freeOver > 0 ? `משלוח חינם בהזמנה מעל ${formatILS(ship.freeOver)}` : "משלוח עד הבית לכל הארץ"}</div>
+          <AnnounceBar notes={notes} />
           <header className="top">
             <div className="wrap bar">
               <div className="bar-start">
@@ -77,6 +93,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   <Link href="/#faq">שאלות נפוצות</Link>
                   <Link href="/size-guide">מדריך מידות</Link>
                   <Link href="/shipping">משלוחים והחלפות</Link>
+                  {promo?.enabled && <PromoLink percent={promo.percent} />}
                 </div>
               </div>
             </div>
@@ -91,6 +108,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </div>
             </div>
           </footer>
+          {promo?.enabled && <PromoPopup percent={promo.percent} days={promo.days} consent={consentText(site.name)} />}
           </StoreOnly>
           {site.plausibleDomain && <Script defer data-domain={site.plausibleDomain} src="https://plausible.io/js/script.js" strategy="afterInteractive" />}
         </CartProvider>

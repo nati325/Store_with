@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { priceLines } from "@/lib/orders";
+import { BUNDLE_NAME } from "@/lib/bundle";
+import { findCoupon, hasEarlierOrder, normalizeCode } from "@/lib/promo";
 import { hasNul, parseLines, validPhone } from "@/lib/input";
 import { allow, clientIp } from "@/lib/ratelimit";
 import { sendMail, siteUrl } from "@/lib/mail";
@@ -30,7 +32,18 @@ export async function POST(req: Request) {
   const before = await existing();
   if (before) return before;
 
-  const priced = await priceLines(input);
+  const code = normalizeCode(body.coupon);
+  const badCoupon = (error: string) => NextResponse.json({ error, field: "coupon" }, { status: 400 });
+  let percent = 0;
+  if (code) {
+    const c = await findCoupon(code);
+    if ("error" in c) return badCoupon(c.error!);
+    if (c.email !== body.email.trim().toLowerCase()) return badCoupon("הקוד אישי: צריך להזמין עם כתובת האימייל שאיתה נרשמתם");
+    if (await hasEarlierOrder(body.email, body.phone)) return badCoupon("ההנחה היא להזמנה הראשונה בלבד");
+    percent = c.percent;
+    await db.order.updateMany({ where: { couponKey: code, status: "CANCELLED" }, data: { couponKey: null } });
+  }
+  const priced = await priceLines(input, percent);
   if (!priced.ok) return NextResponse.json({ error: "יש בסל פריטים שצריך לתקן (מידה, מלאי או כמות)" }, { status: 400 });
 
   const str = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
@@ -42,6 +55,9 @@ export async function POST(req: Request) {
       customerName: str(body.customerName, 120), email: str(body.email, 160), phone: str(body.phone, 30),
       address: str(body.address, 200), city: str(body.city, 80), notes: str(body.notes, 500),
       subtotal: priced.subtotal, shipping: priced.shipping, total: priced.total,
+      discount: priced.discount,
+      discountLabel: priced.applied === "bundle" ? BUNDLE_NAME : priced.applied === "coupon" ? `קוד ${code}` : "",
+      ...(priced.applied === "coupon" ? { couponCode: code, couponKey: code } : {}),
       items: { create: priced.lines.map((l) => ({ productId: l.productId, name: l.name, variant: l.variant, qty: l.qty, unitPrice: l.unitPrice })) },
     },
     include: { items: true },
@@ -51,6 +67,7 @@ export async function POST(req: Request) {
   catch (e) {
     const raced = (e as { code?: string }).code === "P2002" ? await existing() : null;
     if (raced) return raced;
+    if (code && (e as { code?: string; meta?: { target?: string[] } }).code === "P2002" && String((e as { meta?: { target?: string[] } }).meta?.target).includes("couponKey")) return badCoupon("הקוד כבר נוצל בהזמנה קודמת");
     throw e;
   }
   const orderPage = `/order/${order.number}?t=${order.token}`;
@@ -68,7 +85,7 @@ export async function POST(req: Request) {
   // בלי סליקה מוגדרת: ההזמנה נשמרת כממתינה לתשלום, ומתאמים תשלום ידנית
   const items = order.items.map((i) => `- ${i.name}${i.variant ? ` (${i.variant})` : ""} × ${i.qty}`).join("\n");
   await Promise.all([
-    sendMail({ to: order.email, subject: `קיבלנו את ההזמנה ${order.number}`, text: `שלום ${order.customerName},\n\nקיבלנו את ההזמנה ונחזור אליכם לתיאום תשלום.\n\n${items}\n\nסה״כ: ${formatILS(order.total)}\n${orderLink(order)}${mailFooter()}` }),
+    sendMail({ to: order.email, subject: `קיבלנו את ההזמנה ${order.number}`, text: `שלום ${order.customerName},\n\nקיבלנו את ההזמנה ונחזור אליכם לתיאום תשלום.\n\n${items}\n\n${order.discount ? `הנחה: ${formatILS(order.discount)}-\n` : ""}סה״כ: ${formatILS(order.total)}\n${orderLink(order)}${mailFooter()}` }),
     sendMail({ to: process.env.ADMIN_EMAIL || "", subject: `הזמנה חדשה (ממתינה לתשלום): ${order.number}`, text: `${order.customerName} ${order.phone}\n${items}\nסה״כ: ${formatILS(order.total)}\n${siteUrl()}/admin/orders/${order.id}` }),
   ]);
   return NextResponse.json({ redirect: orderPage, number: order.number, token: order.token });

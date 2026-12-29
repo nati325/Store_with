@@ -24,12 +24,24 @@ export function cardcomConfig(): CardcomConfig | null {
 
 type OrderLike = {
   number: string; token: string; customerName: string; email: string; phone: string; address: string; city: string;
-  total: number; shipping: number; items: { name: string; variant: string; qty: number; unitPrice: number }[];
+  total: number; shipping: number; discount?: number; items: { name: string; variant: string; qty: number; unitPrice: number }[];
 };
 
 /** שורות המסמך. המחירים כבר כוללים מע״מ, וסכום השורות שווה בדיוק לסכום החיוב. */
-export function documentLines(o: Pick<OrderLike, "items" | "shipping">) {
+export function documentLines(o: Pick<OrderLike, "items" | "shipping" | "discount">) {
   const lines = o.items.map((i) => ({ Description: i.variant ? `${i.name} (${i.variant})` : i.name, Quantity: i.qty, UnitCost: i.unitPrice / 100, TotalLineCost: (i.unitPrice * i.qty) / 100 }));
+  if (o.discount) {
+    // בלי שורה שלילית: ההנחה מתחלקת בין שורות המוצרים, והשארית בשורה האחרונה
+    const gross = o.items.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+    let left = o.discount;
+    lines.forEach((l, n) => {
+      const full = o.items[n].unitPrice * o.items[n].qty;
+      const cut = n === lines.length - 1 ? left : Math.round((o.discount! * full) / gross);
+      left -= cut;
+      const net = (full - cut) / 100;
+      Object.assign(l, { Description: `${l.Description} × ${l.Quantity} (אחרי הנחה)`, Quantity: 1, UnitCost: net, TotalLineCost: net });
+    });
+  }
   if (o.shipping > 0) lines.push({ Description: "משלוח", Quantity: 1, UnitCost: o.shipping / 100, TotalLineCost: o.shipping / 100 });
   return lines;
 }

@@ -18,6 +18,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <Link href="/admin/messages">פניות</Link>
             <Link href="/admin/social">המלצות</Link>
             <Link href="/admin/home">דף הבית</Link>
+            <Link href="/admin/promo">מבצעים ונרשמים</Link>
           </>
         )}
         <Link href="/">לחנות</Link>
