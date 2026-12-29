@@ -10,13 +10,13 @@ import { faq } from "@/lib/faq";
 import { cardcomConfig } from "@/lib/cardcom";
 import { CATEGORIES } from "@/lib/catalog";
 
-const TILE: Record<string, string> = { necklaces: "wood-leather-necklace", "bead-bracelets": "tigereye-bracelet", "leather-rope": "braided-leather", "pendants-rings": "steel-ring" };
+const TILE: Record<string, string> = { necklaces: "/images/story/cat-necklaces.webp", "bead-bracelets": "/images/story/cat-beads.webp", "leather-rope": "/images/story/cat-leather.webp", "pendants-rings": "/images/products/steel-ring.webp" };
 
 const MATS = [
-  { key: "stone", name: "אבן", img: "lava-bracelet", text: "לבה, עין הנמר ואוניקס. אין שתי אבנים זהות." },
-  { key: "wood", name: "עץ", img: "wood-bracelet", text: "קל וחם. הגוון מעמיק עם השימוש." },
-  { key: "leather", name: "עור", img: "braided-leather", text: "קלוע, עם סוגר פלדה מוברשת." },
-  { key: "rope", name: "חבל", img: "waxed-rope", text: "חבל שעווה עם קשר שמתכוונן ליד." },
+  { key: "stone", name: "אבן", img: "lava", text: "לבה, עין הנמר ואוניקס. אין שתי אבנים זהות." },
+  { key: "wood", name: "עץ", img: "wood", text: "קל וחם. הגוון מעמיק עם השימוש." },
+  { key: "leather", name: "עור", img: "leather", text: "קלוע, עם סוגר פלדה מוברשת." },
+  { key: "rope", name: "חבל", img: "rope", text: "חבל שעווה עם קשר שמתכוונן ליד." },
 ];
 
 export const dynamic = "force-dynamic";
@@ -82,7 +82,7 @@ export default async function Home() {
         {CATEGORIES.map((c) => (
           <Link key={c.slug} href={`/shop?c=${c.slug}`} className="cat-tile">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/images/products/${TILE[c.slug]}.webp`} alt="" loading="lazy" width={1000} height={1250} />
+            <img src={TILE[c.slug]} alt="" loading="lazy" width={800} height={800} />
             <span className="cat-text"><span className="cat-name">{c.name}</span><span className="cat-blurb">{c.blurb}</span></span>
           </Link>
         ))}
@@ -99,7 +99,7 @@ export default async function Home() {
               <li key={m.name}>
                 <Link href={`/shop?m=${m.key}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={m.key === "stone" ? "/images/story/lava.webp" : `/images/products/${m.img}-detail-480.webp`} alt="" loading="lazy" width={80} height={80} />
+                  <img src={`/images/story/${m.img}.webp`} alt="" loading="lazy" width={80} height={80} />
                   <span><b>{m.name}</b><span>{m.text}</span></span>
                 </Link>
               </li>
