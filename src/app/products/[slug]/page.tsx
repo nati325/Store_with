@@ -1,4 +1,4 @@
-import { BUNDLE_NAME, inBundle } from "@/lib/bundle";
+import { BUNDLE_NAME, inBundle, isBracelet } from "@/lib/bundle";
 import { isAvailable, soldSizes } from "@/lib/stock";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -48,7 +48,8 @@ export default async function ProductPage({ params }: { params: { slug: string }
             <b>{formatILS(p.price)}</b> <span className="muted">כולל מע״מ</span>
           </p>
           {!inStock && <p className="stock">אזל מהמלאי</p>}
-          {bundleOn && inStock && inBundle(p) && <p className="free-note">{BUNDLE_NAME}: הזול מהשלושה חינם</p>}
+          {bundleOn && inStock && inBundle(p) && <p className="free-note">{BUNDLE_NAME}: הזול מהשלושה חינם (לא כולל פריטים במבצע)</p>}
+          {bundleOn && isBracelet(p) && !inBundle(p) && <p className="muted small">פריט במבצע: לא נכלל ב-3 במחיר 2</p>}
           <AddToCart productId={p.id} slug={p.slug} name={p.name} imageUrl={p.imageUrl} price={p.price} sizes={parseSizes(p.sizes)} sizeKind={p.sizeKind} inStock={inStock} soldOut={soldSizes(p)} whatsapp={site.whatsapp} spec={specRow(p)} />
           {p.description && <p className="pdp-desc">{p.description}</p>}
           {arrival && inStock && <p className="arrival">הזמנה היום צפויה להגיע עד <b>{fmtDate(arrival)}</b> ({shippingDays()} ימי עסקים, הערכה)</p>}

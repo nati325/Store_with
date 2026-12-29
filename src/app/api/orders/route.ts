@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { priceLines } from "@/lib/orders";
 import { BUNDLE_NAME } from "@/lib/bundle";
-import { findCoupon, hasEarlierOrder, normalizeCode } from "@/lib/promo";
+import { findCoupon, hasEarlierOrder, normalizeCode, releaseCoupon } from "@/lib/promo";
 import { hasNul, parseLines, validPhone } from "@/lib/input";
 import { allow, clientIp } from "@/lib/ratelimit";
 import { sendMail, siteUrl } from "@/lib/mail";
@@ -34,17 +34,16 @@ export async function POST(req: Request) {
 
   const code = normalizeCode(body.coupon);
   const badCoupon = (error: string) => NextResponse.json({ error, field: "coupon" }, { status: 400 });
-  let percent = 0;
-  if (code) {
-    const c = await findCoupon(code);
+  const c = code ? await findCoupon(code) : null;
+  const priced = await priceLines(input, c && !("error" in c) ? c.percent : 0);
+  if (!priced.ok) return NextResponse.json({ error: "יש בסל פריטים שצריך לתקן (מידה, מלאי או כמות)" }, { status: 400 });
+  // כשהמבצע גדול מהקוד, הקוד לא משתתף בהזמנה ולכן גם לא חוסם אותה
+  if (c && priced.applied !== "bundle") {
     if ("error" in c) return badCoupon(c.error!);
     if (c.email !== body.email.trim().toLowerCase()) return badCoupon("הקוד אישי: צריך להזמין עם כתובת האימייל שאיתה נרשמתם");
     if (await hasEarlierOrder(body.email, body.phone)) return badCoupon("ההנחה היא להזמנה הראשונה בלבד");
-    percent = c.percent;
-    await db.order.updateMany({ where: { couponKey: code, status: "CANCELLED" }, data: { couponKey: null } });
+    await releaseCoupon(code);
   }
-  const priced = await priceLines(input, percent);
-  if (!priced.ok) return NextResponse.json({ error: "יש בסל פריטים שצריך לתקן (מידה, מלאי או כמות)" }, { status: 400 });
 
   const str = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
   const number = "SH-" + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 1296).toString(36).toUpperCase().padStart(2, "0");

@@ -12,11 +12,13 @@ let waited = 0; // נספר לאורך כל הגלישה, גם אחרי מעבר
 const hidden = () => {
   try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); return !!s && (s.joined || Date.now() - s.t < 30 * 86400000); } catch { return false; }
 };
-const remember = (joined: boolean) => { try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), joined })); } catch {} };
+const remember = (joined: boolean) => {
+  try { const was = JSON.parse(localStorage.getItem(KEY) || "null")?.joined; localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), joined: joined || !!was })); } catch {}
+};
 
 type Done = { code: string; percent: number; until: string };
 
-export default function PromoPopup({ percent, days, consent }: { percent: number; days: number; consent: string }) {
+export default function PromoPopup({ percent, days, consent, bundle }: { percent: number; days: number; consent: string; bundle: boolean }) {
   const path = usePathname();
   const [open, setOpen] = useState<"" | "auto" | "asked">("");
   const [done, setDone] = useState<Done | null>(null);
@@ -53,13 +55,13 @@ export default function PromoPopup({ percent, days, consent }: { percent: number
       d.show();
       if (open === "auto") { (document.activeElement as HTMLElement | null)?.blur(); before?.focus({ preventScroll: true }); }
     }
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector("dialog[open]:not(.promo)")) close(); };
     document.addEventListener("keydown", esc);
     return () => { document.removeEventListener("keydown", esc); };
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function close() {
-    remember(!!done);
+    remember(false); // מי שנרשם נשאר רשום
     ref.current?.close();
     setOpen(""); setErr(""); setErrField("");
   }
@@ -85,7 +87,7 @@ export default function PromoPopup({ percent, days, consent }: { percent: number
           <h2 id="promo-h">נרשמתם. הקוד שלכם:</h2>
           <p className="promo-code" dir="ltr">{done.code}</p>
           <p>{done.percent}% הנחה, בתוקף עד {done.until}. הקוד יופיע אוטומטית בסל, בהזמנה עם אותה כתובת אימייל.</p>
-          <button type="button" className="btn block" onClick={close}>להמשיך לקנות</button>
+          <button type="button" className="btn block" onClick={close} autoFocus>להמשיך לקנות</button>
         </div>
       ) : (
         <>
@@ -99,7 +101,7 @@ export default function PromoPopup({ percent, days, consent }: { percent: number
             {err && <p id="promo-err" className="error" role="alert">{err}</p>}
             <button className="btn block" disabled={busy}>{busy ? "שולחים…" : "לקבלת הקוד"}</button>
           </form>
-          <p className="promo-terms">ההנחה על המוצרים (לא על המשלוח), חד פעמית, בתוקף {days} ימים. <Link href="/privacy" className="ul" onClick={close}>פרטיות</Link></p>
+          <p className="promo-terms">ההנחה על המוצרים (לא על המשלוח), חד פעמית, בתוקף {days} ימים{bundle && ", בלי כפל מבצעים"}. <Link href="/privacy" className="ul" onClick={close}>פרטיות</Link></p>
           <button type="button" className="linkbtn promo-later" onClick={close}>לא עכשיו</button>
         </>
       )}

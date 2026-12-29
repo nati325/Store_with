@@ -721,3 +721,10 @@ dialog.promo::backdrop { background: rgba(20,20,18,.45); }
 .coupon p { margin: 4px 0 0; }
 .foot-contact .linkbtn { color: #dedbd3; text-align: start; min-height: 44px; }
 @media (hover: hover) { .foot-contact .linkbtn:hover { color: #fff; } }
+body:has(.drawer.open) dialog.promo { visibility: hidden; }
+@media (max-width: 360px), (max-height: 620px) and (max-width: 760px) {
+  dialog.promo { max-height: 56svh; padding-top: 12px; }
+  dialog.promo h2 { font-size: 1.1rem; }
+  .promo p, .promo .check-row { font-size: .82rem; margin-bottom: 6px; }
+  .promo input[type="email"] { margin-bottom: 6px; min-height: 40px; }
+}

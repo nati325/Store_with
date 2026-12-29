@@ -108,7 +108,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </div>
             </div>
           </footer>
-          {promo?.enabled && <PromoPopup percent={promo.percent} days={promo.days} consent={consentText(site.name)} />}
+          {promo?.enabled && <PromoPopup percent={promo.percent} days={promo.days} consent={consentText(site.name)} bundle={promo.bundle} />}
           </StoreOnly>
           {site.plausibleDomain && <Script defer data-domain={site.plausibleDomain} src="https://plausible.io/js/script.js" strategy="afterInteractive" />}
         </CartProvider>

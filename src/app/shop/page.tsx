@@ -1,3 +1,4 @@
+import { BUNDLE_NAME, isBracelet } from "@/lib/bundle";
 import { isAvailable } from "@/lib/stock";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -18,6 +19,7 @@ export default async function Shop({ searchParams: raw }: { searchParams: Record
   // פרמטר שחוזר פעמיים בכתובת מגיע כמערך; לוקחים את הראשון
   const searchParams = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v])) as { c?: string; q?: string; sort?: string; focus?: string } & Filters;
   const cat = categoryBySlug(searchParams.c);
+  const bundleOn = (!cat || isBracelet({ category: cat.name })) && (await db.promoConfig.findUnique({ where: { id: 1 }, select: { bundle: true } }))?.bundle;
   const q = (searchParams.q ?? "").trim().toLowerCase();
   let products = await db.product.findMany({ where: { active: true, ...(cat ? { category: cat.name } : {}) }, orderBy: [{ featured: "desc" }, { id: "asc" }] });
   if (q) products = products.filter((p) => (p.name + " " + p.material + " " + p.description + " " + p.category).toLowerCase().includes(q));
@@ -45,6 +47,7 @@ export default async function Shop({ searchParams: raw }: { searchParams: Record
       <header className="shop-head">
         <h1>{title}</h1>
         <p>{cat ? cat.intro : "תכשיטים פשוטים לגבר מאבן, עץ, עור וחבל. שרשרת עם כמה חרוזים, צמיד שלא מורידים."}</p>
+        {bundleOn && <p className="free-note">{BUNDLE_NAME}: הזול מהשלושה חינם. לא כולל פריטים במבצע.</p>}
       </header>
             <nav className="chips" aria-label="קטגוריות">
         <Link className="chip" href="/shop" aria-current={!cat ? "page" : undefined}>הכל</Link>

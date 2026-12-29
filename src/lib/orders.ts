@@ -1,7 +1,7 @@
 import { isAvailable, soldSizes } from "./stock";
 import { db } from "./db";
 import { discountFor } from "./promo";
-import { bundleDiscount, inBundle } from "./bundle";
+import { bundleDiscount, inBundle, isBracelet } from "./bundle";
 import { shippingFor } from "./pricing";
 import { parseSizes } from "./sizes";
 
@@ -36,9 +36,10 @@ export async function priceLines(input: InLine[], percent = 0) {
   const promo = await db.promoConfig.findUnique({ where: { id: 1 }, select: { bundle: true } });
   const eligible = promo?.bundle ? lines.flatMap((l) => { const p = products.find((x) => x.id === l.productId); return !l.error && p && inBundle(p) ? [{ price: l.unitPrice, qty: l.qty }] : []; }) : [];
   const bundle = bundleDiscount(eligible);
+  const saleSkipped = !!promo?.bundle && lines.some((l) => { const p = products.find((x) => x.id === l.productId); return !!p && isBracelet(p) && !inBundle(p); });
   // אין כפל מבצעים: נבחרת ההנחה הגדולה, וקוד שלא הופעל נשאר בתוקף
   const coupon = discountFor(subtotal, percent);
   const discount = Math.max(coupon, bundle.discount);
   const applied: "bundle" | "coupon" | "" = !discount ? "" : bundle.discount >= coupon ? "bundle" : "coupon";
-  return { lines, subtotal, shipping, discount, applied, oneShort: bundle.oneShort, total: subtotal - discount + shipping, ok: lines.length > 0 && lines.every((l) => !l.error) };
+  return { lines, subtotal, shipping, discount, applied, oneShort: bundle.oneShort, saleSkipped, total: subtotal - discount + shipping, ok: lines.length > 0 && lines.every((l) => !l.error) };
 }

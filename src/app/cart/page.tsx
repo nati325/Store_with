@@ -5,7 +5,7 @@ import { useCart, lineKey } from "@/components/CartProvider";
 import ProductArt from "@/components/ProductArt";
 import { formatILS } from "@/lib/pricing";
 
-type Quote = { lines: { productId: number; variant: string; name: string; qty: number; unitPrice: number; lineTotal: number; error?: string }[]; subtotal: number; shipping: number; total: number; ok: boolean; discount?: number; percent?: number; couponError?: string; applied?: string; oneShort?: boolean };
+type Quote = { lines: { productId: number; variant: string; name: string; qty: number; unitPrice: number; lineTotal: number; error?: string }[]; subtotal: number; shipping: number; total: number; ok: boolean; discount?: number; percent?: number; couponError?: string; applied?: string; oneShort?: boolean; saleSkipped?: boolean };
 const REQ_KEY = "shoresh-request";
 /** אותו טופס ואותו סל = אותו מזהה, כך ששליחה חוזרת לא יוצרת הזמנה נוספת. */
 function requestIdFor(sig: string): string {
@@ -26,12 +26,14 @@ export default function CartPage() {
   const formRef = useRef<HTMLFormElement>(null);
   const [coupon, setCoupon] = useState(""); // מה שמוקלד
   const [applied, setApplied] = useState(""); // מה שנבדק מול השרת
+  const [quoted, setQuoted] = useState(""); // הקוד שלפיו חושב הסיכום שמוצג
+  useEffect(() => { const t = setTimeout(() => setApplied(coupon.trim()), 600); return () => clearTimeout(t); }, [coupon]);
   useEffect(() => { try { const c = localStorage.getItem("shoresh-coupon") || ""; setCoupon(c); setApplied(c); } catch {} }, []);
 
   useEffect(() => {
     if (!lines.length) { setQuote(null); return; }
     const t = setTimeout(() => {
-      fetch("/api/cart", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lines, coupon: applied }) }).then((r) => r.json()).then(setQuote).catch(() => {});
+      fetch("/api/cart", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lines, coupon: applied }) }).then((r) => r.json()).then((j) => { setQuote(j); setQuoted(applied); }).catch(() => {});
     }, 200);
     return () => clearTimeout(t);
   }, [lines, applied]);
@@ -114,6 +116,7 @@ export default function CartPage() {
         <aside className="panel summary" aria-labelledby="sum-h">
           <h2 id="sum-h">סיכום</h2>
           {quote?.oneShort && <p className="free-note">הוסיפו עוד צמיד אחד, והזול מהשלושה חינם</p>}
+          {quote?.saleSkipped && <p className="muted small">צמידים שכבר במבצע לא נכללים ב-3 במחיר 2.</p>}
           {toFree > 0 && <p className="free-note">עוד {formatILS(toFree)} למשלוח חינם</p>}
           <div className="sum-row"><span>מוצרים</span><span>{quote ? formatILS(quote.subtotal) : "…"}</span></div>
           {!!quote?.discount && <div className="sum-row"><span>{quote.applied === "bundle" ? "3 במחיר 2 על צמידים" : `הנחה ${quote.percent}%`}</span><span>{formatILS(-quote.discount)}</span></div>}
@@ -126,11 +129,11 @@ export default function CartPage() {
               <input id="coupon" dir="ltr" autoComplete="off" autoCapitalize="characters" maxLength={20} value={coupon} onChange={(e) => setCoupon(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") setApplied(coupon.trim()); }} aria-invalid={errField === "coupon" || !!quote?.couponError || undefined} aria-describedby="coupon-msg" />
               <button type="button" className="btn secondary small" onClick={() => setApplied(coupon.trim())}>הפעלה</button>
             </div>
-            <p id="coupon-msg" role="status" className={quote?.couponError ? "error" : "muted small"}>{quote?.couponError ?? (!quote?.percent ? "" : quote.applied === "bundle" ? "אין כפל מבצעים: הופעלה ההנחה הגדולה יותר, והקוד נשמר לפעם אחרת." : "הקוד הופעל. הוא תקף עם האימייל שאיתו נרשמתם.")}</p>
+            <p id="coupon-msg" role="status" className={quote?.couponError ? "error" : "muted small"}>{quote?.couponError ?? (!quote?.percent ? "" : quote.applied === "bundle" ? "אין כפל מבצעים: הופעלה ההנחה הגדולה מבין השתיים." : "הקוד הופעל. הוא תקף עם האימייל שאיתו נרשמתם.")}</p>
           </div>
           {policy?.arrival && <p className="arrival">צפוי להגיע עד <b>{policy.arrival}</b> (הערכה)</p>}
           {err && <p id="form-err" className="error" role="alert">{err}</p>}
-          <button className="btn block" form="checkout" disabled={busy || !quote?.ok}>{busy ? (policy?.card ? "מעבירים לתשלום…" : "שולחים…") : policy?.card ? "לתשלום מאובטח" : "שליחת הזמנה"}</button>
+          <button className="btn block" form="checkout" disabled={busy || !quote?.ok || quoted !== coupon.trim()}>{busy ? (policy?.card ? "מעבירים לתשלום…" : "שולחים…") : policy?.card ? "לתשלום מאובטח" : "שליחת הזמנה"}</button>
           {policy && <p className="muted small" style={{ marginTop: 10 }}>{policy.card ? "התשלום בדף מאובטח של חברת הסליקה. פרטי הכרטיס לא עוברים דרכנו." : "לא משלמים עכשיו. אחרי שליחת ההזמנה נחזור אליכם לתיאום התשלום."}</p>}
           <p className="muted small">הפרטים משמשים לטיפול בהזמנה ולמשלוח. <Link href="/privacy" className="ul">מדיניות הפרטיות</Link></p>
           <ul className="sum-trust">

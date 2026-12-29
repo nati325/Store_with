@@ -17,12 +17,14 @@ export const discountFor = (subtotal: number, percent: number) => Math.round((su
 export async function subscribe(rawEmail: string) {
   const email = rawEmail.trim().toLowerCase().slice(0, 160);
   const promo = await getPromo();
-  const consent = { consentText: consentText(site.name), consentAt: new Date(), unsubscribedAt: null };
-  return db.subscriber.upsert({
+  const expiresAt = new Date(Date.now() + promo.days * 86400000);
+  // כתובת קיימת לא משתנה: מי שהוסר לא מוחזר לדיוור על ידי הקלדת הכתובת, וההסכמה המקורית נשמרת
+  const s = await db.subscriber.upsert({
     where: { email },
-    update: consent,
-    create: { email, code: newCode(), token: randomBytes(16).toString("hex"), percent: promo.percent, expiresAt: new Date(Date.now() + promo.days * 86400000), ...consent },
+    update: {},
+    create: { email, code: newCode(), token: randomBytes(16).toString("hex"), percent: promo.percent, expiresAt, consentText: consentText(site.name), consentAt: new Date() },
   });
+  return s.expiresAt < new Date() ? db.subscriber.update({ where: { id: s.id }, data: { expiresAt } }) : s;
 }
 
 /** בדיקת קוד לפני הצגת הנחה בסל. הקשר לאימייל ולהזמנה ראשונה נבדק בשליחה. */
@@ -30,8 +32,16 @@ export async function findCoupon(code: string) {
   const s = code ? await db.subscriber.findUnique({ where: { code } }) : null;
   if (!s) return { error: "קוד ההנחה לא נמצא" } as const;
   if (s.expiresAt < new Date()) return { error: "תוקף קוד ההנחה פג" } as const;
-  if (await db.order.count({ where: { couponKey: code, status: { not: "CANCELLED" } } })) return { error: "הקוד כבר נוצל בהזמנה קודמת" } as const;
+  // עם סליקה, הזמנה שלא שולמה לא תופסת את הקוד (היא תבוטל בהזמנה החדשה)
+  const holding = cardcomConfig() ? ["CANCELLED", "PENDING_PAYMENT"] : ["CANCELLED"];
+  if (await db.order.count({ where: { couponKey: code, status: { notIn: holding } } })) return { error: "הקוד כבר נוצל בהזמנה קודמת" } as const;
   return { email: s.email, percent: s.percent } as const;
+}
+
+/** מפנה את הקוד להזמנה חדשה. הזמנה שלא שולמה מבוטלת; אם בכל זאת תשולם, היא תסומן לטיפול. */
+export async function releaseCoupon(code: string) {
+  if (cardcomConfig()) await db.order.updateMany({ where: { couponKey: code, status: "PENDING_PAYMENT" }, data: { status: "CANCELLED", couponKey: null } });
+  await db.order.updateMany({ where: { couponKey: code, status: "CANCELLED" }, data: { couponKey: null } });
 }
 
 export const normalPhone = (p: string) => p.replace(/\D/g, "").replace(/^972/, "0");

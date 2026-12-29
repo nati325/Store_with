@@ -108,3 +108,14 @@ test("קוד הנחה: אישי, להזמנה ראשונה, פעם אחת, וה�
     await db.subscriber.deleteMany({ where: { email: mail } });
   }
 });
+
+test("הרשמה חוזרת לא מחזירה לדיוור מי שהוסר, וקוד שפג מתחדש", async () => {
+  const { subscribe } = await import("../src/lib/promo");
+  const mail = `gone-${Date.now()}@example.com`;
+  try {
+    await subscribe(mail);
+    await db.subscriber.update({ where: { email: mail }, data: { unsubscribedAt: new Date(), expiresAt: new Date(0) } });
+    const again = await subscribe(mail);
+    assert.ok(again.unsubscribedAt && again.expiresAt > new Date());
+  } finally { await db.subscriber.deleteMany({ where: { email: mail } }); }
+});
