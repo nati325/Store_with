@@ -8,7 +8,9 @@ export async function POST(req: Request) {
   const b = await req.json().catch(() => null);
   if (!b || typeof b.email !== "string" || typeof b.password !== "string" || b.password.length > 200 || hasNul(b)) return NextResponse.json({ error: "בקשה לא תקינה" }, { status: 400 });
   const wait = 15 * 60 * 1000;
-  if (!allow("login-ip:" + clientIp(req), 20, wait) || !allow("login:" + normalEmail(b.email), 8, wait)) return NextResponse.json({ error: "יותר מדי ניסיונות. נסו שוב בעוד רבע שעה" }, { status: 429 });
+  const ip = clientIp(req);
+  // המגבלה הצרה היא לצירוף של כתובת ופונה, כדי שזר לא ינעל את בעל החשבון
+  if (!allow("login-ip:" + ip, 20, wait) || !allow(`login:${normalEmail(b.email)}:${ip}`, 8, wait) || !allow("login-all:" + normalEmail(b.email), 60, wait)) return NextResponse.json({ error: "יותר מדי ניסיונות. נסו שוב בעוד רבע שעה" }, { status: 429 });
   const c = await passwordLogin(b.email, b.password);
   if (!c) return NextResponse.json({ error: "אימייל או סיסמה לא נכונים", field: "password" }, { status: 401 });
   const res = NextResponse.json({ ok: true });

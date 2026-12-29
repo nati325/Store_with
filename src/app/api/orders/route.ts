@@ -38,7 +38,7 @@ export async function POST(req: Request) {
   const priced = await priceLines(input, percent);
   if (!priced.ok) return NextResponse.json({ error: "יש בסל פריטים שצריך לתקן (מידה, מלאי או כמות)" }, { status: 400 });
   // לא מחייבים סכום אחר ממה שהלקוח ראה (למשל הנחת הרשמה שכבר נוצלה)
-  const changed = () => NextResponse.json({ error: "הסכום התעדכן: הנחת ההרשמה ניתנת להזמנה הראשונה בלבד. בדקו את הסיכום ושלחו שוב.", field: "total" }, { status: 409 });
+  const changed = () => NextResponse.json({ error: customer ? "הסכום התעדכן: הנחת ההרשמה ניתנת להזמנה הראשונה בלבד. בדקו את הסיכום ושלחו שוב." : "המחיר התעדכן. בדקו את הסיכום ושלחו שוב.", field: "total" }, { status: 409 });
   if (typeof body.shownTotal === "number" && priced.total > body.shownTotal) return changed();
   const key = customer && priced.applied === "member" ? couponKeyFor(customer.id) : null;
   if (key) await releaseCoupon(key);

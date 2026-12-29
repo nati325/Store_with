@@ -614,7 +614,7 @@ dialog.added::backdrop { background: rgba(20,20,18,.45); }
   .shop { padding-top: 14px; }
   .shop-head { margin-bottom: 10px; }
   .shop-head h1 { font-size: 2rem; margin: 0; }
-  .shop-head p { display: none; }
+  .shop-head p:not(.free-note) { display: none; }
   .shop .chips { display: grid; grid-template-columns: .7fr 1fr 1fr 1fr 1fr; gap: 4px; margin: 0 0 10px; overflow: visible; }
   .shop .chips .chip { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 48px; padding: 2px; font-size: .875rem; line-height: 1.2; text-align: center; }
   .shop-bar { align-items: center; gap: 12px; padding: 4px 0; }
@@ -732,3 +732,9 @@ body:has(.drawer.open) dialog.promo { visibility: hidden; }
 .account { max-width: 440px; padding-block: 32px 64px; }
 .account ul { padding: 0; list-style: none; display: grid; gap: 10px; margin-bottom: 24px; }
 .join { margin: 4px 0; }
+.promo-open { display: none; }
+@media (max-width: 760px) {
+  .promo-open { display: block; width: 100%; }
+  .promo-form.closed { display: none; }
+  dialog.promo { max-height: min(80svh, 640px); }
+}

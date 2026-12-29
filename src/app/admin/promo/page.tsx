@@ -35,7 +35,7 @@ export default async function Promo({ searchParams }: { searchParams: { error?: 
     <>
       <h1>מבצעים ונרשמים</h1>
       <p className="notice">כשמופעל, חלון הרשמה קופץ אחרי 10 שניות למי שלא מחובר, ולקוח רשום מקבל את ההנחה בהזמנה הראשונה. לפני שליחת דיוור צריך לבדוק את נוסח ההסכמה עם עורך דין.</p>
-      {searchParams.error && <p className="error" role="alert">אחוז בין 1 ל-50, ותוקף בין 1 ל-90 ימים</p>}
+      {searchParams.error && <p className="error" role="alert">אחוז בין 1 ל-50</p>}
       <form action={save} className="panel admin-form">
         <label className="check-row"><input type="checkbox" name="enabled" defaultChecked={p.enabled} /> חלון הרשמה והנחה להזמנה ראשונה</label>
         <div className="row">

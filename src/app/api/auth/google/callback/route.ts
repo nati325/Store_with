@@ -7,7 +7,9 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   const g = googleConfig();
   const q = new URL(req.url).searchParams;
-  const [state, back] = decodeURIComponent(readCookie(req, "g_state") ?? "").split("|");
+  let saved = "";
+  try { saved = decodeURIComponent(readCookie(req, "g_state") ?? ""); } catch {}
+  const [state, back] = saved.split("|");
   const failed = () => NextResponse.redirect(new URL("/account?error=google", siteUrl()));
   if (!g || !state || q.get("state") !== state || !q.get("code")) return failed();
   const r = await fetch("https://oauth2.googleapis.com/token", {
@@ -19,6 +21,6 @@ export async function GET(req: Request) {
   const c = await googleSignIn(claims);
   const res = NextResponse.redirect(new URL(back || "/account", siteUrl()));
   res.cookies.set(CUSTOMER_COOKIE, await createSession(c.id), cookieOptions);
-  res.cookies.delete("g_state");
+  res.cookies.set("g_state", "", { path: "/api/auth/google", maxAge: 0 });
   return res;
 }

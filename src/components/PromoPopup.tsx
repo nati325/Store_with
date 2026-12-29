@@ -17,7 +17,8 @@ const remember = () => { try { localStorage.setItem(KEY, JSON.stringify({ t: Dat
 export default function PromoPopup({ percent, bundle, signedIn, google, consent }: { percent: number; bundle: boolean; signedIn: boolean; google: boolean; consent: string }) {
   const path = usePathname();
   const [open, setOpen] = useState<"" | "auto" | "asked">("");
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<number | null>(null); // אחוז ההנחה שמגיע לחשבון שנכנס
+  const [expanded, setExpanded] = useState(false); // בטלפון מתחילים קטן, והטופס נפתח בלחיצה
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -50,7 +51,7 @@ export default function PromoPopup({ percent, bundle, signedIn, google, consent 
       d.show();
       if (open === "auto") { (document.activeElement as HTMLElement | null)?.blur(); before?.focus({ preventScroll: true }); }
     }
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector("dialog[open]:not(.promo)")) close(); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector("dialog[open]:not(.promo), .drawer.open")) close(); };
     document.addEventListener("keydown", esc);
     return () => { document.removeEventListener("keydown", esc); };
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -65,17 +66,18 @@ export default function PromoPopup({ percent, bundle, signedIn, google, consent 
   return (
     <dialog ref={ref} className="promo" aria-labelledby="promo-h" onCancel={(e) => { e.preventDefault(); close(); }}>
       <button type="button" className="promo-x" aria-label="סגירה" onClick={close}>✕</button>
-      {done ? (
+      {done !== null ? (
         <div role="status">
-          <h2 id="promo-h">נרשמתם</h2>
-          <p>{percent}% הנחה על ההזמנה הראשונה יופיעו בסל אוטומטית{bundle && " (בלי כפל מבצעים)"}.</p>
+          <h2 id="promo-h">התחברתם</h2>
+          <p>{done ? `${done}% הנחה על ההזמנה הראשונה יופיעו בסל אוטומטית${bundle ? " (בלי כפל מבצעים)" : ""}.` : "הנחת ההרשמה ניתנת להזמנה הראשונה בלבד, ולכן היא לא חלה על החשבון הזה."}</p>
           <button type="button" className="btn block" onClick={close} autoFocus>להמשיך לקנות</button>
         </div>
       ) : (
         <>
           <h2 id="promo-h">{percent}% הנחה על ההזמנה הראשונה</h2>
           <p>נרשמים, וההנחה מחכה בסל.</p>
-          <AuthForm google={google} consent={consent} onDone={() => setDone(true)} />
+          {!expanded && <button type="button" className="btn block promo-open" onClick={() => setExpanded(true)}>להרשמה</button>}
+          <div className={expanded ? "promo-form" : "promo-form closed"}><AuthForm google={google} consent={consent} onDone={() => { fetch("/api/auth/me").then((r) => r.json()).then((me) => setDone(Number(me.percent) || 0)).catch(() => setDone(0)); }} /></div>
           <p className="promo-terms">ההנחה על המוצרים (לא על המשלוח), להזמנה ראשונה{bundle && ", בלי כפל מבצעים"}. <Link href="/privacy" className="ul" onClick={close}>פרטיות</Link></p>
           <button type="button" className="linkbtn promo-later" onClick={close}>לא עכשיו</button>
         </>
