@@ -5,24 +5,35 @@ import { useCart } from "./CartProvider";
 import { formatILS } from "@/lib/pricing";
 
 /** אישור "נוסף לסל". dialog מודאלי: הפוקוס נשאר בפנים, Escape סוגר, והפוקוס חוזר לכפתור. */
-export default function AddedDialog({ name, variant, capped, onClose }: { name: string; variant: string; capped: boolean; onClose: () => void }) {
+export default function AddedDialog({ name, variant, amount, capped, onClose }: { name: string; variant: string; amount: number; capped: boolean; onClose: () => void }) {
   const { lines, count } = useCart();
   const ref = useRef<HTMLDialogElement>(null);
-  const [toFree, setToFree] = useState<number | null>(null);
+  // כמה חסר למשלוח חינם, והחלק שמולא לפני ההוספה ואחריה. null כשאין משלוח חינם
+  const [free, setFree] = useState<{ left: number; from: number; to: number } | null>(null);
 
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null;
     const d = ref.current;
     if (d && !d.open) d.showModal();
-    return () => { d?.close(); back?.focus(); };
+    return () => {
+      d?.close(); back?.focus();
+      // הבהוב קטן של המונה בסל, אחרי שהחלונית כבר לא מסתירה אותו
+      if (matchMedia("(prefers-reduced-motion: no-preference)").matches)
+        document.querySelectorAll(".cart-num").forEach((n) => n.animate([{ transform: "scale(1)" }, { transform: "scale(1.25)" }, { transform: "scale(1)" }], { duration: 300, easing: "ease-out" }));
+    };
   }, []);
   useEffect(() => {
     if (!lines.length) return;
     Promise.all([
       fetch("/api/cart", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lines }) }).then((r) => r.json()),
       fetch("/api/shipping").then((r) => r.json()),
-    ]).then(([q, s]) => setToFree(s.freeOver > 0 ? Math.max(0, s.freeOver - q.subtotal) : null)).catch(() => {});
-  }, [lines]);
+    ]).then(([q, s]) => {
+      if (typeof q.subtotal !== "number") return; // שגיאת שרת: לא טוענים שום דבר על משלוח
+      // כל עוד חסר כסף החוט לא נראה מלא
+      const part = (sum: number) => Math.min(sum < s.freeOver ? 0.95 : 1, Math.max(0, sum / s.freeOver));
+      setFree(s.freeOver > 0 ? { left: Math.max(0, s.freeOver - q.subtotal), from: part(q.subtotal - amount), to: part(q.subtotal) } : null);
+    }).catch(() => {});
+  }, [lines, amount]);
 
   // Tab נשאר בתוך החלונית
   function trap(e: React.KeyboardEvent) {
@@ -39,8 +50,9 @@ export default function AddedDialog({ name, variant, capped, onClose }: { name: 
         <h2 id="added-h">{capped ? "הסל עודכן" : "נוסף לסל"}</h2>
         {capped && <p className="error">אפשר להזמין עד 20 מאותו פריט. בסל יש עכשיו 20.</p>}
         <p>{name}{variant && ` · מידה ${variant}`}</p>
-        <p className="muted" role="status">
-          {count === 1 ? "פריט אחד" : `${count} פריטים`} בסל{toFree === null ? "" : toFree > 0 ? ` · עוד ${formatILS(toFree)} למשלוח חינם` : " · המשלוח חינם"}
+        <p className="muted ship-status" role="status">
+          {count === 1 ? "פריט אחד" : `${count} פריטים`} בסל{free === null ? "" : free.left > 0 ? ` · עוד ${formatILS(free.left)} למשלוח חינם` : " · המשלוח חינם"}
+          {free && <span className="ship-cord" aria-hidden="true" style={{ "--from": free.from, "--to": free.to } as React.CSSProperties}><i /></span>}
         </p>
         <Link href="/cart" className="btn block">לסל</Link>
         <button type="button" className="btn secondary block" onClick={onClose}>להמשיך לקנות</button>

@@ -84,14 +84,13 @@ header.top .wm-sub { display: none; }
 .bar-tools { margin-inline-start: auto; display: flex; align-items: center; gap: 22px; }
 .tool-link { font-size: .97rem; display: inline-flex; gap: 6px; align-items: center; min-height: 44px; }
 @media (hover: hover) { .tool-link:hover { text-decoration: underline; text-underline-offset: 6px; } }
-.cart-num { font-variant-numeric: tabular-nums; }
+.cart-num { display: inline-block; font-variant-numeric: tabular-nums; }
 .icon-btn { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; color: inherit; background: none; border: 0; cursor: pointer; }
 .menu-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; background: transparent; border: 0; color: var(--ink); cursor: pointer; margin-inline-start: -10px; }
 
 /* מגירה */
 .drawer-backdrop { position: fixed; inset: 0; background: rgba(20, 24, 16, .45); z-index: 90; }
-.drawer { position: fixed; top: 0; bottom: 0; inset-inline-start: 0; width: min(88vw, 420px); background: var(--bg); color: var(--ink); z-index: 91; display: flex; flex-direction: column; overflow-y: auto; transform: translateX(100%); transition: transform .25s ease; }
-.drawer.open { transform: none; }
+.drawer { position: fixed; top: 0; bottom: 0; inset-inline-start: 0; width: min(88vw, 420px); background: var(--bg); color: var(--ink); z-index: 91; display: flex; flex-direction: column; overflow-y: auto; }
 .drawer[hidden] { display: none; }
 .drawer-top { display: flex; justify-content: space-between; align-items: center; padding: 14px 22px; border-bottom: 1px solid var(--line); }
 .drawer-account { font-size: 1rem; }
@@ -654,3 +653,22 @@ dialog.added::backdrop { background: rgba(20,20,18,.45); }
 @media (max-width: 960px) { html:has(.buybar) { scroll-padding-bottom: 96px; } body:has(.buybar) .foot { padding-bottom: 80px; } }
 /* וגם הכותרת הדביקה לא מסתירה אותו */
 html { scroll-padding-top: 116px; }
+/* חוט דק עד משלוח חינם: מתמלא מימין, ולא תופס מקום בפריסה */
+.added-box .ship-status { position: relative; }
+.ship-cord { position: absolute; inset-inline: 0; bottom: -4px; height: 2px; background: var(--line); }
+.ship-cord i { display: block; height: 100%; background: var(--ink); transform-origin: right; transform: scaleX(var(--to)); }
+/* תנועה: רק למי שלא ביקש להפחית אותה */
+@media (prefers-reduced-motion: no-preference) {
+  dialog.added[open] { animation: sheet-in .26s cubic-bezier(.2,.8,.2,1); }
+  dialog.added[open]::backdrop, .drawer-backdrop { animation: fade-in .2s ease-out; }
+  .drawer.open { animation: drawer-in .25s ease-out; }
+  .buybar.show { animation: bar-in .22s ease-out; }
+  .ship-cord i { animation: cord-fill .6s ease-out .26s backwards; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 760px) { dialog.added[open] { animation-name: sheet-up; } }
+@keyframes sheet-in { from { transform: translateY(16px); } }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@keyframes drawer-in { from { transform: translateX(100%); } }
+@keyframes bar-in { from { transform: translateY(100%); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes cord-fill { from { transform: scaleX(var(--from)); } }

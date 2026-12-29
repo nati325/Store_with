@@ -18,7 +18,7 @@ export default function MobileMenu({ collections = [] }: { collections?: Col[] }
   useEffect(() => setOpen(false), [path]);
   useEffect(() => {
     if (!open) return;
-    closeRef.current?.focus();
+    closeRef.current?.focus({ preventScroll: true }); // המגירה עוד מחליקה פנימה
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); btnRef.current?.focus(); } trapTab(e, drawerRef.current); };
     document.addEventListener("keydown", onKey);

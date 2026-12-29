@@ -77,12 +77,14 @@ export function mountBracelet(host: HTMLElement, kind: BeadKind) {
     envMapIntensity: kind === "lava" ? 0.6 : 1,
   });
   const bracelet = new THREE.Group();
+  const beads: THREE.Mesh[] = [];
   for (let i = 0; i < count; i++) {
     const a = (i / count) * Math.PI * 2;
     const bead = new THREE.Mesh(geo, mat);
     bead.position.set(Math.cos(a) * ring, 0, Math.sin(a) * ring);
     bead.rotation.set(i * 1.7, i * 2.9, i * 0.6);
     bracelet.add(bead);
+    beads.push(bead);
   }
   // צל רך מתחת לצמיד
   const sc = document.createElement("canvas");
@@ -116,6 +118,40 @@ export function mountBracelet(host: HTMLElement, kind: BeadKind) {
   const ro = new ResizeObserver(resize);
   ro.observe(host);
 
+  // פתיחה: החרוזים מושחלים על החוט בזה אחר זה, מנקודה אחת בגב הטבעת, והטבעת מסתובבת אל מקומה.
+  // כולם זזים כשרשרת אחת במרווח קבוע, ולכן אף פעם לא נערמים. כל נגיעה או מקש קופצים לסוף.
+  const INTRO_MS = 1200, step = (Math.PI * 2) / count, entry = Math.round(count / 4);
+  const frame = (p: number) => {
+    const out = 1 - (1 - p) ** 2;
+    const head = -1 + count * out; // כמה מקומות התקדם החרוז הראשון
+    beads.forEach((bead, i) => {
+      const fromHead = count - 1 - ((i + entry) % count);
+      const at = head - fromHead; // בסוף: (i + entry) % count
+      const a = (at - entry) * step;
+      bead.position.set(Math.cos(a) * ring, 0, Math.sin(a) * ring);
+      const size = THREE.MathUtils.clamp(1 + at, 0, 1);
+      bead.scale.setScalar(size || 1);
+      bead.visible = size > 0;
+    });
+    bracelet.rotation.y = -0.6 * (1 - out);
+    shadowMat.opacity = out;
+  };
+  let raf = 0, intro = window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+  const stopListening = () => {
+    window.removeEventListener("pointerdown", finish, true);
+    window.removeEventListener("keydown", finish, true);
+  };
+  const finish = () => {
+    if (!intro) return;
+    intro = false;
+    cancelAnimationFrame(raf); stopListening();
+    frame(1); draw();
+  };
+  if (intro) {
+    renderer.compile(scene, camera); // לפני שהחרוזים מוסתרים, כדי שההנפשה לא תיתקע בפריים הראשון שלה
+    frame(0); // לפני הציור הראשון, כדי שהצמיד השלם לא יהבהב
+  }
+
   // גרירה לצדדים מסובבת; גלילה אנכית בטלפון ממשיכה לעבוד (touch-action: pan-y ב-CSS)
   let last: { x: number; y: number } | null = null;
   const rotate = (dx: number, dy: number) => {
@@ -131,10 +167,25 @@ export function mountBracelet(host: HTMLElement, kind: BeadKind) {
   el.addEventListener("pointerup", up);
   el.addEventListener("pointercancel", up);
   resize();
+  if (intro) {
+    window.addEventListener("pointerdown", finish, true);
+    window.addEventListener("keydown", finish, true);
+    // מתקדמים לפי זמן פריים מוגבל, כדי שפריים ראשון איטי לא ידלג על כל ההנפשה
+    let prev: number | undefined, run = 0;
+    const tick = (now: number) => {
+      run += Math.min(50, now - (prev ?? now)); prev = now;
+      const p = Math.min(1, run / INTRO_MS);
+      if (p === 1) return finish();
+      frame(p); draw();
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+  }
 
   return {
     rotate,
     dispose() {
+      intro = false; cancelAnimationFrame(raf); stopListening();
       ro.disconnect(); shadowGeo.dispose(); shadowMat.dispose(); shadowMap.dispose();
       geo.dispose(); mat.dispose(); map.dispose(); env.dispose(); pmrem.dispose(); renderer.dispose(); el.remove();
     },
