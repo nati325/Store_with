@@ -510,10 +510,6 @@ body { overflow-wrap: break-word; }
 .pdp > * { min-width: 0; }
 .pdp p, .pdp h1, .line { overflow-wrap: anywhere; }
 .crumbs { align-items: center; }
-.viewer { margin-top: 12px; }
-.viewer-stage { aspect-ratio: 1; max-height: 560px; width: 100%; background: var(--panel); margin-top: 12px; }
-.viewer-stage canvas { display: block; touch-action: pan-y; cursor: grab; }
-.viewer-stage canvas:active { cursor: grabbing; }
 /* ניווט קטגוריות גלוי בטלפון */
 .cat-strip { display: none; }
 @media (max-width: 960px) {
@@ -559,10 +555,6 @@ body { overflow-wrap: break-word; }
 .cat-tile .cat-blurb { color: var(--muted); }
 /* עמוד מוצר */
 .pdp-stage { position: relative; }
-.viewer { margin: 0; }
-.viewer .viewer-stage { margin: 0; max-height: 100%; }
-.viewer .hint { padding: 8px 2px 0; margin: 0; }
-.viewer-btn { position: absolute; top: 10px; inset-inline-start: 10px; z-index: 3; min-width: 44px; height: 44px; padding: 0 12px; border: 1px solid var(--control); border-radius: 0; background: var(--bg); color: var(--ink); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
 @media (max-width: 960px) { .thumbs { display: none; } }
 .pdp-desc { margin-top: 18px; }
 .trust-lines { list-style: none; margin: 14px 0; padding: 12px 0; border-block: 1px solid var(--line); font-size: .88rem; color: var(--muted); }
@@ -576,8 +568,6 @@ body { overflow-wrap: break-word; }
   .foot-grid { grid-template-columns: 1fr 1fr; gap: 24px 16px; }
   .foot-grid > div:first-child { grid-column: 1 / -1; }
 }
-.viewer.open { display: flex; flex-direction: column; }
-.viewer .viewer-stage { flex: 1; min-height: 0; aspect-ratio: auto; }
 @media (max-width: 960px) {
   .pdp-info .pdp-title { font-size: 1.7rem; margin-bottom: 4px; }
   .pdp { gap: 8px; }
@@ -600,12 +590,7 @@ dialog.added::backdrop { background: rgba(20,20,18,.45); }
 .added-box .btn { text-align: center; }
 @media (max-width: 760px) { dialog.added { margin: auto auto 0; width: 100%; max-width: 100%; padding-bottom: env(safe-area-inset-bottom); } }
 .added-box .btn.secondary { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
-.viewer.open { bottom: auto; }
-.viewer .viewer-stage { flex: none; width: 100%; aspect-ratio: 1; max-height: 80vh; }
-.viewer.open { padding-bottom: 8px; }
 /* תצוגת הסיבוב הפתוחה מחליפה את הגלריה בזרימה הרגילה, ולא מכסה את מה שמתחתיה */
-.viewer.open { position: static; padding-bottom: 0; }
-.pdp-stage:has(.viewer.open) > :not(.viewer) { display: none; }
 .spec-row { margin: 0 0 4px; }
 .spec-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
 /* חנות בטלפון: המוצרים בתוך המסך הראשון, ושורת קטגוריות אחת */
@@ -681,21 +666,19 @@ html { scroll-padding-top: 116px; }
 @keyframes bar-in { from { transform: translateY(100%); } }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes cord-fill { from { transform: scaleX(var(--from)); } }
-/* מהאבן לצמיד */
-.stone { background: #1b1714; color: #f6f4ef; }
-.stone-stick { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 40px 20px; text-align: center; }
-.stone-frame { position: relative; width: min(100%, calc(100svh - 340px), 640px); min-width: 240px; aspect-ratio: 1; overflow: hidden; -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent); mask-image: radial-gradient(closest-side, #000 72%, transparent); }
-.stone-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.stone-frame img:not(:last-child) { opacity: 0; }
-.stone h2 { color: #fff; margin: 0; }
+/* הצמיד ו"האור החי" */
+.stone { background: #1b1714; color: #f6f4ef; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px 20px 48px; text-align: center; overflow: hidden; }
+/* התמונה נמסה אל הרקע למעלה ולמטה, בלי מסגרת */
+.stone-frame { position: relative; width: calc(100% + 40px); max-width: 720px; aspect-ratio: 1; flex: none; -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 18%, #000 80%, transparent); }
+@media (min-width: 761px) { .stone-frame { -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent); mask-image: radial-gradient(closest-side, #000 70%, transparent); } }
+.stone-frame img, .stone-frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.stone-frame canvas { visibility: hidden; }
+.stone-frame.live canvas { visibility: visible; }
+.stone h2 { color: #fff; margin: -24px 0 0; position: relative; }
 .stone p { margin: 0; }
 .stone .btn { background: #f6f4ef; border-color: #f6f4ef; color: #1b1714; }
 .stone-note { font-size: .78rem; color: #b9b3a8; }
 .stone :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 600px) {
-  .stone { height: 260svh; }
-  .stone-stick { position: sticky; top: 0; height: 100svh; padding-block: 104px 16px; } /* הכותרת הדביקה מכסה את החלק העליון */
-}
 /* חלון ההרשמה להנחה */
 dialog.promo { border: 0; padding: 28px 24px 18px; background: var(--cream); color: var(--ink); width: min(420px, calc(100vw - 24px)); max-height: calc(100svh - 24px); overflow: auto; box-shadow: 0 24px 60px -16px rgba(0,0,0,.45); }
 dialog.promo::backdrop { background: rgba(20,20,18,.45); }

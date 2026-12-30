@@ -33,8 +33,8 @@ export default function PromoPopup({ percent, bundle, signedIn, google, consent 
       if (document.visibilityState !== "visible") return;
       if (hidden()) return clearInterval(t);
       if (++waited < DELAY) return;
-      // לא קופצים מעל חלון פתוח, תפריט, תצוגת 360 או באמצע הקלדה
-      if (document.querySelector("dialog[open], .drawer.open, .viewer.open") || document.activeElement?.matches("input, textarea, select")) return;
+      // לא קופצים מעל חלון פתוח, תפריט, באמצע הקלדה
+      if (document.querySelector("dialog[open], .drawer.open") || document.activeElement?.matches("input, textarea, select")) return;
       clearInterval(t);
       setOpen("auto");
     }, 1000);
