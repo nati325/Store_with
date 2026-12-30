@@ -786,3 +786,6 @@ h2 { font-size: clamp(1.5rem, 2.4vw, 1.875rem); font-weight: 400; }
   .line-img .art-sm { width: 96px; height: 96px; }
 }
 #sum-h { scroll-margin-top: 120px; }
+.promo h2:focus, .promo h2:focus-visible { outline: none; }
+@media (min-width: 761px) { .promo-x { top: 14px; } }
+.account h1, .cart h1, .empty h1 { font-size: clamp(2rem, 3vw, 2.5rem); }

@@ -16,6 +16,9 @@ const products = [
   { slug: "steel-ring", name: "טבעת פלדה מוברשת", category: "תליונים וטבעות", price: 14900, material: "פלדת אל-חלד מוברשת", sizeKind: "ring", sizes: "58,60,62,64,66", featured: false, tags: "", description: "טבעת פלדה שטוחה בגימור מוברש. לא מבריקה, לא בולטת, לא משחירה." },
   { slug: "coconut-necklace", name: "שרשרת קוקוס", category: "שרשראות", price: 11900, material: "דיסקיות קוקוס בחום, שחור ולבן", sizeKind: "necklace", sizes: NECK, featured: true, tags: "gift", description: "דיסקיות דקות בגווני עץ, עם טבעות בשחור ולבן. קלה על הצוואר ומוסיפה צבע לחולצה בהירה." },
   { slug: "tube-bracelet", name: "צמיד גלילים שחור", category: "צמידי חרוזים", price: 12900, material: "חרוזי אבן מט, טבעת פלדה בגוון נחושת, חוט אלסטי", sizeKind: "bracelet", sizes: WRIST, featured: false, tags: "", description: "גלילים שחורים מט, כדורים כהים ביניהם וטבעת אחת בגוון נחושת. נקי, עם פרט אחד שתופס את העין." },
+  { slug: "coconut-set-dark", name: "שרשרת וצמיד חום כהה", category: "שרשראות", price: 16900, material: "דיסקיות קוקוס כהות ואבנים בגוון טורקיז", sizeKind: "necklace", sizes: NECK, featured: false, tags: "gift", description: "דיסקיות קוקוס בחום כהה עם נגיעות טורקיז. שרשרת וצמיד תואם. המידה היא אורך השרשרת." },
+  { slug: "coconut-set-white", name: "שרשרת וצמיד בגוון שמנת", category: "שרשראות", price: 16900, material: "דיסקיות בגוון שמנת ואבנים בגוון טורקיז", sizeKind: "necklace", sizes: NECK, featured: false, tags: "gift", description: "דיסקיות בהירות בגוון שמנת עם נגיעות טורקיז. שרשרת וצמיד תואם. המידה היא אורך השרשרת." },
+  { slug: "coconut-set-tan", name: "שרשרת וצמיד חום בהיר", category: "שרשראות", price: 16900, material: "דיסקיות קוקוס ואבנים בגוון טורקיז", sizeKind: "necklace", sizes: NECK, featured: false, tags: "gift", description: "דיסקיות קוקוס בחום בהיר, עם טורקיז ושמנת. שרשרת וצמיד תואם. המידה היא אורך השרשרת." },
 ];
 
 async function main() {

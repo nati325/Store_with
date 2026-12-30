@@ -52,7 +52,7 @@ export default async function Home() {
             : <picture>
                 {/* טלפון לאורך: חיתוך מרכזי צר, כדי לא להוריד את התמונה הרחבה */}
                 <source media="(max-width: 480px)" srcSet="/images/hero-phone.webp" />
-                <img className="hero-img" src="/images/hero.webp" alt={content?.alt || HOME_DEFAULTS.alt} width={1024} height={1536} fetchPriority="high" />
+                <img className="hero-img" src="/images/hero.webp" alt={content?.alt || HOME_DEFAULTS.alt} width={1179} height={958} fetchPriority="high" />
               </picture>}
         </div>
         <div className="wrap hero-inner">

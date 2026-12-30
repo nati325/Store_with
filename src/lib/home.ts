@@ -2,7 +2,7 @@ export const HOME_LIMITS = { title: 60, subtitle: 140, alt: 120 };
 export const HOME_DEFAULTS = {
   title: "תכשיטים לגברים מחומרים אמיתיים",
   subtitle: "שרשראות, צמידים, תליונים וטבעות שמתאימים לבוקר, לעבודה ולסוף שבוע.",
-  alt: "יד של גבר עם צמיד אבן לבה וצמיד עץ, על שולחן עץ",
+  alt: "גבר בחולצה לבנה פתוחה עם שרשרת חרוזים בגווני שמנת, חום וטורקיז",
 };
 export const CUSTOM_ALT = "תמונת פתיחה של החנות";
 export const HERO_MAX_BYTES = 250 * 1024;
