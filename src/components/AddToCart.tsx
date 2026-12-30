@@ -7,7 +7,7 @@ import { formatILS } from "@/lib/pricing";
 import { SIZE_KINDS } from "@/lib/sizes";
 import { WRIST_KEY, BRACELET_SIZES, braceletFor } from "@/lib/wrist";
 
-type Props = { productId: number; slug: string; name: string; imageUrl: string; price: number; sizes: string[]; sizeKind: string; inStock: boolean; whatsapp?: string; spec?: string; soldOut?: string[] };
+type Props = { productId: number; slug: string; name: string; imageUrl: string; price: number; sizes: string[]; sizeKind: string; inStock: boolean; whatsapp?: string; spec?: string; soldOut?: string[]; note?: string };
 
 export default function AddToCart(p: Props) {
   const gone = (s: string) => !!p.soldOut?.includes(s);
@@ -60,7 +60,6 @@ export default function AddToCart(p: Props) {
           </div>
           {fit && p.sizes.includes(fit) && <p className="hint fit-hint">לפי המדידה שלכם: מידה {fit}{gone(fit) && ", שכרגע אזלה"}</p>}
           {err ? <p id="size-err" className="error" role="alert">{err}</p> : <p id="size-hint" className="hint">{kind?.hint} · <Link href="/size-guide">מדריך מידות</Link></p>}
-          <p className="hint">לא בטוחים במידה? <Link href="/contact">כתבו לנו</Link> ונחליף</p>
         </fieldset>
       )}
       {p.spec && <p className="hint spec-row">{p.spec}</p>}
@@ -75,10 +74,11 @@ export default function AddToCart(p: Props) {
       <button ref={btnRef} className="btn block" disabled={!p.inStock} onClick={addToCart}>
         {p.inStock ? `הוספה לסל ב-${formatILS(p.price * qty)}` : "אזל מהמלאי"}
       </button>
+      {p.note && <p className="promo-line">{p.note}</p>}
       {p.whatsapp && (
         <a className="btn secondary block" href={`https://wa.me/${p.whatsapp}?text=${encodeURIComponent(`שלום, יש לי שאלה על "${p.name}"${size ? ` במידה ${size}` : ""}.`)}`} target="_blank" rel="noopener noreferrer">שאלה בוואטסאפ</a>
       )}
-      {added && <AddedDialog name={p.name} variant={size} capped={added.capped} amount={added.amount} onClose={() => setAdded(null)} />}
+      {added && <AddedDialog name={p.name} imageUrl={p.imageUrl} variant={size} capped={added.capped} amount={added.amount} onClose={() => setAdded(null)} />}
       <div className={`buybar${showBar ? " show" : ""}`} aria-hidden={!showBar}>
         <div className="buybar-info"><b>{formatILS(p.price)}</b><span>{p.name}</span></div>
         <button type="button" className="btn" disabled={!p.inStock} onClick={addToCart} tabIndex={showBar ? 0 : -1}>{p.inStock ? "הוספה לסל" : "אזל"}</button>

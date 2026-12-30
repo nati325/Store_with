@@ -61,7 +61,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <MobileMenu collections={collections} signedIn={!!customer} />
               </div>
               <Link href="/" className="logo"><Logo /><span className="sr-only">, דף הבית</span></Link>
-              <NavLinks />
+              <NavLinks gift={collections.find((c) => c.slug === "gift-for-dad")?.slug} />
               <div className="bar-tools">
                 <Link href="/shop?focus=search" className="tool-link hide-sm">חיפוש</Link>
                 <Link href="/account" className="tool-link hide-sm">{customer ? "החשבון שלי" : "התחברות"}</Link>

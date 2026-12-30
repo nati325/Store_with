@@ -46,6 +46,7 @@ export default function MobileMenu({ collections = [], signedIn = false }: { col
           </button>
           {shopOpen && (
             <div className="drawer-sub">
+              <Link href="/shop" onClick={close}>כל התכשיטים</Link>
               <span className="drawer-label">לפי סוג</span>
               {CATEGORIES.map((c) => (<Link key={c.slug} href={`/shop?c=${c.slug}`} onClick={close}>{c.name}</Link>))}
               {collections.length > 0 && <span className="drawer-label">לפי סגנון</span>}

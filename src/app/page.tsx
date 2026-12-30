@@ -5,7 +5,6 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import ProductCard from "@/components/ProductCard";
 import Trust from "@/components/Trust";
-import WristFinder from "@/components/WristFinder";
 import { faq } from "@/lib/faq";
 import { cardcomConfig } from "@/lib/cardcom";
 import { CATEGORIES } from "@/lib/catalog";
@@ -30,6 +29,14 @@ export default async function Home() {
   const withImage = content ? await db.homeContent.count({ where: { id: 1, image: { not: null } } }) : 0;
   const title = content?.title || HOME_DEFAULTS.title;
   const stone = products.find((p) => p.slug === "tigereye-bracelet");
+  // עין הנמר מקבל קטע משלו, ולכן לא חוזר ברשת
+  const featured = products.filter((p) => p !== stone).slice(0, 4);
+  const [gifts, promo] = await Promise.all([
+    db.collection.findFirst({ where: { slug: "gift-for-dad", active: true } }),
+    db.promoConfig.findUnique({ where: { id: 1 }, select: { giftWrap: true } }),
+  ]);
+  const questions = faq(!!cardcomConfig());
+  const question = (f: { q: string; a: string }) => (<details className="faq" key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>);
 
   return (
     <>
@@ -60,11 +67,22 @@ export default async function Home() {
         </div>
       </section>
 
+      <section className="cats" aria-labelledby="cats-h">
+        <h2 id="cats-h" className="sr-only">לפי סוג</h2>
+        {CATEGORIES.map((c) => (
+          <Link key={c.slug} href={`/shop?c=${c.slug}`} className="cat-tile">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={TILE[c.slug]} alt="" loading="lazy" width={800} height={800} />
+            <span className="cat-text"><span className="cat-name">{c.name}</span><span className="cat-blurb">{c.blurb}</span></span>
+          </Link>
+        ))}
+      </section>
+
       <section className="section" aria-labelledby="feat-h">
         <div className="wrap">
           <div className="sec-head"><h2 id="feat-h">אלה שעונדים כל יום</h2><Link href="/shop" className="arrow-link">לכל התכשיטים</Link></div>
-          <div className="grid">{products.slice(0, 4).map((p) => (<ProductCard key={p.id} p={p} />))}</div>
-          <Trust line />
+          <div className="grid">{featured.map((p) => (<ProductCard key={p.id} p={p} />))}</div>
+          
         </div>
       </section>
 
@@ -76,17 +94,6 @@ export default async function Home() {
           <p className="stone-note">תמונה להמחשה בלבד</p>
         </StoneStory>
       )}
-
-      <section className="cats" aria-labelledby="cats-h">
-        <h2 id="cats-h" className="sr-only">לפי סוג</h2>
-        {CATEGORIES.map((c) => (
-          <Link key={c.slug} href={`/shop?c=${c.slug}`} className="cat-tile">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={TILE[c.slug]} alt="" loading="lazy" width={800} height={800} />
-            <span className="cat-text"><span className="cat-name">{c.name}</span><span className="cat-blurb">{c.blurb}</span></span>
-          </Link>
-        ))}
-      </section>
 
       <section className="section mats" aria-labelledby="mat-h">
         <div className="wrap mats-grid">
@@ -108,13 +115,17 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="finder-sec" aria-labelledby="fit-h">
-        <div className="wrap">
-          <h2 id="fit-h">איזה צמיד יישב לכם טוב?</h2>
-          <p className="finder-how">כורכים חוט סביב פרק היד, מודדים אותו בסרגל, ומזיזים את הסמן.</p>
-          <WristFinder />
-        </div>
-      </section>
+      {gifts && (
+        <section className="gifts" aria-labelledby="gift-h">
+          <div className="wrap">
+            <h2 id="gift-h">{gifts.title}</h2>
+            <p>{gifts.intro}{promo?.giftWrap && ". אריזת מתנה ללא תוספת"}</p>
+            <Link className="btn secondary" href={`/collections/${gifts.slug}`}>לכל המתנות</Link>
+          </div>
+        </section>
+      )}
+
+      <div className="wrap trust-row"><Trust line /></div>
 
       {testimonials.length > 0 && (
         <section className="section" aria-labelledby="t-h">
@@ -134,7 +145,10 @@ export default async function Home() {
             <p className="muted">לא מצאתם תשובה?</p>
             <Link className="arrow-link" href="/contact">כתבו לנו</Link>
           </div>
-          <div>{faq(!!cardcomConfig()).map((f) => (<details className="faq" key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>))}</div>
+          <div>
+            {questions.slice(0, 3).map(question)}
+            {questions.length > 3 && <details className="faq-more"><summary>לכל השאלות</summary>{questions.slice(3).map(question)}</details>}
+          </div>
         </div>
       </section>
     </>

@@ -80,6 +80,7 @@ export default function CartPage() {
       <h1>הסל</h1>
       <div className="cart-grid">
         <div>
+          {quote && <p className="mini-total"><span>לתשלום <b>{formatILS(quote.total)}</b></span> <a href="#sum-h" className="ul">לפירוט הסיכום</a></p>}
           <ul className="lines" aria-label="פריטים בסל">
             {lines.map((l) => {
               const k = lineKey(l); const q = quote?.lines.find((x) => x.productId === l.productId && x.variant === l.variant);

@@ -45,7 +45,7 @@ export default function PromoPopup({ percent, bundle, signedIn, google, consent 
     const d = ref.current;
     if (!open || !d || d.open) return;
     const before = document.activeElement as HTMLElement | null;
-    if (matchMedia("(min-width: 761px)").matches) d.showModal();
+    if (matchMedia("(min-width: 761px)").matches) { d.showModal(); d.querySelector<HTMLElement>("#promo-h")?.focus(); }
     else {
       // בטלפון: גיליון תחתון שלא חוסם את הדף, ובפתיחה אוטומטית לא לוקח את הפוקוס
       d.show();
@@ -74,7 +74,7 @@ export default function PromoPopup({ percent, bundle, signedIn, google, consent 
         </div>
       ) : (
         <>
-          <h2 id="promo-h">{percent}% הנחה על ההזמנה הראשונה</h2>
+          <h2 id="promo-h" tabIndex={-1}>{percent}% הנחה על ההזמנה הראשונה</h2>
           <p>נרשמים, וההנחה מחכה בסל.</p>
           {!expanded && <button type="button" className="btn block promo-open" onClick={() => setExpanded(true)}>להרשמה</button>}
           <div className={expanded ? "promo-form" : "promo-form closed"}><AuthForm google={google} consent={consent} onDone={() => { fetch("/api/auth/me").then((r) => r.json()).then((me) => setDone(Number(me.percent) || 0)).catch(() => setDone(0)); }} /></div>

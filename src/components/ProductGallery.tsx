@@ -16,7 +16,7 @@ export default function ProductGallery({ imageUrl, name, extra = [] }: { imageUr
   }, []);
   const alt = (i: number) => (i ? `${name}, תמונה ${i + 1}` : name);
   // תמונות הדוגמה שמגיעות עם האתר הן הדמיות; תמונות שהועלו בניהול מוצגות בלי ההערה
-  const note = imageUrl.startsWith("/images/products/") ? <p className="render-note">תמונה להדמיה בלבד</p> : null;
+  const note = imageUrl.startsWith("/images/products/") ? <p className="render-note">תמונה להמחשה בלבד</p> : null;
   if (images.length < 2) return <><div className="gallery"><ProductArt imageUrl={images[0]} alt={images[0] ? name : ""} /></div>{note}</>;
   return (
     <>

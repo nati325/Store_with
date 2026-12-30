@@ -47,7 +47,7 @@ export default async function Shop({ searchParams: raw }: { searchParams: Record
       <header className="shop-head">
         <h1>{title}</h1>
         <p>{cat ? cat.intro : "תכשיטים פשוטים לגבר מאבן, עץ, עור וחבל. שרשרת עם כמה חרוזים, צמיד שלא מורידים."}</p>
-        {bundleOn && <p className="free-note">{BUNDLE_NAME}: הזול מהשלושה חינם. לא כולל פריטים במבצע.</p>}
+        {bundleOn && cat?.slug === "bead-bracelets" && <p className="promo-line">{BUNDLE_NAME}: הזול מהשלושה חינם. לא כולל פריטים במבצע.</p>}
       </header>
             <nav className="chips" aria-label="קטגוריות">
         <Link className="chip" href="/shop" aria-current={!cat ? "page" : undefined}>הכל</Link>

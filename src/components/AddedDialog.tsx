@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import ProductArt from "./ProductArt";
 import { useCart } from "./CartProvider";
 import { formatILS } from "@/lib/pricing";
 
 /** אישור "נוסף לסל". dialog מודאלי: הפוקוס נשאר בפנים, Escape סוגר, והפוקוס חוזר לכפתור. */
-export default function AddedDialog({ name, variant, amount, capped, onClose }: { name: string; variant: string; amount: number; capped: boolean; onClose: () => void }) {
+export default function AddedDialog({ name, imageUrl, variant, amount, capped, onClose }: { name: string; imageUrl: string; variant: string; amount: number; capped: boolean; onClose: () => void }) {
   const { lines, count } = useCart();
   const ref = useRef<HTMLDialogElement>(null);
   // כמה חסר למשלוח חינם, והחלק שמולא לפני ההוספה ואחריה. null כשאין משלוח חינם
@@ -51,7 +52,7 @@ export default function AddedDialog({ name, variant, amount, capped, onClose }: 
       <div className="added-box">
         <h2 id="added-h">{capped ? "הסל עודכן" : "נוסף לסל"}</h2>
         {capped && <p className="error">אפשר להזמין עד 20 מאותו פריט. בסל יש עכשיו 20.</p>}
-        <p>{name}{variant && ` · מידה ${variant}`}</p>
+        <div className="added-item"><ProductArt imageUrl={imageUrl} compact /><p>{name}{variant && ` · מידה ${variant}`}</p></div>
         <p className="muted ship-status" role="status">
           {count === 1 ? "פריט אחד" : `${count} פריטים`} בסל{free === null ? "" : free.left > 0 ? ` · עוד ${formatILS(free.left)} למשלוח חינם` : " · המשלוח חינם"}
           {free && <span className="ship-cord" aria-hidden="true" style={{ "--from": free.from, "--to": free.to } as React.CSSProperties}><i /></span>}
